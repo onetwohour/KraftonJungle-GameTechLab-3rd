@@ -1,6 +1,6 @@
-#pragma once
+﻿#pragma once
 
-#include "FVertexSimple.h"
+#include "VertexSimple.h"
 
 FVertexSimple sphere_vertices[] = {
 	{ 0.000000f, 0.000000f, 1.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
