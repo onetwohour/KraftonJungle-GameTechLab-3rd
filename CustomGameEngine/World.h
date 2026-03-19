@@ -26,7 +26,7 @@ public:
 	void SetActiveScene(UScene*);
 	UScene* NewScene();
 	void SaveScene(FString sceneName);
-	UScene* LoadScene(FString sceneName);
+	UScene* LoadScene();
 	void UnloadScene();
 	// === Scene Management
 

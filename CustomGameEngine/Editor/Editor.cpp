@@ -78,12 +78,12 @@ void Editor::SaveEditorConfig()
 	EditorConfig config;
 	config.CameraMoveSpeed = UCameraComponent::GetMainCamera()->MoveSpeed;
 	config.CameraRotationSpeed = UCameraComponent::GetMainCamera()->RotateSensitivity;
-	SerializeHelper::SaveAsJson(&config, "editor.ini");
+	SerializeHelper::SaveAsJson(&config, L"editor.ini");
 }
 
 void Editor::LoadConfig()
 {
-	EditorConfig* config = SerializeHelper::LoadFromJson<EditorConfig>("editor.ini");
+	EditorConfig* config = SerializeHelper::LoadFromJson<EditorConfig>(L"editor.ini");
 
 	if (!config)
 	{
@@ -148,5 +148,5 @@ void Editor::CreateNewEditorConfig()
 	EditorConfig config;
 	config.CameraMoveSpeed = UCameraComponent::GetMainCamera()->MoveSpeed;
 	config.CameraRotationSpeed = UCameraComponent::GetMainCamera()->RotateSensitivity;
-	SerializeHelper::SaveAsJson(&config, "editor.ini");
+	SerializeHelper::SaveAsJson(&config, L"editor.ini");
 }

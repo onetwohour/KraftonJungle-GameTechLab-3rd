@@ -4,6 +4,7 @@
 #include "Component/PrimitiveComponent.h"
 #include "EngineStatics.h"
 #include "SerializeHelper.h"
+#include <windows.h>
 
 UScene* UWorld::activeScene;
 UScene* UWorld::permanentScene;
@@ -68,17 +69,66 @@ UScene* UWorld::NewScene()
 void UWorld::SaveScene(FString sceneName)
 {
 	UScene* activeScene = GetWorld().GetActiveScene();
+
 	activeScene->NextUUID = UEngineStatics::NextUUID;
 
-	SerializeHelper::SaveAsJson(activeScene, sceneName + ".Scene");
+	WFString wSceneName(sceneName.begin(), sceneName.end());
+
+	OPENFILENAME ofn;
+	wchar_t szFile[260] = { 0 };
+
+	if (!sceneName.empty())
+	{
+		wcscpy_s(szFile, MAX_PATH, wSceneName.c_str());
+	}
+
+	ZeroMemory(&ofn, sizeof(ofn));
+	ofn.lStructSize = sizeof(ofn);
+	ofn.hwndOwner = nullptr;
+	ofn.lpstrFile = szFile;
+	ofn.nMaxFile = sizeof(szFile);
+	ofn.lpstrFilter = L"Scene Files\0*.Scene\0All Files\0*.*\0";
+	ofn.nFilterIndex = 1;
+	ofn.lpstrDefExt = L"Default";
+	ofn.lpstrFileTitle = nullptr;
+	ofn.nMaxFileTitle = 0;
+	ofn.lpstrInitialDir = nullptr;
+	ofn.Flags = OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST;
+
+	if (GetSaveFileName(&ofn) == TRUE)
+	{
+		WFString filePath = ofn.lpstrFile;
+		SerializeHelper::SaveAsJson(activeScene, filePath);
+	}
+
 	return;
 }
 
-UScene* UWorld::LoadScene(FString sceneName)
+UScene* UWorld::LoadScene()
 {
-	const FString filePath = sceneName + ".Scene";
+	WFString sceneName;
+
+	OPENFILENAME ofn;
+	wchar_t szFile[260] = { 0 };
+
+	ZeroMemory(&ofn, sizeof(ofn));
+	ofn.lStructSize = sizeof(ofn);
+	ofn.hwndOwner = nullptr;
+	ofn.lpstrFile = szFile;
+	ofn.nMaxFile = sizeof(szFile);
+	ofn.lpstrFilter = L"Scene Files\0*.Scene\0All Files\0*.*\0";
+	ofn.nFilterIndex = 1;
+	ofn.lpstrFileTitle = nullptr;
+	ofn.nMaxFileTitle = 0;
+	ofn.lpstrInitialDir = nullptr;
+	ofn.Flags = OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST;
+
+	if (GetSaveFileName(&ofn) == TRUE)
+	{
+		sceneName = ofn.lpstrFile;
+	}
 	
-	UScene* loadedScene = SerializeHelper::LoadFromJson<UScene>(filePath);
+	UScene* loadedScene = SerializeHelper::LoadFromJson<UScene>(sceneName);
 
 	if (loadedScene != nullptr)
 	{
