@@ -6,6 +6,8 @@ UTriangleComp::UTriangleComp()
 	type = EPrimitiveType::Triangle;
 	ResourceManager* RM = ResourceManager::GetInstance();
 	VResource = &RM->GetGeometry("Triangle");
+
+	Name = FName("Triangle", true);
 }
 
 UTriangleComp::~UTriangleComp()
