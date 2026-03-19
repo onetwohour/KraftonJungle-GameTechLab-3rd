@@ -10,6 +10,21 @@ UScene* UWorld::permanentScene;
 UWorld::UWorld() 
 {
 	permanentScene = Cast<UScene>(FObjectFactory::ConstructObject(UScene::GetClass()));
+	LineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(UScene::GetClass()));
+	PersistentLineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(UScene::GetClass()));
+	ForegroundLineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(UScene::GetClass()));
+}
+
+ULineBatchComponent* UWorld::GetLineBatcher(bool bPersistentLines, uint8_t DepthPriority) const
+{
+	// 1. 우선순위가 높으면 Foreground 전용 배처
+	if (DepthPriority > 0) // 예: 특정 값 이상은 최상단 출력
+	{
+		return ForegroundLineBatcher;
+	}
+
+	// 2. 지속 선(Persistent) 여부에 따라 선택
+	return bPersistentLines ? PersistentLineBatcher : LineBatcher;
 }
 
 UWorld::~UWorld() {
@@ -87,6 +102,18 @@ void UWorld::UnloadScene()
 	}
 	delete GetActiveScene();
 	SetActiveScene(nullptr);
+}
+
+void UWorld::DrawDebugLine(FVector const& LineStart, FVector const& LineEnd, FColor const& Color, bool bPersistentLines, float LifeTime, uint8_t DepthPriority, float Thickness)
+{
+	ULineBatchComponent* TargetBatcher = GetLineBatcher(bPersistentLines, DepthPriority);
+
+	if (TargetBatcher)
+	{
+		// 지속 선이면 수명을 아주 길게 설정하거나 배처 내부 로직에 따라 처리
+		float ActualLifeTime = bPersistentLines ? -1.0f : LifeTime;
+		TargetBatcher->DrawLine(LineStart, LineEnd, Color, DepthPriority, Thickness, ActualLifeTime);
+	}
 }
 
 void UWorld::RemoveSceneComponent(USceneComponent* toDespawn)
