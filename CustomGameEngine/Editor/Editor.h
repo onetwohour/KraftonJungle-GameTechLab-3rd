@@ -11,6 +11,7 @@ struct EditorToolbar;
 class USceneComponent;
 class UCameraComponent;
 class URenderer;
+class FEditorConfig;
 
 class Editor
 {
@@ -27,6 +28,7 @@ public:
 	void SetCamera(UCameraComponent* camera) { Camera = camera; }
 	void SelectComponent(USceneComponent* component);
 	USceneComponent* GetSelectedComponent() const { return SelectedComponent; }
+	FEditorConfig* GetConfig() const { return Config; }
 
 private:
 	void DrawControlPanel();
@@ -45,4 +47,6 @@ private:
 	URenderer* Renderer = nullptr;
 	UCameraComponent* Camera = nullptr;
 	USceneComponent* SelectedComponent = nullptr;
+
+	FEditorConfig* Config = nullptr;
 };

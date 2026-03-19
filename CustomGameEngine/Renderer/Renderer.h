@@ -26,6 +26,9 @@ public:
 	TComPtr<ID3D11DepthStencilState> DepthStencilStateNoWrite = nullptr;
 	TComPtr<ID3D11DepthStencilState> DepthStencilStateNoDepth = nullptr;
 
+	TComPtr<ID3D11ShaderResourceView> FontAtlasSRV = nullptr;
+	TComPtr<ID3D11SamplerState> FontSampler = nullptr;
+
 	TComPtr<ID3D11BlendState> BlendState = nullptr;
 
 	FLOAT ClearColor[4] = { 0.025f, 0.025f, 0.025f, 1.0f };
@@ -39,6 +42,7 @@ public:
 	void CreateDepthStencilState();
 	void CreateBlendState();
 	void CreateConstantBuffer();
+	void CreateFontResources();
 
 	void ReleaseDeviceAndSwapChain();
 	void ReleaseFrameBuffer();
@@ -46,6 +50,7 @@ public:
 	void ReleaseDepthStencilState();
 	void ReleaseBlendState();
 	void ReleaseConstantBuffer();
+	void ReleaseFontResources();
 	void Release();
 
 	void SwapBuffer();

@@ -1,5 +1,6 @@
 ﻿#include "World.h"
 #include "ObjectFactory.h"
+#include "Component/CameraComponent.h"
 #include "Component/PrimitiveComponent.h"
 #include "EngineStatics.h"
 #include "SerializeHelper.h"
@@ -116,7 +117,7 @@ void UWorld::Update(float deltaTime)
 	activeScene->Update(deltaTime);
 }
 
-void UWorld::OnBeforeRender() const
+void UWorld::OnBeforeRender()
 {
 	// TODO: 멀티 씬 구조에서 for each scene 루프 중첩 추가
 	auto sceneComponents = activeScene->SceneComponents;
@@ -129,6 +130,21 @@ void UWorld::OnBeforeRender() const
 				primitive->ResolveRenderStateDirty();
 		}
 	}
+
+	UCameraComponent* mainCamera = UCameraComponent::GetMainCamera();
+	BillboardTextBatch.BeginFrame(mainCamera);
+
+	if (bShowUUID && mainCamera)
+	{
+		for (USceneComponent* s : sceneComponents)
+		{
+			FVector pos = s->GetRelativeLocation();
+			pos.z += 1.0f;
+			BillboardTextBatch.Submit(std::to_string(s->UUID), pos, FColor(1, 1, 1, 1), 0.8f);
+		}
+	}
+
+	BillboardTextBatch.EndFrame();
 }
 
 UWorld& GetWorld()

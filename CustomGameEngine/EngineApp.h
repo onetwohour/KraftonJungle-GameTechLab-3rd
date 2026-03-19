@@ -3,10 +3,13 @@
 #include <windows.h>
 #include <functional>
 #include "EngineTypes.h"
+#include "Renderer/BillboardTextBatch.h"
+
 class URenderer;
 class Editor;
 class UCameraComponent;
 class UPicker;
+
 class EngineApp
 {
 public:
@@ -22,6 +25,7 @@ private:
 	void CreateEngineWindow();
 	void ReleaseEngineWindow();
 	void ProcessOnResizeCallback(int width, int height);
+	FGlyphMap BuildDefaultGlyphMap() const;
 
 	static LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
 

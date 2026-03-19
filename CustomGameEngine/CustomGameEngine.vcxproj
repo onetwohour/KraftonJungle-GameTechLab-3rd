@@ -140,6 +140,7 @@
     <ClInclude Include="Component\SphereComponent.h" />
     <ClInclude Include="Component\TriangleComponent.h" />
     <ClInclude Include="Editor\Editor.h" />
+    <ClInclude Include="Editor\EditorConfig.h" />
     <ClInclude Include="Editor\EditorConsole.h" />
     <ClInclude Include="Editor\EditorControlPanel.h" />
     <ClInclude Include="Editor\EditorPropertyPanel.h" />
@@ -161,7 +162,10 @@
     <ClInclude Include="ObjectFactory.h" />
     <ClInclude Include="InputManager.h" />
     <ClInclude Include="Ray.h" />
+    <ClInclude Include="Renderer\BillboardTextBatch.h" />
+    <ClInclude Include="Renderer\BillboardTextRenderObject.h" />
     <ClInclude Include="Renderer\ConstantBuffer.h" />
+    <ClInclude Include="Renderer\DDSTextureLoader11.h" />
     <ClInclude Include="Renderer\Geometry.h" />
     <ClInclude Include="Renderer\Level.h" />
     <ClInclude Include="Renderer\Material.h" />
@@ -176,6 +180,7 @@
     <ClInclude Include="PrimitiveFactory.h" />
     <ClInclude Include="ResourceManager.h" />
     <ClInclude Include="Scene.h" />
+    <ClInclude Include="VertexFont.h" />
     <ClInclude Include="VertexSimple.h" />
     <ClInclude Include="ImGui\imconfig.h" />
     <ClInclude Include="ImGui\imgui.h" />
@@ -229,6 +234,9 @@
     <ClCompile Include="Logger.cpp" />
     <ClCompile Include="PrimitiveFactory.cpp" />
     <ClCompile Include="Ray.cpp" />
+    <ClCompile Include="Renderer\BillboardTextBatch.cpp" />
+    <ClCompile Include="Renderer\BillboardTextRenderObject.cpp" />
+    <ClCompile Include="Renderer\DDSTextureLoader11.cpp" />
     <ClCompile Include="Renderer\Level.cpp" />
     <ClCompile Include="Renderer\Renderer.cpp" />
     <ClCompile Include="Renderer\RenderObject.cpp" />
@@ -269,6 +277,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="ClassDiagram.cd" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Renderer\DejaVu Sans Mono.dds" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

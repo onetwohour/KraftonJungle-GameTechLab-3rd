@@ -1,4 +1,5 @@
 ﻿#include "Editor.h"
+#include "EditorConfig.h"
 #include "EditorConsole.h"
 #include "EditorControlPanel.h"
 #include "EditorPropertyPanel.h"
@@ -13,6 +14,7 @@
 
 Editor::Editor()
 {
+	Config = new FEditorConfig();
 	ControlPanel = new EditorControlPanel(this);
 	Console = new EditorConsole();
 	PropertyPanel = new EditorPropertyPanel(this);
@@ -21,6 +23,7 @@ Editor::Editor()
 
 Editor::~Editor()
 {
+	delete Config;
 	delete ControlPanel;
 	delete Console;
 	delete PropertyPanel;

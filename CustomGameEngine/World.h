@@ -4,6 +4,7 @@
 #include "Logger.h"		// TEST
 #include "Scene.h"
 #include "Renderer/Level.h"
+#include "Renderer/BillboardTextBatch.h"
 #include "Component/PrimitiveComponent.h"
 
 class FLevel;
@@ -59,12 +60,20 @@ public:
 
 	void Update(float deltaTime);
 	inline void InjectRenderer(URenderer* InRenderer) { Renderer = InRenderer; }
-	void OnBeforeRender() const;
+	void OnBeforeRender();
+
+	FBillboardTextBatch& GetBillboardTextBatch() { return BillboardTextBatch; }
+	const FBillboardTextBatch& GetBillboardTextBatch() const { return BillboardTextBatch; }
+
+	void SetShowUUID(bool bInShowUUID) { bShowUUID = bInShowUUID; }
+	bool IsShowUUID() const { return bShowUUID; }
 
 private:
 	static UScene* activeScene;
 	static UScene* permanentScene;
 	URenderer* Renderer;
+	FBillboardTextBatch BillboardTextBatch;
+	bool bShowUUID = true;
 };
 
 UWorld& GetWorld();

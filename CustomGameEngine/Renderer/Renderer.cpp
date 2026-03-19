@@ -1,5 +1,6 @@
 ﻿#include "Renderer.h"
 #include "Component/CameraComponent.h"
+#include "DDSTextureLoader11.h"
 
 void URenderer::Create(HWND hWindow) {
 	CreateDeviceAndSwapChain(hWindow);
@@ -11,6 +12,7 @@ void URenderer::Create(HWND hWindow) {
 	CreateBlendState();
 
 	CreateConstantBuffer();
+	CreateFontResources();
 }
 
 void URenderer::CreateDeviceAndSwapChain(HWND hWindow) {
@@ -152,7 +154,31 @@ void URenderer::ReleaseBlendState()
 	BlendState.Reset();
 }
 
+void URenderer::CreateFontResources()
+{
+	HRESULT hr = DirectX::CreateDDSTextureFromFile( Device.Get(), DeviceContext.Get(),
+		L"Renderer/DejaVu Sans Mono.dds",
+		nullptr, FontAtlasSRV.GetAddressOf());
+	if (FAILED(hr))
+		return;
+
+	D3D11_SAMPLER_DESC samplerDesc = {};
+	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
+	Device->CreateSamplerState(&samplerDesc, FontSampler.GetAddressOf());
+}
+
+void URenderer::ReleaseFontResources()
+{
+	FontAtlasSRV.Reset();
+	FontSampler.Reset();
+}
+
 void URenderer::Release() {
+	ReleaseFontResources();
 	ReleaseBlendState();
 	ReleaseDepthStencilState();
 	DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
@@ -265,6 +291,8 @@ void URenderer::Render()
 	if (!NoDepthRenderObjects.empty())
 	{
 		DeviceContext->ClearDepthStencilView(DepthStencilView.Get(), D3D11_CLEAR_DEPTH, 0.0f, 0);
+		DeviceContext->OMSetDepthStencilState(DepthStencilStateNoDepth.Get(), 0);
+		DeviceContext->RSSetState(RasterizerStateNoCull.Get());
 
 		for (RenderObject* RenderObj : NoDepthRenderObjects)
 		{
@@ -274,6 +302,8 @@ void URenderer::Render()
 			ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
 			RenderObj->Render(DeviceContext.Get());
 		}
+
+		DeviceContext->RSSetState(RasterizerState.Get());
 	}
 	// ClearRenderObjects();
 	// RenderObjects.clear();

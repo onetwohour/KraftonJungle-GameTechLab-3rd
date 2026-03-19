@@ -9,6 +9,7 @@
 #include "Math/Rotator.h"
 #include "ImGui/imgui.h"
 #include <string>
+#include "EditorConfig.h"
 
 static EPrimitiveType primitiveType = EPrimitiveType::Triangle;
 static int spawnCount = 0;
@@ -22,6 +23,7 @@ static float frameCount = 0;
 static float elapsedTime = 0.0f;
 static float displayFPS = 0.0f;
 const float fpsUpdateInterval = 0.5f; // 초 단위
+static FEditorConfig EditorConfig = FEditorConfig();
 
 EditorControlPanel::EditorControlPanel(Editor* parent) : editor(parent)
 {
@@ -105,6 +107,6 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 
 	ImGui::InputFloat3("Camera Direction", &camera->Direction.x);
 	ImGui::InputFloat("Camera Speed", &camera->MoveSpeed);
-
+	ImGui::Checkbox("Show UUID", &editor->GetConfig()->bShowUUID);
 	ImGui::End();
 }

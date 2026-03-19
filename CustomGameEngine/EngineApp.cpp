@@ -4,7 +4,9 @@
 #include "Component/CubeComponent.h"
 #include "Component/GizmoComponent.h"
 #include "Renderer/Renderer.h"
+#include "Renderer/Level.h"
 #include "Editor/Editor.h"
+#include "Editor/EditorConfig.h"
 #include "Editor/Gizmo.h"
 #include "Editor/Picker.h"
 #include "ImGui/imgui.h"
@@ -92,8 +94,14 @@ bool EngineApp::Initialize(HINSTANCE hInstance)
 	{"COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12,
 	 D3D11_INPUT_PER_VERTEX_DATA, 0},
 	};
+	D3D11_INPUT_ELEMENT_DESC FontLayout[] =
+	{
+		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0,  D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,    0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+	};
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderW0.hlsl", L"Shader/ShaderW0.hlsl", Renderer->Device.Get(), layout, 2);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderInfiniteGrid.hlsl", L"Shader/ShaderInfiniteGrid.hlsl", Renderer->Device.Get(), nullptr, 0);
+	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderFont.hlsl", L"Shader/ShaderFont.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
 	ResourceManager::GetInstance()->AddCubeMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddSphereMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddTriangleMesh(Renderer->Device.Get());
@@ -135,6 +143,18 @@ bool EngineApp::Initialize(HINSTANCE hInstance)
 	//Init World & Scene
 	GetWorld().InjectRenderer(Renderer);
 	GetWorld().NewScene();
+
+	// Init BillboardTextBatch
+	FGlyphMap glyphMap = BuildDefaultGlyphMap();
+	FMaterial* fontMat = &ResourceManager::GetInstance()->GetMaterial(L"Shader/ShaderFont.hlsl");
+	GetWorld().GetBillboardTextBatch().Initialize(
+		Renderer->Device.Get(),
+		Renderer->DeviceContext.Get(),
+		fontMat,
+		Renderer->FontAtlasSRV.Get(),
+		Renderer->FontSampler.Get(),
+		glyphMap);
+	FLevel::GetInstance().RegisterRenderObject(GetWorld().GetBillboardTextBatch().GetRenderObject());
 
 	// Init Timer
 	TimerManager::GetInstance().CreateGlobalTimer();
@@ -195,6 +215,7 @@ void EngineApp::Run()
 		GetWorld().Update(TempDelta);
 
 		//Render
+		GetWorld().SetShowUUID(EditorInst->GetConfig()->bShowUUID);
 		GetWorld().OnBeforeRender();
 
 		Renderer->Prepare();
@@ -257,4 +278,37 @@ void EngineApp::ProcessOnResizeCallback(int width, int height)
 	{
 		callback(width, height);
 	}
+}
+
+FGlyphMap EngineApp::BuildDefaultGlyphMap() const
+{
+	// Font Atlas Generator (lucide.github.io/Font-Atlas-Generator/) 기준:
+	// - 512x512 픽셀
+	// - 16열 x 16행 = 256자, 셀 32x32
+	// - CP437 문자셋, 인덱스 0부터 시작 (ASCII 32='space', 48='0', ...)
+	const int atlasW    = 512;
+	const int atlasH    = 512;
+	const int cols      = 16;
+	const int rows      = 16;
+	const int cellW     = atlasW / cols; // 32
+	const int cellH     = atlasH / rows; // 32
+	const int numGlyphs = cols * rows;   // 256
+
+	FGlyphMap glyphMap;
+	glyphMap.AtlasWidth  = atlasW;
+	glyphMap.AtlasHeight = atlasH;
+
+	for (int i = 0; i < numGlyphs; ++i)
+	{
+		char c = static_cast<char>(i);
+		FAtlasRegion region;
+		region.x       = (i % cols) * cellW;
+		region.y       = (i / cols) * cellH;
+		region.width   = cellW;
+		region.height  = cellH;
+		region.advance = cellW;
+		glyphMap.Regions[c] = region;
+	}
+
+	return glyphMap;
 }
