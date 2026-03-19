@@ -23,6 +23,9 @@ public:
 	void DrawUI();
 	void Finalize();
 
+	void SaveEditorConfig();
+	void LoadConfig();
+
 	void SetRenderer(URenderer* renderer) { Renderer = renderer; }
 	void SetCamera(UCameraComponent* camera) { Camera = camera; }
 	void SelectComponent(USceneComponent* component);
@@ -34,6 +37,8 @@ private:
 	void DrawPropertyPanel();
 	void DrawStatPanel();
 	void DrawToolbar();
+
+	void CreateNewEditorConfig();
 
 private:
 	EditorControlPanel* ControlPanel = nullptr;

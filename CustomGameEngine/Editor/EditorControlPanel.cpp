@@ -103,8 +103,16 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 	camera->SetRelativeLocation(camPosition);
 	camera->SetRelativeRotation(camRotation);
 
-	ImGui::InputFloat3("Camera Direction", &camera->Direction.x);
+	float moveSpeed = camera->MoveSpeed;
+	float rotateSensitivity = camera->RotateSensitivity;
+
 	ImGui::InputFloat("Camera Speed", &camera->MoveSpeed);
+	ImGui::InputFloat("Camera Rotation", &camera->RotateSensitivity);
+
+	if (moveSpeed != camera->MoveSpeed || rotateSensitivity != camera->RotateSensitivity)
+	{
+		EventManager::Invoke("EditorConfigChanged");
+	}
 
 	ImGui::End();
 }
