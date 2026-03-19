@@ -8,6 +8,7 @@ struct EditorConsole;
 struct EditorPropertyPanel;
 struct EditorStatPanel;
 struct EditorToolbar;
+struct EditorSceneManager;
 class USceneComponent;
 class UCameraComponent;
 class URenderer;
@@ -37,6 +38,7 @@ private:
 	void DrawPropertyPanel();
 	void DrawStatPanel();
 	void DrawToolbar();
+	void DrawSceneManager();
 
 	void CreateNewEditorConfig();
 
@@ -46,6 +48,7 @@ private:
 	EditorPropertyPanel* PropertyPanel = nullptr;
 	EditorStatPanel* StatPanel = nullptr;
 	EditorToolbar* Toolbar = nullptr;
+	EditorSceneManager* SceneManager = nullptr;
 
 	URenderer* Renderer = nullptr;
 	UCameraComponent* Camera = nullptr;

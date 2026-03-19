@@ -7,7 +7,7 @@ UCubeComp::UCubeComp()
 	ResourceManager* RM = ResourceManager::GetInstance();
 	VResource = &RM->GetGeometry("Cube");
 
-	Name = FName("Cube");
+	Name = FName("Cube", true);
 }
 
 UCubeComp::~UCubeComp()
