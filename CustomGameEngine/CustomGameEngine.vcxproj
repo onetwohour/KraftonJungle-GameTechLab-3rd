@@ -139,6 +139,7 @@
     <ClInclude Include="Component\SceneComponent.h" />
     <ClInclude Include="Component\SphereComponent.h" />
     <ClInclude Include="Component\TriangleComponent.h" />
+    <ClInclude Include="Editor\EditorSceneManager.h" />
     <ClInclude Include="Editor\Editor.h" />
     <ClInclude Include="Editor\EditorConfig.h" />
     <ClInclude Include="Editor\EditorConsole.h" />
@@ -209,6 +210,7 @@
     <ClCompile Include="Component\SceneComponent.cpp" />
     <ClCompile Include="Component\SphereComponent.cpp" />
     <ClCompile Include="Component\TriangleComponent.cpp" />
+    <ClCompile Include="Editor\EditorSceneManager.cpp" />
     <ClCompile Include="Editor\Editor.cpp" />
     <ClCompile Include="Editor\EditorConsole.cpp" />
     <ClCompile Include="Editor\EditorControlPanel.cpp" />

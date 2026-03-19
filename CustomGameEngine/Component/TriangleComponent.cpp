@@ -7,7 +7,7 @@ UTriangleComp::UTriangleComp()
 	ResourceManager* RM = ResourceManager::GetInstance();
 	VResource = &RM->GetGeometry("Triangle");
 
-	Name = FName("Triangle");
+	Name = FName("Triangle", true);
 }
 
 UTriangleComp::~UTriangleComp()

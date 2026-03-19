@@ -5,6 +5,7 @@
 #include "EditorPropertyPanel.h"
 #include "EditorStatPanel.h"
 #include "EditorToolbar.h"
+#include "EditorSceneManager.h"
 #include "EventManager.h"
 #include "Gizmo.h"
 #include "Component/GizmoComponent.h"
@@ -21,6 +22,7 @@ Editor::Editor()
 	Console = new EditorConsole();
 	PropertyPanel = new EditorPropertyPanel(this);
 	StatPanel = new EditorStatPanel();
+	SceneManager = new EditorSceneManager();
 }
 
 Editor::~Editor()
@@ -29,6 +31,7 @@ Editor::~Editor()
 	delete Console;
 	delete PropertyPanel;
 	delete StatPanel;
+	delete SceneManager;
 }
 
 bool Editor::Initialize(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* deviceContext)
@@ -55,6 +58,7 @@ void Editor::DrawUI()
 	DrawPropertyPanel();
 	DrawStatPanel();
 	DrawToolbar();
+	DrawSceneManager();
 
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
@@ -130,6 +134,11 @@ void Editor::DrawStatPanel()
 void Editor::DrawToolbar()
 {
 	Toolbar->Draw();
+}
+
+void Editor::DrawSceneManager()
+{
+	SceneManager->Draw();
 }
 
 void Editor::CreateNewEditorConfig()

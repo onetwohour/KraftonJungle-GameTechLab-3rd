@@ -31,14 +31,18 @@ FString FNamePool::GetName(int32 index) const
 	return FString();
 }
 
+int32 FNamePool::GetNextDisplayIndex(int32 comparisonIndex)
+{
+	int32& count = NameCounts[comparisonIndex];
+	return count++;
+}
+
 FName::FName(const char* pStr)
 {
 	int32 index = FNamePool::Get().GetOrAdd(pStr);
 
 	this->ComparisonIndex = index;
 	this->DisplayIndex = 0;
-
-	UE_LOG("New name created: %s (Index: %d)", pStr, index);
 }
 
 FName::FName(FString& str)
@@ -47,6 +51,13 @@ FName::FName(FString& str)
 
 	this->ComparisonIndex = index;
 	this->DisplayIndex = 0;
+}
+
+FName::FName(const char* pStr, bool bGenerateDisplayIndex)
+{
+	int32 index = FNamePool::Get().GetOrAdd(pStr);
+	this->ComparisonIndex = index;
+	this->DisplayIndex = FNamePool::Get().GetNextDisplayIndex(index);
 }
 
 int32 FName::Compare(const FName& other) const
@@ -66,5 +77,7 @@ bool FName::operator==(const FName& other) const
 
 FString FName::ToString() const
 {
-	return FNamePool::Get().GetName(ComparisonIndex);
+	FString name = FNamePool::Get().GetName(ComparisonIndex);
+
+	return FString(name + "_" + std::to_string(DisplayIndex));
 }
