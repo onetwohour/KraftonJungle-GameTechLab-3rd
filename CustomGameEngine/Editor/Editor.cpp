@@ -1,12 +1,16 @@
 ﻿#include "Editor.h"
+#include "EditorConfig.h"
 #include "EditorConsole.h"
 #include "EditorControlPanel.h"
 #include "EditorPropertyPanel.h"
 #include "EditorStatPanel.h"
 #include "EditorToolbar.h"
+#include "EventManager.h"
 #include "Gizmo.h"
 #include "Component/GizmoComponent.h"
 #include "Component/SceneComponent.h"
+#include "SerializeHelper.h"
+#include "World.h"
 #include "ImGui/imgui.h"
 #include "ImGui/imgui_impl_dx11.h"
 #include "ImGui/imgui_impl_win32.h"
@@ -35,6 +39,8 @@ bool Editor::Initialize(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* de
 	ImGui_ImplWin32_Init(hWnd);
 	ImGui_ImplDX11_Init(device, deviceContext);
 
+	EventManager::Register("EditorConfigChanged", std::bind(&Editor::SaveEditorConfig, this));
+
 	return true;
 }
 
@@ -59,6 +65,29 @@ void Editor::Finalize()
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext();
+}
+
+void Editor::SaveEditorConfig()
+{
+	EditorConfig config;
+	config.CameraMoveSpeed = UCameraComponent::GetMainCamera()->MoveSpeed;
+	config.CameraRotationSpeed = UCameraComponent::GetMainCamera()->RotateSensitivity;
+	SerializeHelper::SaveAsJson(&config, "editor.ini");
+}
+
+void Editor::LoadConfig()
+{
+	EditorConfig* config = SerializeHelper::LoadFromJson<EditorConfig>("editor.ini");
+
+	if (!config)
+	{
+		CreateNewEditorConfig();
+	}
+	else
+	{
+		UCameraComponent::GetMainCamera()->MoveSpeed = config->CameraMoveSpeed;
+		UCameraComponent::GetMainCamera()->RotateSensitivity = config->CameraRotationSpeed;
+	}
 }
 
 void Editor::SelectComponent(USceneComponent* component)
@@ -101,4 +130,12 @@ void Editor::DrawStatPanel()
 void Editor::DrawToolbar()
 {
 	Toolbar->Draw();
+}
+
+void Editor::CreateNewEditorConfig()
+{
+	EditorConfig config;
+	config.CameraMoveSpeed = UCameraComponent::GetMainCamera()->MoveSpeed;
+	config.CameraRotationSpeed = UCameraComponent::GetMainCamera()->RotateSensitivity;
+	SerializeHelper::SaveAsJson(&config, "editor.ini");
 }

@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "EventManager.h"
 #include "Object.h"
 #include "SceneComponent.h"
 #include "Math/Matrix.h"
@@ -75,6 +76,10 @@ public:
 
 	FVector WorldToScreen(const FVector& worldPos) const;
 	Ray ScreenPointToRay(int x, int y);
+
+	void SetMoveSpeed(float newSpeed) { MoveSpeed = newSpeed; EventManager::Invoke("EditorConfigChanged"); }
+	void SetRotateSensitivity(float newSensitivity) { RotateSensitivity = newSensitivity; EventManager::Invoke("EditorConfigChanged"); }
+
 private:
 	ImGuiIO& io;
 	void HandleCameraMove(float deltaTime);
