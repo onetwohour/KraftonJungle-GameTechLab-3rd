@@ -160,6 +160,7 @@
     <ClInclude Include="Math\Matrix.h" />
     <ClInclude Include="Math\Quaternion.h" />
     <ClInclude Include="Math\Vector.h" />
+    <ClInclude Include="NameTypes.h" />
     <ClInclude Include="ObjectFactory.h" />
     <ClInclude Include="InputManager.h" />
     <ClInclude Include="Ray.h" />
@@ -226,6 +227,7 @@
     <ClCompile Include="Math\Matrix.cpp" />
     <ClCompile Include="Math\Quaternion.cpp" />
     <ClCompile Include="Math\Vector.cpp" />
+    <ClCompile Include="NameTypes.cpp" />
     <ClCompile Include="ObjectFactory.cpp" />
     <ClCompile Include="InputManager.cpp" />
     <ClCompile Include="json.cpp" />
