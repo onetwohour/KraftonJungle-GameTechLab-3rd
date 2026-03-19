@@ -153,7 +153,7 @@
     <ClInclude Include="Editor\Gizmo\GizmoTranslationControlStrategy.h" />
     <ClInclude Include="Editor\Picker.h" />
     <ClInclude Include="EngineApp.h" />
-    <ClInclude Include="Color.h" />
+    <ClInclude Include="Math\Color.h" />
     <ClInclude Include="fifo_map.hpp" />
     <ClInclude Include="Math\Matrix.h" />
     <ClInclude Include="Math\Quaternion.h" />
@@ -161,6 +161,8 @@
     <ClInclude Include="ObjectFactory.h" />
     <ClInclude Include="InputManager.h" />
     <ClInclude Include="Ray.h" />
+    <ClInclude Include="Renderer\BatchedElements.h" />
+    <ClInclude Include="Component\LineBatchComponent.h" />
     <ClInclude Include="Renderer\ConstantBuffer.h" />
     <ClInclude Include="Renderer\Geometry.h" />
     <ClInclude Include="Renderer\Level.h" />
@@ -219,7 +221,7 @@
     <ClCompile Include="Editor\Gizmo\GizmoTranslationControlStrategy.cpp" />
     <ClCompile Include="Editor\Picker.cpp" />
     <ClCompile Include="EngineApp.cpp" />
-    <ClCompile Include="Color.cpp" />
+    <ClCompile Include="Math\Color.cpp" />
     <ClCompile Include="Math\Matrix.cpp" />
     <ClCompile Include="Math\Quaternion.cpp" />
     <ClCompile Include="Math\Vector.cpp" />
