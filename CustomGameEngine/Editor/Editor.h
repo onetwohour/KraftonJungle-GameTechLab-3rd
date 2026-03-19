@@ -8,10 +8,11 @@ struct EditorConsole;
 struct EditorPropertyPanel;
 struct EditorStatPanel;
 struct EditorToolbar;
+struct EditorSceneManager;
 class USceneComponent;
 class UCameraComponent;
 class URenderer;
-class FEditorConfig;
+class EditorConfig;
 
 class Editor
 {
@@ -24,11 +25,14 @@ public:
 	void DrawUI();
 	void Finalize();
 
+	void SaveEditorConfig();
+	void LoadConfig();
+
 	void SetRenderer(URenderer* renderer) { Renderer = renderer; }
 	void SetCamera(UCameraComponent* camera) { Camera = camera; }
 	void SelectComponent(USceneComponent* component);
 	USceneComponent* GetSelectedComponent() const { return SelectedComponent; }
-	FEditorConfig* GetConfig() const { return Config; }
+	EditorConfig* GetConfig() const { return Config; }
 
 private:
 	void DrawControlPanel();
@@ -36,6 +40,9 @@ private:
 	void DrawPropertyPanel();
 	void DrawStatPanel();
 	void DrawToolbar();
+	void DrawSceneManager();
+
+	void CreateNewEditorConfig();
 
 private:
 	EditorControlPanel* ControlPanel = nullptr;
@@ -43,10 +50,11 @@ private:
 	EditorPropertyPanel* PropertyPanel = nullptr;
 	EditorStatPanel* StatPanel = nullptr;
 	EditorToolbar* Toolbar = nullptr;
+	EditorSceneManager* SceneManager = nullptr;
 
 	URenderer* Renderer = nullptr;
 	UCameraComponent* Camera = nullptr;
 	USceneComponent* SelectedComponent = nullptr;
 
-	FEditorConfig* Config = nullptr;
+	EditorConfig* Config = nullptr;
 };

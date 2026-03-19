@@ -5,20 +5,25 @@
 #include "EditorPropertyPanel.h"
 #include "EditorStatPanel.h"
 #include "EditorToolbar.h"
+#include "EditorSceneManager.h"
+#include "EventManager.h"
 #include "Gizmo.h"
 #include "Component/GizmoComponent.h"
 #include "Component/SceneComponent.h"
+#include "SerializeHelper.h"
+#include "World.h"
 #include "ImGui/imgui.h"
 #include "ImGui/imgui_impl_dx11.h"
 #include "ImGui/imgui_impl_win32.h"
 
 Editor::Editor()
 {
-	Config = new FEditorConfig();
+	Config = new EditorConfig();
 	ControlPanel = new EditorControlPanel(this);
 	Console = new EditorConsole();
 	PropertyPanel = new EditorPropertyPanel(this);
 	StatPanel = new EditorStatPanel();
+	SceneManager = new EditorSceneManager();
 }
 
 Editor::~Editor()
@@ -28,6 +33,7 @@ Editor::~Editor()
 	delete Console;
 	delete PropertyPanel;
 	delete StatPanel;
+	delete SceneManager;
 }
 
 bool Editor::Initialize(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* deviceContext)
@@ -37,6 +43,8 @@ bool Editor::Initialize(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* de
 	ImGuiIO& io = ImGui::GetIO();
 	ImGui_ImplWin32_Init(hWnd);
 	ImGui_ImplDX11_Init(device, deviceContext);
+
+	EventManager::Register("EditorConfigChanged", std::bind(&Editor::SaveEditorConfig, this));
 
 	return true;
 }
@@ -52,6 +60,7 @@ void Editor::DrawUI()
 	DrawPropertyPanel();
 	DrawStatPanel();
 	DrawToolbar();
+	DrawSceneManager();
 
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
@@ -62,6 +71,29 @@ void Editor::Finalize()
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext();
+}
+
+void Editor::SaveEditorConfig()
+{
+	EditorConfig config;
+	config.CameraMoveSpeed = UCameraComponent::GetMainCamera()->MoveSpeed;
+	config.CameraRotationSpeed = UCameraComponent::GetMainCamera()->RotateSensitivity;
+	SerializeHelper::SaveAsJson(&config, "editor.ini");
+}
+
+void Editor::LoadConfig()
+{
+	EditorConfig* config = SerializeHelper::LoadFromJson<EditorConfig>("editor.ini");
+
+	if (!config)
+	{
+		CreateNewEditorConfig();
+	}
+	else
+	{
+		UCameraComponent::GetMainCamera()->MoveSpeed = config->CameraMoveSpeed;
+		UCameraComponent::GetMainCamera()->RotateSensitivity = config->CameraRotationSpeed;
+	}
 }
 
 void Editor::SelectComponent(USceneComponent* component)
@@ -104,4 +136,17 @@ void Editor::DrawStatPanel()
 void Editor::DrawToolbar()
 {
 	Toolbar->Draw();
+}
+
+void Editor::DrawSceneManager()
+{
+	SceneManager->Draw();
+}
+
+void Editor::CreateNewEditorConfig()
+{
+	EditorConfig config;
+	config.CameraMoveSpeed = UCameraComponent::GetMainCamera()->MoveSpeed;
+	config.CameraRotationSpeed = UCameraComponent::GetMainCamera()->RotateSensitivity;
+	SerializeHelper::SaveAsJson(&config, "editor.ini");
 }

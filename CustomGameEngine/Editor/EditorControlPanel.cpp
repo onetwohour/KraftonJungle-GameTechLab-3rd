@@ -23,7 +23,6 @@ static float frameCount = 0;
 static float elapsedTime = 0.0f;
 static float displayFPS = 0.0f;
 const float fpsUpdateInterval = 0.5f; // 초 단위
-static FEditorConfig EditorConfig = FEditorConfig();
 
 EditorControlPanel::EditorControlPanel(Editor* parent) : editor(parent)
 {
@@ -105,8 +104,17 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 	camera->SetRelativeLocation(camPosition);
 	camera->SetRelativeRotation(camRotation);
 
-	ImGui::InputFloat3("Camera Direction", &camera->Direction.x);
+	float moveSpeed = camera->MoveSpeed;
+	float rotateSensitivity = camera->RotateSensitivity;
+
 	ImGui::InputFloat("Camera Speed", &camera->MoveSpeed);
 	ImGui::Checkbox("Show UUID", &editor->GetConfig()->bShowUUID);
+	ImGui::InputFloat("Camera Rotation", &camera->RotateSensitivity);
+
+	if (moveSpeed != camera->MoveSpeed || rotateSensitivity != camera->RotateSensitivity)
+	{
+		EventManager::Invoke("EditorConfigChanged");
+	}
+
 	ImGui::End();
 }

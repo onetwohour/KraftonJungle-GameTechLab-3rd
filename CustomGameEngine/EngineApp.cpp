@@ -159,27 +159,13 @@ bool EngineApp::Initialize(HINSTANCE hInstance)
 	// Init Timer
 	TimerManager::GetInstance().CreateGlobalTimer();
 
+	EditorInst->LoadConfig();
+
 	return true;
 }
 
 void EngineApp::Run()
 {
-	//----TEST
-	//UCubeComp* cube = GetWorld().AddSceneComponent<UCubeComp>();
-	//cube->SetRelativeLocation(FVector(0.0, 0, 0));
-	//cube->SetRelativeScale3D(FVector(2.f, 2.f, 2.f));
-
-	//UCubeComp* Cube = GetWorld().AddSceneComponent<UCubeComp>();
-	//Cube->SetRelativeLocation(FVector(30.f, 0.f, 0.f));
-	//Cube->SetRelativeScale3D(FVector(1.f, 1.f, 1.f));
-
-	//UCubeComp* Cube3 = GetWorld().AddSceneComponent<UCubeComp>();
-	//Cube->SetRelativeLocation(FVector(-30.f, 0.f, 0.f));
-	//Cube->SetRelativeScale3D(FVector(0.5f, 0.5f, 0.5f));
-	//-----TEST
-
-	//UAxisComp* mainAxis = GetWorld().AddSceneComponent<UAxisComp>();
-
 	Timer* globalTimer = TimerManager::GetInstance().GetGlobalTimer();
 	globalTimer->Reset();
 

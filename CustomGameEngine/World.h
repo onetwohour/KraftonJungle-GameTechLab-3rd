@@ -6,6 +6,7 @@
 #include "Renderer/Level.h"
 #include "Renderer/BillboardTextBatch.h"
 #include "Component/PrimitiveComponent.h"
+#include "Component/LineBatchComponent.h"
 
 class FLevel;
 
@@ -15,6 +16,8 @@ class UWorld : public UObject, public ISingleton<UWorld>
 private:
 	UWorld();
 
+	// Batch Line Rendering
+	ULineBatchComponent* GetLineBatcher(bool bPersistentLines, uint8_t DepthPriority) const;
 public:
 	~UWorld() override;
 
@@ -26,6 +29,9 @@ public:
 	UScene* LoadScene(FString sceneName);
 	void UnloadScene();
 	// === Scene Management
+
+	// Batch Line Rendering
+	void DrawDebugLine(FVector const& LineStart, FVector const& LineEnd, FColor const& Color, bool bPersistentLines, float LifeTime, uint8_t DepthPriority, float Thickness);
 
 public:
 	template <typename T>
@@ -74,6 +80,11 @@ private:
 	URenderer* Renderer;
 	FBillboardTextBatch BillboardTextBatch;
 	bool bShowUUID = true;
+
+	// Batch Line Rendering
+	ULineBatchComponent* LineBatcher;
+	ULineBatchComponent* PersistentLineBatcher;
+	ULineBatchComponent* ForegroundLineBatcher;
 };
 
 UWorld& GetWorld();

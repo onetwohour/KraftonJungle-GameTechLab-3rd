@@ -6,6 +6,8 @@ UCubeComp::UCubeComp()
 	type = EPrimitiveType::Cube;
 	ResourceManager* RM = ResourceManager::GetInstance();
 	VResource = &RM->GetGeometry("Cube");
+
+	Name = FName("Cube", true);
 }
 
 UCubeComp::~UCubeComp()

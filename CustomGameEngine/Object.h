@@ -2,6 +2,7 @@
 
 #include "EngineTypes.h"
 #include "ObjectFactory.h"
+#include "NameTypes.h"
 
 #define DECLARE_RTTI(cls, parent_cls) \
 	public: \
@@ -40,6 +41,8 @@ public:
 public:
 	uint32 UUID;
 	uint32 InternalIndex;
+
+	FName Name;
 };
 
 template <typename To, typename From>
