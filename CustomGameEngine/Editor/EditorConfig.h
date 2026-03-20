@@ -8,7 +8,7 @@ struct EditorConfig
 {
     bool bShowUUID = true;
 	float CameraMoveSpeed = 10.0f;
-	float CameraRotationSpeed = 0.1f;
+	float CameraRotationSpeed = 0.5f;
 
 	std::string ToJson()
 	{
