@@ -4,6 +4,8 @@
 
 bool LineRenderObject::Render(ID3D11DeviceContext* Context)
 {
+	if (!Material) return false;
+
 	Material->BindShaders(Context);
 
 	D3D11_MAPPED_SUBRESOURCE mappedResource;

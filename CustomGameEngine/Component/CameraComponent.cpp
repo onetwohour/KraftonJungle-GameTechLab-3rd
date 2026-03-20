@@ -39,12 +39,6 @@ void UCameraComponent::Move(float DeltaTime) {
 	if (InputManager::GetInstance().IsKeyHold('S')) {
 		deltaPos = deltaPos + FVector::Forward() * -MoveSpeed;
 	}
-	if (InputManager::GetInstance().IsKeyHold('E')) {
-		deltaPos = deltaPos + FVector::Up() * MoveSpeed;
-	}
-	if (InputManager::GetInstance().IsKeyHold('Q')) {
-		deltaPos = deltaPos + FVector::Up() * -MoveSpeed;
-	}
 	if (InputManager::GetInstance().IsKeyHold('D')) {
 		deltaPos = deltaPos + FVector::Right() * MoveSpeed;
 	}
@@ -52,7 +46,17 @@ void UCameraComponent::Move(float DeltaTime) {
 		deltaPos = deltaPos + FVector::Right() * -MoveSpeed;
 	}
 
-	deltaPos = GetRelativeRotation().ToMatrix().TransformVector(deltaPos) * DeltaTime;
+	deltaPos = GetRelativeRotation().ToMatrix().TransformVector(deltaPos);
+
+	if (InputManager::GetInstance().IsKeyHold('E')) {
+		deltaPos = deltaPos + FVector::Up() * MoveSpeed;
+	}
+	if (InputManager::GetInstance().IsKeyHold('Q')) {
+		deltaPos = deltaPos + FVector::Up() * -MoveSpeed;
+	}
+
+	deltaPos = deltaPos * DeltaTime;
+
 	position = position + deltaPos;
 
 	SetRelativeLocation(position);
