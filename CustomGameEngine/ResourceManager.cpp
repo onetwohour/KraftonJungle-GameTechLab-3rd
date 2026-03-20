@@ -6,75 +6,19 @@
 
 void ResourceManager::AddCubeMesh(ID3D11Device* Device)
 {
-	FVertexSimple cubeVertices[] =
-	{
-		// Front (+Z) - Red
-		{ -0.5f,-0.5f, 0.5f, 1,0,0,1 },
-		{  0.5f,-0.5f, 0.5f, 1,0,0,1 },
-		{  0.5f, 0.5f, 0.5f, 1,0,0,1 },
+	TArray<FVertexSimple> cubeVertices = CreateCubeVertices();
+	TArray<uint32> cubeIndices = CreateCubeIndices();
 
-		{ -0.5f,-0.5f, 0.5f, 1,0,0,1 },
-		{  0.5f, 0.5f, 0.5f, 1,0,0,1 },
-		{ -0.5f, 0.5f, 0.5f, 1,0,0,1 },
+	cubeVertices[0].r = 1.0f; cubeVertices[0].g = 0.0f; cubeVertices[0].b = 0.0f; cubeVertices[0].a = 1.0f;
+	cubeVertices[1].r = 0.0f; cubeVertices[1].g = 1.0f; cubeVertices[1].b = 0.0f; cubeVertices[1].a = 1.0f;
+	cubeVertices[2].r = 0.0f; cubeVertices[2].g = 0.0f; cubeVertices[2].b = 1.0f; cubeVertices[2].a = 1.0f;
+	cubeVertices[3].r = 1.0f; cubeVertices[3].g = 1.0f; cubeVertices[3].b = 0.0f; cubeVertices[3].a = 1.0f;
+	cubeVertices[4].r = 1.0f; cubeVertices[4].g = 0.0f; cubeVertices[4].b = 1.0f; cubeVertices[4].a = 1.0f;
+	cubeVertices[5].r = 0.0f; cubeVertices[5].g = 1.0f; cubeVertices[5].b = 1.0f; cubeVertices[5].a = 1.0f;
+	cubeVertices[6].r = 1.0f; cubeVertices[6].g = 1.0f; cubeVertices[6].b = 1.0f; cubeVertices[6].a = 1.0f;
+	cubeVertices[7].r = 0.0f; cubeVertices[7].g = 0.0f; cubeVertices[7].b = 0.0f; cubeVertices[7].a = 1.0f;
 
-
-		// Back (-Z) - Green
-		{  0.5f,-0.5f,-0.5f, 0,1,0,1 },
-		{ -0.5f,-0.5f,-0.5f, 0,1,0,1 },
-		{ -0.5f, 0.5f,-0.5f, 0,1,0,1 },
-
-		{  0.5f,-0.5f,-0.5f, 0,1,0,1 },
-		{ -0.5f, 0.5f,-0.5f, 0,1,0,1 },
-		{  0.5f, 0.5f,-0.5f, 0,1,0,1 },
-
-
-		// Left (-X) - Blue
-		{ -0.5f,-0.5f,-0.5f, 0,0,1,1 },
-		{ -0.5f,-0.5f, 0.5f, 0,0,1,1 },
-		{ -0.5f, 0.5f, 0.5f, 0,0,1,1 },
-
-		{ -0.5f,-0.5f,-0.5f, 0,0,1,1 },
-		{ -0.5f, 0.5f, 0.5f, 0,0,1,1 },
-		{ -0.5f, 0.5f,-0.5f, 0,0,1,1 },
-
-
-		// Right (+X) - Yellow
-		{ 0.5f,-0.5f, 0.5f, 1,1,0,1 },
-		{ 0.5f,-0.5f,-0.5f, 1,1,0,1 },
-		{ 0.5f, 0.5f,-0.5f, 1,1,0,1 },
-
-		{ 0.5f,-0.5f, 0.5f, 1,1,0,1 },
-		{ 0.5f, 0.5f,-0.5f, 1,1,0,1 },
-		{ 0.5f, 0.5f, 0.5f, 1,1,0,1 },
-
-
-		// Top (+Y) - Cyan
-		{ -0.5f,0.5f, 0.5f, 0,1,1,1 },
-		{  0.5f,0.5f, 0.5f, 0,1,1,1 },
-		{  0.5f,0.5f,-0.5f, 0,1,1,1 },
-
-		{ -0.5f,0.5f, 0.5f, 0,1,1,1 },
-		{  0.5f,0.5f,-0.5f, 0,1,1,1 },
-		{ -0.5f,0.5f,-0.5f, 0,1,1,1 },
-
-
-		// Bottom (-Y) - Magenta
-		{ -0.5f,-0.5f,-0.5f, 1,0,1,1 },
-		{  0.5f,-0.5f,-0.5f, 1,0,1,1 },
-		{  0.5f,-0.5f, 0.5f, 1,0,1,1 },
-
-		{ -0.5f,-0.5f,-0.5f, 1,0,1,1 },
-		{  0.5f,-0.5f, 0.5f, 1,0,1,1 },
-		{ -0.5f,-0.5f, 0.5f, 1,0,1,1 },
-	};
-
-	int Cnt = sizeof(cubeVertices) / sizeof(FVertexSimple);
-	TArray<FVector> Vertices(Cnt);
-	for (int i = 0; i < Cnt; ++i)
-	{
-		Vertices[i] = FVector(cubeVertices[i].x, cubeVertices[i].y, cubeVertices[i].z);
-	}
-	CreateGeometry("Cube", cubeVertices, sizeof(cubeVertices), Device, 0, Vertices);
+	CreateGeometry(Device, "Cube", cubeVertices, cubeIndices);
 }
 
 void ResourceManager::AddSphereMesh(ID3D11Device* Device)
@@ -90,34 +34,34 @@ void ResourceManager::AddSphereMesh(ID3D11Device* Device)
 
 void ResourceManager::AddTriangleMesh(ID3D11Device* Device)
 {
-	int Cnt = sizeof(triangle_vertices) / sizeof(FVertexSimple);
-	TArray<FVector> Vertices(Cnt);
-	for (int i = 0; i < Cnt; ++i)
+	TArray<FVertexSimple> triangleVertices =
 	{
-		Vertices[i] = FVector(triangle_vertices[i].x, triangle_vertices[i].y, triangle_vertices[i].z);
-	}
-	CreateGeometry("Triangle", triangle_vertices, sizeof(triangle_vertices), Device, 0, Vertices);
+		{  0.0f,  0.0f, 1.0f,  1.0f, 0.0f, 0.0f, 1.0f }, // Top vertex (red)
+		{  0.0f,  1.0f, -1.0f,  0.0f, 1.0f, 0.0f, 1.0f }, // Bottom-right vertex (green)
+		{  0.0f, -1.0f, -1.0f,  0.0f, 0.0f, 1.0f, 1.0f }  // Bottom-left vertex (blue)
+	};
+	TArray<uint32> triangleIndices = { 0, 1, 2 };
+
+	CreateGeometry(Device, "Triangle", triangleVertices, triangleIndices);
 }
 
 void ResourceManager::AddPlaneMesh(ID3D11Device* Device)
 {
-	FVertexSimple planeVertices[] =
+	TArray<FVertexSimple> planeVertices =
 	{
-		{ -5.0f,-5.0f, 0.0f, 81 / 255.0f, 91 / 255.0f, 212 / 255.0f,1.f },
-		{  5.0f,-5.0f, 0.0f, 129 / 255.0f, 52 / 255.0f, 175 / 255.0f,1.f },
-		{  5.0f, 5.0f, 0.0f, 221 / 255.0f, 42 / 255.0f, 123 / 255.0f,1.f },
-
-		{ -5.0f,-5.0f, 0.0f, 81 / 255.0,91 / 255.0f, 212 / 255.0f,1.f },
-		{  5.0f, 5.0f, 0.0f, 221 / 255.0, 42 / 255.0f, 123 / 255.0f,1.f },
-		{ -5.0f, 5.0f, 0.0f, 254 / 255.0, 218 / 255.0f, 119 / 255.0f,1.f }
+		{ -5.0f, -5.0f, 0.0f,  81 / 255.f,  91 / 255.f, 212 / 255.f, 1.f }, // 0번: 뒤-왼쪽 (Back-Left)
+		{  5.0f, -5.0f, 0.0f, 129 / 255.f,  52 / 255.f, 175 / 255.f, 1.f }, // 1번: 앞-왼쪽 (Front-Left)
+		{  5.0f,  5.0f, 0.0f, 221 / 255.f,  42 / 255.f, 123 / 255.f, 1.f }, // 2번: 앞-오른쪽 (Front-Right)
+		{ -5.0f,  5.0f, 0.0f, 254 / 255.f, 218 / 255.f, 119 / 255.f, 1.f }  // 3번: 뒤-오른쪽 (Back-Right)
 	};
-	int Cnt = sizeof(planeVertices) / sizeof(FVertexSimple);
-	TArray<FVector> Vertices(Cnt);
-	for (int i = 0; i < Cnt; ++i)
+
+	TArray<uint32> planeIndices =
 	{
-		Vertices[i] = FVector(planeVertices[i].x, planeVertices[i].y, planeVertices[i].z);
-	}
-	CreateGeometry("Plane", planeVertices, sizeof(planeVertices), Device, 0, Vertices);
+		0, 1, 2, // 첫 번째 삼각형 (뒤왼 -> 앞왼 -> 앞오)
+		0, 2, 3  // 두 번째 삼각형 (뒤왼 -> 앞오 -> 뒤오)
+	};
+
+	CreateGeometry(Device, "Plane", planeVertices, planeIndices);
 }
 
 void ResourceManager::AddAxisMesh(ID3D11Device* Device)
@@ -144,4 +88,338 @@ void ResourceManager::AddAxisMesh(ID3D11Device* Device)
 		Vertices[i] = FVector(AxisVertices[i].x, AxisVertices[i].y, AxisVertices[i].z);
 	}
 	CreateGeometry("Axis", AxisVertices, sizeof(AxisVertices), Device, 0, Vertices);
+}
+
+void ResourceManager::AddGizmoTranslationMesh(ID3D11Device* Device)
+{
+	TArray<FVertexSimple> vertices;
+	TArray<uint32> indices;
+
+	TArray<FVertexSimple> cylinderVertices = CreateCylinderVertices();
+	TArray<uint32> cylinderIndices = CreateCylinderIndices();
+
+	FMatrix cylinderScale = FMatrix::ScaleMatrix(0.05f, 0.05f, 1.0f);
+	FMatrix cylinderMatrix = cylinderScale;
+
+	for (FVertexSimple& v : cylinderVertices)
+	{
+		float px = v.x;
+		float py = v.y;
+		float pz = v.z;
+
+		v.x = px * cylinderMatrix[0][0] + py * cylinderMatrix[1][0] + pz * cylinderMatrix[2][0] + 1.0f * cylinderMatrix[3][0];
+		v.y = px * cylinderMatrix[0][1] + py * cylinderMatrix[1][1] + pz * cylinderMatrix[2][1] + 1.0f * cylinderMatrix[3][1];
+		v.z = px * cylinderMatrix[0][2] + py * cylinderMatrix[1][2] + pz * cylinderMatrix[2][2] + 1.0f * cylinderMatrix[3][2];
+	}
+	vertices.insert(vertices.end(), cylinderVertices.begin(), cylinderVertices.end());
+	indices.insert(indices.end(), cylinderIndices.begin(), cylinderIndices.end());
+
+	TArray<FVertexSimple> coneVertices = CreateConeVertices();
+	TArray<uint32> coneIndices = CreateConeIndices();
+	FMatrix coneTransform = FMatrix::TranslationMatrix(0.0f, 0.0f, 0.5f);
+	FMatrix coneScale = FMatrix::ScaleMatrix(0.2f, 0.2f, 0.2f);
+	FMatrix coneMatrix = coneScale * coneTransform;
+
+	for (FVertexSimple& v : coneVertices)
+	{
+		float px = v.x;
+		float py = v.y;
+		float pz = v.z;
+
+		v.x = px * coneMatrix[0][0] + py * coneMatrix[1][0] + pz * coneMatrix[2][0] + 1.0f * coneMatrix[3][0];
+		v.y = px * coneMatrix[0][1] + py * coneMatrix[1][1] + pz * coneMatrix[2][1] + 1.0f * coneMatrix[3][1];
+		v.z = px * coneMatrix[0][2] + py * coneMatrix[1][2] + pz * coneMatrix[2][2] + 1.0f * coneMatrix[3][2];
+	}
+	vertices.insert(vertices.end(), coneVertices.begin(), coneVertices.end());
+	indices.insert(indices.end(), coneIndices.begin(), coneIndices.end());
+
+	CreateGeometry(Device, "GizmoTranslation", vertices, indices);
+}
+
+void ResourceManager::AddGizmoRotationMesh(ID3D11Device* Device)
+{
+	TArray<FVertexSimple> vertices = CreateTorusVertices();
+	TArray<uint32> indices = CreateTorusIndices();
+
+	FMatrix torusScale = FMatrix::ScaleMatrix(1.5f, 1.5f, 1.5f);
+	FMatrix torusMatrix = torusScale;
+
+	for (FVertexSimple& v : vertices)
+	{
+		float px = v.x;
+		float py = v.y;
+		float pz = v.z;
+
+		v.x = px * torusMatrix[0][0] + py * torusMatrix[1][0] + pz * torusMatrix[2][0] + 1.0f * torusMatrix[3][0];
+		v.y = px * torusMatrix[0][1] + py * torusMatrix[1][1] + pz * torusMatrix[2][1] + 1.0f * torusMatrix[3][1];
+		v.z = px * torusMatrix[0][2] + py * torusMatrix[1][2] + pz * torusMatrix[2][2] + 1.0f * torusMatrix[3][2];
+	}
+
+	CreateGeometry(Device, "GizmoRotation", vertices, indices);
+}
+
+void ResourceManager::AddGizmoScaleMesh(ID3D11Device* Device)
+{
+	TArray<FVertexSimple> vertices;
+	TArray<uint32> indices;
+
+	TArray<FVertexSimple> cylinderVertices = CreateCylinderVertices();
+	TArray<uint32> cylinderIndices = CreateCylinderIndices();
+	FMatrix cylinderScale = FMatrix::ScaleMatrix(0.05f, 0.05f, 1.0f);
+	FMatrix cylinderMatrix = cylinderScale;
+
+	for (FVertexSimple& v : cylinderVertices)
+	{
+		float px = v.x;
+		float py = v.y;
+		float pz = v.z;
+
+		v.x = px * cylinderMatrix[0][0] + py * cylinderMatrix[1][0] + pz * cylinderMatrix[2][0] + 1.0f * cylinderMatrix[3][0];
+		v.y = px * cylinderMatrix[0][1] + py * cylinderMatrix[1][1] + pz * cylinderMatrix[2][1] + 1.0f * cylinderMatrix[3][1];
+		v.z = px * cylinderMatrix[0][2] + py * cylinderMatrix[1][2] + pz * cylinderMatrix[2][2] + 1.0f * cylinderMatrix[3][2];
+	}
+	vertices.insert(vertices.end(), cylinderVertices.begin(), cylinderVertices.end());
+	indices.insert(indices.end(), cylinderIndices.begin(), cylinderIndices.end());
+
+	uint32 indexOffset = static_cast<uint32>(vertices.size());
+
+	TArray<FVertexSimple> cubeVertices = CreateCubeVertices();
+	TArray<uint32> cubeIndices = CreateCubeIndices();
+	FMatrix cubeTransform = FMatrix::TranslationMatrix(0.0f, 0.0f, 0.5f);
+	FMatrix cubeScale = FMatrix::ScaleMatrix(0.2f, 0.2f, 0.2f);
+	FMatrix cubeMatrix = cubeScale * cubeTransform;
+
+	for (FVertexSimple& v : cubeVertices)
+	{
+		float px = v.x;
+		float py = v.y;
+		float pz = v.z;
+
+		v.x = px * cubeMatrix[0][0] + py * cubeMatrix[1][0] + pz * cubeMatrix[2][0] + 1.0f * cubeMatrix[3][0];
+		v.y = px * cubeMatrix[0][1] + py * cubeMatrix[1][1] + pz * cubeMatrix[2][1] + 1.0f * cubeMatrix[3][1];
+		v.z = px * cubeMatrix[0][2] + py * cubeMatrix[1][2] + pz * cubeMatrix[2][2] + 1.0f * cubeMatrix[3][2];
+	}
+	for (uint32& index : cubeIndices)
+	{
+		index += indexOffset; // 인덱스 오프셋 적용
+	}
+
+	vertices.insert(vertices.end(), cubeVertices.begin(), cubeVertices.end());
+	indices.insert(indices.end(), cubeIndices.begin(), cubeIndices.end());
+
+	CreateGeometry(Device, "GizmoScale", vertices, indices);
+}
+
+TArray<FVertexSimple> ResourceManager::CreateCubeVertices()
+{
+	TArray<FVertexSimple> cubeVertices =
+	{
+		{ -0.5f, -0.5f, -0.5f, 1, 1, 1, 1 }, // 0
+		{ -0.5f, -0.5f, +0.5f, 1, 1, 1, 1 }, // 1
+		{ -0.5f, +0.5f, -0.5f, 1, 1, 1, 1 }, // 2
+		{ -0.5f, +0.5f, +0.5f, 1, 1, 1, 1 }, // 3
+		{ +0.5f, -0.5f, -0.5f, 1, 1, 1, 1 }, // 4
+		{ +0.5f, -0.5f, +0.5f, 1, 1, 1, 1 }, // 5
+		{ +0.5f, +0.5f, -0.5f, 1, 1, 1, 1 }, // 6
+		{ +0.5f, +0.5f, +0.5f, 1, 1, 1, 1 }  // 7
+	};
+	return cubeVertices;
+}
+TArray<uint32> ResourceManager::CreateCubeIndices()
+{
+	TArray<uint32> cubeIndices =
+	{
+		// 시계 방향(CW) 정렬
+		2, 3, 1, 2, 1, 0, // -X 면
+		4, 5, 7, 4, 7, 6, // +X 면
+		0, 1, 5, 0, 5, 4, // -Y 면
+		6, 7, 3, 6, 3, 2, // +Y 면
+		1, 3, 7, 1, 7, 5, // +Z 면
+		4, 6, 2, 4, 2, 0  // -Z 면
+	};
+	return cubeIndices;
+}
+
+TArray<FVertexSimple> ResourceManager::CreateTorusVertices(float majorRadius, float minorRadius, int radialSegments, int tubularSegments)
+{
+	TArray<FVertexSimple> torusVertices;
+
+	// 격자 형태의 모든 정점을 먼저 생성 (중복 없음)
+	// radialSegments + 1, tubularSegments + 1 하는 이유는 0도와 360도 지점을 닫아주기 위함입니다.
+	for (int i = 0; i <= radialSegments; ++i)
+	{
+		float u = (float)i / radialSegments * 0.5f * MathHelper::PI; // 0 ~ 2PI (전체 회전)
+
+		for (int j = 0; j <= tubularSegments; ++j)
+		{
+			float v = (float)j / tubularSegments * 2.0f * MathHelper::PI; // 0 ~ 2PI (단면 회전)
+
+			float x = (majorRadius + minorRadius * cos(v)) * cos(u);
+			float y = (majorRadius + minorRadius * cos(v)) * sin(u);
+			float z = minorRadius * sin(v) * 0.2f; // flatScaleZ 적용
+
+			torusVertices.push_back({ x, y, z, 1.0f, 1.0f, 1.0f, 1.0f });
+		}
+	}
+
+	return torusVertices;
+}
+TArray<uint32> ResourceManager::CreateTorusIndices(int radialSegments, int tubularSegments)
+{
+	TArray<uint32> torusIndices;
+	// 삼각형 인덱스 생성
+	for (int i = 0; i < radialSegments; ++i)
+	{
+		for (int j = 0; j < tubularSegments; ++j)
+		{
+			int a = (i * (tubularSegments + 1)) + j;
+			int b = ((i + 1) * (tubularSegments + 1)) + j;
+			int c = ((i + 1) * (tubularSegments + 1)) + (j + 1);
+			int d = (i * (tubularSegments + 1)) + (j + 1);
+			torusIndices.push_back(a);
+			torusIndices.push_back(b);
+			torusIndices.push_back(d);
+			torusIndices.push_back(b);
+			torusIndices.push_back(c);
+			torusIndices.push_back(d);
+		}
+	}
+	return torusIndices;
+}
+
+TArray<FVertexSimple> ResourceManager::CreateCylinderVertices(int sliceCount, float radius, float height)
+{
+	TArray<FVertexSimple> cylinderVertices;
+	float halfHeight = height * 0.5f;
+	float dTheta = 2.0f * MathHelper::PI / sliceCount;
+
+	// UE 변환 헬퍼 (Y-up 기준 데이터를 Unreal Z-up으로 변환)
+	auto addVertex = [&](float oldX, float oldY, float oldZ) {
+		cylinderVertices.push_back({ oldZ, oldX, oldY, 1, 1, 1, 1 });
+		};
+
+	// 1. 하단 원형 정점들 (Index: 0 ~ sliceCount-1)
+	for (int i = 0; i < sliceCount; ++i) {
+		float theta = i * dTheta;
+		addVertex(radius * cosf(theta), -halfHeight, radius * sinf(theta));
+	}
+
+	// 2. 상단 원형 정점들 (Index: sliceCount ~ 2*sliceCount-1)
+	for (int i = 0; i < sliceCount; ++i) {
+		float theta = i * dTheta;
+		addVertex(radius * cosf(theta), halfHeight, radius * sinf(theta));
+	}
+
+	// 3. 하단 중심점 (Index: 2 * sliceCount)
+	addVertex(0.0f, -halfHeight, 0.0f);
+
+	// 4. 상단 중심점 (Index: 2 * sliceCount + 1)
+	addVertex(0.0f, halfHeight, 0.0f);
+
+	return cylinderVertices;
+}
+TArray<uint32> ResourceManager::CreateCylinderIndices(int sliceCount)
+{
+	TArray<uint32> cylinderIndices;
+
+	// 인덱스 편의를 위한 오프셋
+	int bottomCapCenter = 2 * sliceCount;
+	int topCapCenter = 2 * sliceCount + 1;
+
+	for (int i = 0; i < sliceCount; ++i)
+	{
+		int next = (i + 1) % sliceCount;
+
+		// [측면] 사각형 하나당 삼각형 2개 (CW Winding)
+		// 하단i, 상단i, 상단next
+		cylinderIndices.push_back(i);
+		cylinderIndices.push_back(i + sliceCount);
+		cylinderIndices.push_back(next + sliceCount);
+
+		// 하단i, 상단next, 하단next
+		cylinderIndices.push_back(i);
+		cylinderIndices.push_back(next + sliceCount);
+		cylinderIndices.push_back(next);
+
+		// [상단 뚜껑] (중심, 현재, 다음)
+		cylinderIndices.push_back(topCapCenter);
+		cylinderIndices.push_back(i + sliceCount);
+		cylinderIndices.push_back(next + sliceCount);
+
+		// [하단 뚜껑] (중심, 다음, 현재) - 아래를 바라보므로 순서 반대
+		cylinderIndices.push_back(bottomCapCenter);
+		cylinderIndices.push_back(next);
+		cylinderIndices.push_back(i);
+	}
+
+	return cylinderIndices;
+}
+
+TArray<FVertexSimple> ResourceManager::CreateConeVertices(int sliceCount, float radius, float height)
+{
+	TArray<FVertexSimple> coneVertices;
+
+	float halfHeight = height * 0.5f;
+	float dTheta = 2.0f * MathHelper::PI / sliceCount;
+
+	// UE변환 헬퍼 (oldX -> Y, oldZ -> X, oldY -> Z)
+	auto pushCone = [&](float oldX, float oldY, float oldZ) {
+		coneVertices.push_back({ oldZ, oldX, oldY, 1,1,1,1 });
+		};
+
+	// 측면
+	for (int i = 0; i < sliceCount; ++i)
+	{
+		float theta0 = i * dTheta;
+		float theta1 = (i + 1) * dTheta;
+
+		float oldx0 = radius * cosf(theta0);
+		float oldz0 = radius * sinf(theta0);
+		float oldx1 = radius * cosf(theta1);
+		float oldz1 = radius * sinf(theta1);
+
+		pushCone(oldx0, -halfHeight, oldz0);
+		pushCone(0.0f, halfHeight, 0.0f);
+		pushCone(oldx1, -halfHeight, oldz1);
+	}
+
+	// 밑면
+	for (int i = 0; i < sliceCount; ++i)
+	{
+		float theta0 = i * dTheta;
+		float theta1 = (i + 1) * dTheta;
+
+		float oldx0 = radius * cosf(theta0);
+		float oldz0 = radius * sinf(theta0);
+		float oldx1 = radius * cosf(theta1);
+		float oldz1 = radius * sinf(theta1);
+
+		pushCone(0.0f, -halfHeight, 0.0f);
+		pushCone(oldx0, -halfHeight, oldz0);
+		pushCone(oldx1, -halfHeight, oldz1);
+	}
+
+	return coneVertices;
+}
+TArray<uint32> ResourceManager::CreateConeIndices(int sliceCount)
+{
+	TArray<uint32> coneIndices;
+	// 측면
+	for (int i = 0; i < sliceCount; ++i)
+	{
+		int baseIndex = i * 3;
+		coneIndices.push_back(baseIndex);     // 밑면 점
+		coneIndices.push_back(baseIndex + 1); // 꼭짓점
+		coneIndices.push_back(baseIndex + 2); // 다음 밑면 점
+	}
+	// 밑면
+	int offset = sliceCount * 3; // 측면 정점 수
+	for (int i = 0; i < sliceCount; ++i)
+	{
+		int baseIndex = offset + i * 3;
+		coneIndices.push_back(baseIndex);     // 중심점
+		coneIndices.push_back(baseIndex + 1); // 현재 밑면 점
+		coneIndices.push_back(baseIndex + 2); // 다음 밑면 점
+	}
+	return coneIndices;
 }

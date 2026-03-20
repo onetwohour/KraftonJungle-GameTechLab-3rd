@@ -185,20 +185,42 @@ GizmoControllerAxis UGizmoComponent::TryPick(Ray& ray)
 		localRay.Origin = (relativeMatrices[i] * GetRelativeMatrix()).Inverse().TransformPoint(ray.Origin);
 
 		FGeometry& geometry = resourceManager->GetGeometry(CurrentStrategy->GetGeometryName());
-		for (int j = 0; j < geometry.Vertices.size(); j += 3)
+
+		if (geometry.IndexCount > 0)
 		{
-			const FVector& v0 = geometry.Vertices[j];
-			const FVector& v1 = geometry.Vertices[j + 1];
-			const FVector& v2 = geometry.Vertices[j + 2];
-
-			float t;
-
-			if (ray.IntersectsTriangle(v0, v1, v2, t, localRay))
+			for (int j = 0; j + 2 < geometry.IndexCount; j += 3)
 			{
-				if (t < closestT)
+				const FVector& v0 = geometry.Vertices[geometry.Indices[j]];
+				const FVector& v1 = geometry.Vertices[geometry.Indices[j + 1]];
+				const FVector& v2 = geometry.Vertices[geometry.Indices[j + 2]];
+				float t;
+				if (ray.IntersectsTriangle(v0, v1, v2, t, localRay))
 				{
-					closestT = t;
-					bHit = true;
+					if (t < closestT)
+					{
+						closestT = t;
+						bHit = true;
+					}
+				}
+			}
+		}
+		else
+		{
+			for (int j = 0; j < geometry.Vertices.size(); j += 3)
+			{
+				const FVector& v0 = geometry.Vertices[j];
+				const FVector& v1 = geometry.Vertices[j + 1];
+				const FVector& v2 = geometry.Vertices[j + 2];
+
+				float t;
+
+				if (ray.IntersectsTriangle(v0, v1, v2, t, localRay))
+				{
+					if (t < closestT)
+					{
+						closestT = t;
+						bHit = true;
+					}
 				}
 			}
 		}
