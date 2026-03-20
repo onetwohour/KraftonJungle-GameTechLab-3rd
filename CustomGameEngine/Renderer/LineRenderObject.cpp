@@ -2,9 +2,9 @@
 #include "Geometry.h"
 #include "Material.h"
 
-void LineRenderObject::Render(ID3D11DeviceContext* Context)
+bool LineRenderObject::Render(ID3D11DeviceContext* Context)
 {
-	if (!Material) return;
+	if (!Material) return false;
 
 	Material->BindShaders(Context);
 
@@ -21,4 +21,6 @@ void LineRenderObject::Render(ID3D11DeviceContext* Context)
 	Context->Draw(static_cast<UINT>(LineVertices.size()), 0);
 
 	LineVertices.clear();
+
+	return true;
 }

@@ -6,7 +6,7 @@
 struct LineRenderObject : public RenderObject
 {
 public:
-	virtual void Render(ID3D11DeviceContext* Context) override;
+	virtual bool Render(ID3D11DeviceContext* Context) override;
 
 	TArray<FVertexSimple> LineVertices;
 };

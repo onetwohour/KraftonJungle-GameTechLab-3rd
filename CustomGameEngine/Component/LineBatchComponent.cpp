@@ -8,7 +8,7 @@ ULineBatchComponent::ULineBatchComponent()
 	ResourceManager* RM = ResourceManager::GetInstance();
 	VResource = &RM->GetGeometry("Line");
 
-	Name = FName("LineBatchComponent", true);
+	Name = FName("LineBatchComponent");
 }
 
 ULineBatchComponent::~ULineBatchComponent()
