@@ -1,6 +1,6 @@
 ﻿#include "Renderer.h"
 #include "Component/CameraComponent.h"
-#include "DDSTextureLoader11.h"
+#include "EngineStatics.h"
 
 //임시
 #include "World.h"
@@ -159,19 +159,20 @@ void URenderer::ReleaseBlendState()
 
 void URenderer::CreateFontResources()
 {
-	HRESULT hr = DirectX::CreateDDSTextureFromFile( Device.Get(), DeviceContext.Get(),
-		L"Renderer/DejaVu Sans Mono.dds",
-		nullptr, FontAtlasSRV.GetAddressOf());
-	if (FAILED(hr))
-		return;
+	bool ok = FontAtlas.Initialize(
+		Device.Get(),
+		DeviceContext.Get(),
+		L"ChosunCentennial_ttf.ttf",
+		32.0f,
+		1024,
+		1024);
 
-	D3D11_SAMPLER_DESC samplerDesc = {};
-	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-	Device->CreateSamplerState(&samplerDesc, FontSampler.GetAddressOf());
+	if (!ok)
+	{
+		__debugbreak();
+	}
+	FontAtlasSRV = FontAtlas.GetSRV();
+	FontSampler = FontAtlas.GetSampler();
 }
 
 void URenderer::ReleaseFontResources()
@@ -255,6 +256,8 @@ void URenderer::Render()
 {
 	if (renderCamera == nullptr) return;
 
+	UEngineStatics::TotalDrawCalls = 0;
+
 	FFrameConstant FrameConst;
 	FrameConst.Projection = renderCamera->GetProjectionMatrix();
 	FrameConst.View = renderCamera->GetViewMatrix();
@@ -288,7 +291,8 @@ void URenderer::Render()
 		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
 
 		//GPU에 ConstantBuffer가 오브젝트마다 생기는 것을 방지하기 위해 ObjectConstantBuffer를 하나만 만들어서 매 오브젝트마다 업데이트해서 사용.
-		RenderObj->Render(DeviceContext.Get());
+		if (RenderObj->Render(DeviceContext.Get()));
+			UEngineStatics::TotalDrawCalls++;
 	}
 
 	if (!NoDepthRenderObjects.empty())
@@ -303,7 +307,9 @@ void URenderer::Render()
 			ObjectConst.Color = RenderObj->Color;
 			ObjectConst.bIsSelected = RenderObj->bIsSelected ? 1 : 0;
 			ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
-			RenderObj->Render(DeviceContext.Get());
+			
+			if (RenderObj->Render(DeviceContext.Get()))
+				UEngineStatics::TotalDrawCalls++;
 		}
 
 		DeviceContext->RSSetState(RasterizerState.Get());

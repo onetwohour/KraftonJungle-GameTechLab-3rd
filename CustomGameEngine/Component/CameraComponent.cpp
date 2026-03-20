@@ -29,74 +29,33 @@ UCameraComponent* UCameraComponent::GetMainCamera()
 	return mainCamera;
 }
 
-void UCameraComponent::SetRelativeLocation(const FVector& _input) {
-	if (!GetRelativeLocation().IsNearlyEqual(_input, Epsilon)) {
-		USceneComponent::SetRelativeLocation(_input);
-	}
-}
-
 void UCameraComponent::Move(float DeltaTime) {
 	FVector position = GetRelativeLocation();
+	FVector deltaPos = FVector::Zero();
 
-	if (InputManager::GetInstance().IsKeyHold('W') &&
-		!InputManager::GetInstance().IsKeyHold('S')) {
-		position = position + Direction * MoveSpeed * DeltaTime;
+	if (InputManager::GetInstance().IsKeyHold('W')) {
+		deltaPos = deltaPos + FVector::Forward() * MoveSpeed;
 	}
-	else if (!InputManager::GetInstance().IsKeyHold('W') &&
-		InputManager::GetInstance().IsKeyHold('S')) {
-		position = position - Direction * MoveSpeed * DeltaTime;
+	if (InputManager::GetInstance().IsKeyHold('S')) {
+		deltaPos = deltaPos + FVector::Forward() * -MoveSpeed;
 	}
-	if (InputManager::GetInstance().IsKeyHold('E') &&
-		!InputManager::GetInstance().IsKeyHold('Q')) {
-		position = position + UpVec * MoveSpeed * DeltaTime;
+	if (InputManager::GetInstance().IsKeyHold('E')) {
+		deltaPos = deltaPos + FVector::Up() * MoveSpeed;
 	}
-	else if (!InputManager::GetInstance().IsKeyHold('E') &&
-		InputManager::GetInstance().IsKeyHold('Q')) {
-		position = position - UpVec * MoveSpeed * DeltaTime;
+	if (InputManager::GetInstance().IsKeyHold('Q')) {
+		deltaPos = deltaPos + FVector::Up() * -MoveSpeed;
 	}
-	if (!InputManager::GetInstance().IsKeyHold('D') &&
-		InputManager::GetInstance().IsKeyHold('A')) {
-		position = position - SideDirection * MoveSpeed * DeltaTime;
+	if (InputManager::GetInstance().IsKeyHold('D')) {
+		deltaPos = deltaPos + FVector::Right() * MoveSpeed;
 	}
-	else if (InputManager::GetInstance().IsKeyHold('D') &&
-		!InputManager::GetInstance().IsKeyHold('A')) {
-		position = position + SideDirection * MoveSpeed * DeltaTime;
+	if (InputManager::GetInstance().IsKeyHold('A')) {
+		deltaPos = deltaPos + FVector::Right() * -MoveSpeed;
 	}
+
+	deltaPos = GetRelativeRotation().ToMatrix().TransformVector(deltaPos) * DeltaTime;
+	position = position + deltaPos;
 
 	SetRelativeLocation(position);
-}
-
-FMatrix GetRotationMatrix(float roll, float pitch, float yaw)
-{
-	return FMatrix::RotationXMatrix(roll)*
-		FMatrix::RotationYMatrix(pitch)*
-		FMatrix::RotationZMatrix(yaw);
-}
-
-FMatrix GetRotationMatrix(FRotator eulerAngle)
-{
-	return eulerAngle.ToMatrix();
-}
-
-FMatrix UCameraComponent::GetRotationMatrix()
-{
-	return GetRelativeRotation().ToMatrix();
-}
-
-void UCameraComponent::SetDirection(const float InputPitch, const float InputYaw, const float InputRoll)
-{ 	
-	FRotator eulerAngle = GetRelativeRotation();
-
-	if (std::abs(eulerAngle.Roll - InputRoll) > Epsilon) {
-		eulerAngle.Roll = InputRoll;
-	}
-	if (std::abs(eulerAngle.Pitch - InputPitch) > Epsilon) {
-		eulerAngle.Pitch = (std::max)(-89.9f, (std::min)(89.9f, InputPitch));
-	}
-	if (std::abs(eulerAngle.Yaw - InputYaw) > Epsilon) {
-		eulerAngle.Yaw = InputYaw;
-	}
-	SetRelativeRotation(eulerAngle);
 }
 
 void UCameraComponent::HandleRotate(float DeltaTime)
@@ -104,8 +63,7 @@ void UCameraComponent::HandleRotate(float DeltaTime)
 	FRotator eulerAngle = GetRelativeRotation();
 
 	float newPitch = eulerAngle.Pitch + (InputManager::GetInstance().MouseDelta.y * RotateSensitivity);
-	newPitch = MathHelper::Clamp(newPitch, -89.9f, 89.9f);
-	eulerAngle.Pitch = newPitch;
+	eulerAngle.Pitch = MathHelper::Clamp(newPitch, -89.9f, 89.9f);
 	eulerAngle.Yaw = eulerAngle.Yaw + (InputManager::GetInstance().MouseDelta.x * RotateSensitivity);
 
 	SetRelativeRotation(eulerAngle);
@@ -113,7 +71,6 @@ void UCameraComponent::HandleRotate(float DeltaTime)
 
 void UCameraComponent::HandleOrbitRotate(float DeltaTime)
 {
-
 	FRotator eulerAngle = GetRelativeRotation();
 
 	float newPitch = eulerAngle.Pitch + (InputManager::GetInstance().MouseDelta.y * RotateSensitivity);
@@ -123,22 +80,11 @@ void UCameraComponent::HandleOrbitRotate(float DeltaTime)
 
 	SetRelativeRotation(eulerAngle);
 
-	FMatrix RotMatrix = GetRotationMatrix();
+	FMatrix RotMatrix = GetRelativeRotation().ToMatrix();
 	FVector ForwardBase = FVector::Forward();
 	FVector ForwardVec = RotMatrix.TransformVector(ForwardBase).Normalize();
 
 	SetRelativeLocation(FocusPoint - ForwardVec * FocusLength);
-}
-
-void UCameraComponent::SetFOV(const float NewFOV)
-{
-	if (std::abs(FOV - NewFOV) > Epsilon) {
-		FOV = std::clamp(NewFOV, 10.0f, 170.0f);
-	}
-}
-float UCameraComponent::GetFOV() const
-{
-	return FOV;
 }
 
 void UCameraComponent::OnResize(int NewWidth, int NewHeight) {
@@ -146,16 +92,6 @@ void UCameraComponent::OnResize(int NewWidth, int NewHeight) {
 	ScreenWidth = static_cast<float>(NewWidth);
 	ScreenHeight = static_cast<float>(NewHeight);
 	AspectRatio = static_cast<float>(NewWidth) / static_cast<float>(NewHeight);
-}
-
-float UCameraComponent::GetAspectRatio() const
-{
-	return AspectRatio;
-}
-
-void UCameraComponent::SetOrthogonal(bool input)
-{
-	IsOrthogonal = input;
 }
 
 //void UCamera::ChangePerpective(EProjectionType NewType)
@@ -194,89 +130,22 @@ void UCameraComponent::HandleCameraMove(float deltaTime)
 
 void UCameraComponent::UpdateCameraMatrices()
 {
-	FMatrix RotMatrix = GetRotationMatrix();
+	FMatrix RotMatrix = GetRelativeRotation().ToMatrix();
 
-	FVector ForwardBase = FVector::Forward();
-	Direction = RotMatrix.TransformVector(ForwardBase).Normalize();
-
+	Direction = RotMatrix.TransformVector(FVector::Forward()).Normalize();
 	SideDirection = FVector::Up().Cross(Direction);
 	UpDirection = Direction.Cross(SideDirection);
 
 	auto position = GetRelativeLocation();
 	FocusPoint = position + Direction * FocusLength;
 	View = FMatrix::ViewMatrix(position, FocusPoint, UpDirection);
-	CalcProjectionMatrix();
+	if (!IsOrthographic)
+		Projection = FMatrix::PerspectiveMatrix(Fov, AspectRatio, NearPlane, FarPlane);
+	else
+		Projection = FMatrix::OrthographicMatrix(OrthoHeight, AspectRatio, NearPlane, FarPlane);
+
 	ViewProjection = View * Projection;
 }
-
-FMatrix UCameraComponent::GetViewMatrix() const
-{
-	return View;
-}
-
-//void UCamera::CalcProjectionMatrix()
-//{
-//	if (ProjectionType == EProjectionType::Perspective)
-//		CalcPerspectiveProjectionMatrix();
-//	else
-//		CalcOrthogonalProjectionMatrix();
-//}
-
-void UCameraComponent::CalcProjectionMatrix()
-{
-	if (!IsOrthogonal)
-		CalcPerspectiveProjectionMatrix();
-	else
-		CalcOrthogonalProjectionMatrix();
-}
-
-FMatrix UCameraComponent::GetProjectionMatrix() const
-{
-	return Projection;
-}
-
-void UCameraComponent::CalcPerspectiveProjectionMatrix()
-{
-	FMatrix M = FMatrix::ZeroMatrix();
-
-	float rad = FMatrix::DegToRad(FOV);
-	float w = 1.0f / std::tan(rad * 0.5f);
-	float h = w * AspectRatio;
-
-	float q = -NearPlane / (FarPlane - NearPlane);
-	float b = (NearPlane * FarPlane) / (FarPlane - NearPlane);
-
-	M[0][0] = w;
-	M[1][1] = h;
-	M[2][2] = q;
-	M[3][2] = b;
-	M[2][3] = 1.0f;
-
-	Projection = M;
-}
-
-void UCameraComponent::CalcOrthogonalProjectionMatrix()
-{
-	FMatrix M;
-
-	float OrthoWidth = OrthoHeight * AspectRatio;
-
-	float w = 2.0f / OrthoWidth;
-	float h = 2.0f / OrthoHeight;
-
-	float q = -1.0f / (FarPlane - NearPlane);
-	float b = FarPlane / (FarPlane - NearPlane);
-
-	M[0][0] = w;
-	M[1][1] = h;
-	M[2][2] = q;
-	M[3][2] = b;
-	M[3][3] = 1.0f;
-
-	Projection = M;
-}
-
-FMatrix UCameraComponent::GetViewProjectionMatrix() const { return ViewProjection; }
 
 FVector UCameraComponent::WorldToScreen(const FVector& worldPos) const
 {

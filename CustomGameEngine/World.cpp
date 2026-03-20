@@ -2,6 +2,8 @@
 #include "ObjectFactory.h"
 #include "Component/CameraComponent.h"
 #include "Component/PrimitiveComponent.h"
+#include "Component/TextBatchComponent.h"
+#include "Component/GizmoComponent.h"
 #include "EngineStatics.h"
 #include "SerializeHelper.h"
 #include <windows.h>
@@ -212,28 +214,14 @@ void UWorld::OnBeforeRender()
 	sceneComponents = activeScene->SceneComponents;
 	for (USceneComponent* s : sceneComponents)
 	{
-		UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(s);
-		if (primitive != nullptr)
+		if (UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(s))
 		{
-			if (primitive->GetRenderObject()->bIsDirty)
+			if (primitive->GetRenderObject() && primitive->GetRenderObject()->bIsDirty)
+			{
 				primitive->ResolveRenderStateDirty();
+			}
 		}
 	}
-
-	UCameraComponent* mainCamera = UCameraComponent::GetMainCamera();
-	BillboardTextBatch.BeginFrame(mainCamera);
-
-	if (bShowUUID && mainCamera)
-	{
-		for (USceneComponent* s : sceneComponents)
-		{
-			FVector pos = s->GetRelativeLocation();
-			pos.z += 1.0f;
-			BillboardTextBatch.Submit(std::to_string(s->UUID), pos, FColor(1, 1, 1, 1), 0.8f);
-		}
-	}
-
-	BillboardTextBatch.EndFrame();
 }
 
 UWorld& GetWorld()

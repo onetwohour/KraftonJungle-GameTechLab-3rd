@@ -7,6 +7,7 @@
 #include <d3d11.h>
 #include "EngineTypes.h"
 #include "Math/Color.h"
+#include "DynamicFontAtlas.h"
 
 class URenderer {
 public:
@@ -90,6 +91,9 @@ public:
 	void Render();
 	void RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* PixelShader);
 	FLevel drawLevel;
+
+public:
+	FDynamicFontAtlas FontAtlas;
 
 private:
 	UCameraComponent* renderCamera = nullptr;

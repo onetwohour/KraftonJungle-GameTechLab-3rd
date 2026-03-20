@@ -126,6 +126,9 @@ json::JSON UPrimitiveComponent::Serialize()
 	case EPrimitiveType::Plane:
 		jsonObj["Type"] = "Plane";
 		break;
+	case EPrimitiveType::Text:
+		jsonObj["Type"] = "Text";
+		break;
 	}
 	return jsonObj;
 }
@@ -142,6 +145,8 @@ void UPrimitiveComponent::Deserialize(json::JSON jsonObj)
 		type = EPrimitiveType::Triangle;
 	else if (jsonObj["Type"].ToString() == "Plane")
 		type = EPrimitiveType::Plane;
+	else if (jsonObj["Type"].ToString() == "Text")
+		type = EPrimitiveType::Text;
 }
 
 

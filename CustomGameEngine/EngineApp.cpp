@@ -4,6 +4,7 @@
 #include "Component/CubeComponent.h"
 #include "Component/GizmoComponent.h"
 #include "Renderer/Renderer.h"
+#include "Renderer/TextRenderObject.h"
 #include "Renderer/Level.h"
 #include "Editor/Editor.h"
 #include "Editor/EditorConfig.h"
@@ -18,7 +19,6 @@
 #include "Scene.h"
 #include "TimerManager.h"
 #include "World.h"
-
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -66,6 +66,70 @@ LRESULT CALLBACK EngineApp::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 		return DefWindowProc(hWnd, message, wParam, lParam);
 	}
 	return 0;
+}
+
+void EngineApp::EnsureUUIDTextBatch()
+{
+	if (UUIDTextBatch)
+		return;
+
+	UUIDTextBatch = GetWorld().AddPermanentSceneComponent<UTextBatch>();
+	if (!UUIDTextBatch)
+		return;
+
+	UUIDTextBatch->SetRelativeLocation(FVector::Zero());
+	UUIDTextBatch->SetRelativeRotation(FRotator());
+	UUIDTextBatch->SetRelativeScale3D(FVector::One());
+
+	if (UUIDTextBatch->GetRenderObject())
+	{
+		UUIDTextBatch->GetRenderObject()->bDepthEnabled = false;
+		UUIDTextBatch->GetRenderObject()->Color = FColor(1.f, 1.f, 1.f, 1.f);
+	}
+}
+
+void EngineApp::UpdateUUIDTextBatch()
+{
+	EnsureUUIDTextBatch();
+	if (!UUIDTextBatch)
+		return;
+
+	UUIDTextBatch->Clear();
+
+	if (!EditorInst->GetConfig()->bShowUUID)
+	{
+		UUIDTextBatch->PrepareForRender();
+		return;
+	}
+
+	auto SubmitUUIDForList = [this](const TArray<USceneComponent*>& list)
+		{
+			for (USceneComponent* s : list)
+			{
+				if (!s)
+					continue;
+
+				if (s == UUIDTextBatch || !Cast<UPrimitiveComponent>(s))
+					continue;
+
+				FVector pos = s->GetRelativeLocation();
+				pos.z += 1.0f;
+
+				UUIDTextBatch->Submit(
+					FString("유유아이디:") + std::to_string(s->UUID),
+					FColor(1.f, 1.f, 1.f, 1.f),
+					0.8f,
+					pos,
+					FRotator(),
+					FVector::One());
+			}
+		};
+
+	if (UScene* activeScene = GetWorld().GetActiveScene())
+	{
+		SubmitUUIDForList(activeScene->SceneComponents);
+	}
+	UUIDTextBatch->PrepareForRender();
 }
 
 EngineApp::EngineApp()
@@ -146,20 +210,11 @@ bool EngineApp::Initialize(HINSTANCE hInstance)
 	GetWorld().InjectRenderer(Renderer);
 	GetWorld().NewScene();
 
-	// Init BillboardTextBatch
-	FGlyphMap glyphMap = BuildDefaultGlyphMap();
-	FMaterial* fontMat = &ResourceManager::GetInstance()->GetMaterial(L"Shader/ShaderFont.hlsl");
-	GetWorld().GetBillboardTextBatch().Initialize(
-		Renderer->Device.Get(),
-		Renderer->DeviceContext.Get(),
-		fontMat,
-		Renderer->FontAtlasSRV.Get(),
-		Renderer->FontSampler.Get(),
-		glyphMap);
-	FLevel::GetInstance().RegisterRenderObject(GetWorld().GetBillboardTextBatch().GetRenderObject());
-
 	// Init Timer
 	TimerManager::GetInstance().CreateGlobalTimer();
+
+	// Texture Atlas
+	GetWorld().AddPermanentSceneComponent<UTextBatch>();
 
 	EditorInst->LoadConfig();
 
@@ -203,8 +258,8 @@ void EngineApp::Run()
 		GetWorld().Update(TempDelta);
 
 		//Render
-		GetWorld().SetShowUUID(EditorInst->GetConfig()->bShowUUID);
 		GetWorld().OnBeforeRender();
+		UpdateUUIDTextBatch();
 
 		Renderer->Prepare();
 
@@ -269,35 +324,3 @@ void EngineApp::ProcessOnResizeCallback(int width, int height)
 	}
 }
 
-FGlyphMap EngineApp::BuildDefaultGlyphMap() const
-{
-	// Font Atlas Generator (lucide.github.io/Font-Atlas-Generator/) 기준:
-	// - 512x512 픽셀
-	// - 16열 x 16행 = 256자, 셀 32x32
-	// - CP437 문자셋, 인덱스 0부터 시작 (ASCII 32='space', 48='0', ...)
-	const int atlasW    = 512;
-	const int atlasH    = 512;
-	const int cols      = 16;
-	const int rows      = 16;
-	const int cellW     = atlasW / cols; // 32
-	const int cellH     = atlasH / rows; // 32
-	const int numGlyphs = cols * rows;   // 256
-
-	FGlyphMap glyphMap;
-	glyphMap.AtlasWidth  = atlasW;
-	glyphMap.AtlasHeight = atlasH;
-
-	for (int i = 0; i < numGlyphs; ++i)
-	{
-		char c = static_cast<char>(i);
-		FAtlasRegion region;
-		region.x       = (i % cols) * cellW;
-		region.y       = (i / cols) * cellH;
-		region.width   = cellW;
-		region.height  = cellH;
-		region.advance = cellW;
-		glyphMap.Regions[c] = region;
-	}
-
-	return glyphMap;
-}

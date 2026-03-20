@@ -3,12 +3,12 @@
 #include <windows.h>
 #include <functional>
 #include "EngineTypes.h"
-#include "Renderer/BillboardTextBatch.h"
 
 class URenderer;
 class Editor;
 class UCameraComponent;
 class UPicker;
+class UTextBatch;
 
 class EngineApp
 {
@@ -25,9 +25,11 @@ private:
 	void CreateEngineWindow();
 	void ReleaseEngineWindow();
 	void ProcessOnResizeCallback(int width, int height);
-	FGlyphMap BuildDefaultGlyphMap() const;
 
 	static LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
+
+	void EnsureUUIDTextBatch();
+	void UpdateUUIDTextBatch();
 
 private:
 	HWND HWnd = nullptr;
@@ -35,5 +37,6 @@ private:
 	Editor* EditorInst = nullptr;
 	UPicker* Picker = nullptr;
 	TArray<std::function<void(int width, int height)>> OnResizeCallback;
+	UTextBatch* UUIDTextBatch = nullptr;
 };
 

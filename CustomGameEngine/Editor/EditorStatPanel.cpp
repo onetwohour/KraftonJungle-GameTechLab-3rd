@@ -16,6 +16,7 @@ void EditorStatPanel::Draw()
 
 	ImGui::Text("Allocation Count: %u", UEngineStatics::TotalAllocationCount);
 	ImGui::Text("Allocation Bytes: %u", UEngineStatics::TotalAllocatedBytes);
+	ImGui::Text("Draw Calls: %u", UEngineStatics::TotalDrawCalls);
 
 	ImGui::End();
 }
