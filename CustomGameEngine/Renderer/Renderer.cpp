@@ -1,6 +1,7 @@
 ﻿#include "Renderer.h"
 #include "Component/CameraComponent.h"
 #include "DDSTextureLoader11.h"
+#include "EngineStatics.h"
 
 void URenderer::Create(HWND hWindow) {
 	CreateDeviceAndSwapChain(hWindow);
@@ -252,6 +253,8 @@ void URenderer::Render()
 {
 	if (renderCamera == nullptr) return;
 
+	UEngineStatics::TotalDrawCalls = 0;
+
 	FFrameConstant FrameConst;
 	FrameConst.Projection = renderCamera->GetProjectionMatrix();
 	FrameConst.View = renderCamera->GetViewMatrix();
@@ -286,6 +289,7 @@ void URenderer::Render()
 
 		//GPU에 ConstantBuffer가 오브젝트마다 생기는 것을 방지하기 위해 ObjectConstantBuffer를 하나만 만들어서 매 오브젝트마다 업데이트해서 사용.
 		RenderObj->Render(DeviceContext.Get());
+		UEngineStatics::TotalDrawCalls++;
 	}
 
 	if (!NoDepthRenderObjects.empty())
@@ -301,6 +305,7 @@ void URenderer::Render()
 			ObjectConst.bIsSelected = RenderObj->bIsSelected ? 1 : 0;
 			ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
 			RenderObj->Render(DeviceContext.Get());
+			UEngineStatics::TotalDrawCalls++;
 		}
 
 		DeviceContext->RSSetState(RasterizerState.Get());

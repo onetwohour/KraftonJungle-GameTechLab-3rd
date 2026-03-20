@@ -1,7 +1,8 @@
-#include "BillboardTextRenderObject.h"
+﻿#include "BillboardTextRenderObject.h"
 #include "Renderer/Material.h"
 #include "Math/Matrix.h"
 #include "Logger.h"
+#include "EngineStatics.h"
 
 void BillboardTextRenderObject::Initialize(
     ID3D11Device* InDevice,
@@ -88,4 +89,5 @@ void BillboardTextRenderObject::Render(ID3D11DeviceContext* Context)
     Context->PSSetSamplers(0, 1, &Sampler);
 
     Context->Draw(VertexCount, 0);
+    UEngineStatics::TotalDrawCalls++;
 }
