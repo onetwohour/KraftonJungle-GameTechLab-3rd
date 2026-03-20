@@ -78,9 +78,7 @@ public:
 	struct FGridConstant
 	{
 		float CameraPos[3];
-		float GridSize;
-		float LineThickness;
-		float Padding[3];
+		float GridRadius;
 	};
 
 	FConstantBuffer FrameConstantBuffer; //View Proj

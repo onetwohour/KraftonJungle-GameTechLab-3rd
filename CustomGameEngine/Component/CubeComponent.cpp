@@ -10,11 +10,10 @@ UCubeComp::UCubeComp()
 	Name = FName("Cube");
 }
 
-UCubeComp::~UCubeComp()
-{
+	LocalBoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
 }
 
-void UCubeComp::Update(float DeltaTime)
+UCubeComp::~UCubeComp()
 {
 }
 

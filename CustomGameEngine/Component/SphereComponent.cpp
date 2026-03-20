@@ -8,6 +8,7 @@ USphereComp::USphereComp()
 	ResourceManager* RM = ResourceManager::GetInstance();
 	VResource = &RM->GetGeometry("Sphere");
 
+	LocalBoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
 	Name = FName("Sphere");
 }
 

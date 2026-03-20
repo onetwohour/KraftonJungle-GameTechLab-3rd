@@ -134,6 +134,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="BoundingBox.h" />
     <ClInclude Include="Component\AxisComponent.h" />
     <ClInclude Include="Component\CameraComponent.h" />
     <ClInclude Include="Component\CubeComponent.h" />
@@ -159,6 +160,7 @@
     <ClInclude Include="Editor\Gizmo\GizmoTranslationControlStrategy.h" />
     <ClInclude Include="Editor\Picker.h" />
     <ClInclude Include="EngineApp.h" />
+    <ClInclude Include="Renderer\LineRenderObject.h" />
     <ClInclude Include="Math\Color.h" />
     <ClInclude Include="EventManager.h" />
     <ClInclude Include="fifo_map.hpp" />
@@ -214,6 +216,7 @@
     <ClCompile Include="Component\AxisComponent.cpp" />
     <ClCompile Include="Component\CameraComponent.cpp" />
     <ClCompile Include="Component\CubeComponent.cpp" />
+    <ClCompile Include="Component\LineBatchComponent.cpp" />
     <ClCompile Include="Component\PlaneComponent.cpp" />
     <ClCompile Include="Component\PrimitiveComponent.cpp" />
     <ClCompile Include="Component\SceneComponent.cpp" />
@@ -234,6 +237,7 @@
     <ClCompile Include="Editor\Gizmo\GizmoTranslationControlStrategy.cpp" />
     <ClCompile Include="Editor\Picker.cpp" />
     <ClCompile Include="EngineApp.cpp" />
+    <ClCompile Include="Renderer\LineRenderObject.cpp" />
     <ClCompile Include="Math\Color.cpp" />
     <ClCompile Include="EventManager.cpp" />
     <ClCompile Include="Math\Matrix.cpp" />
@@ -269,6 +273,9 @@
     <ClCompile Include="World.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Shader\ShaderBatchGrid.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </FxCompile>
     <FxCompile Include="Shader\ShaderInfiniteGrid.hlsl">
       <EntryPointName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">mainVS</EntryPointName>
       <EntryPointName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">mainVS</EntryPointName>

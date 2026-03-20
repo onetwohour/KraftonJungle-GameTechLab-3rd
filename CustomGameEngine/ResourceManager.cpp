@@ -210,6 +210,11 @@ void ResourceManager::AddGizmoScaleMesh(ID3D11Device* Device)
 	CreateGeometry(Device, "GizmoScale", vertices, indices);
 }
 
+void ResourceManager::AddLineMesh(ID3D11Device* Device)
+{
+	CreateGeometryLine<FVertexSimple>(Device);
+}
+
 TArray<FVertexSimple> ResourceManager::CreateCubeVertices()
 {
 	TArray<FVertexSimple> cubeVertices =

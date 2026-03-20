@@ -7,6 +7,7 @@ UTriangleComp::UTriangleComp()
 	ResourceManager* RM = ResourceManager::GetInstance();
 	VResource = &RM->GetGeometry("Triangle");
 
+	LocalBoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
 	Name = FName("Triangle");
 }
 
