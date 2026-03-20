@@ -12,9 +12,9 @@ UScene* UWorld::permanentScene;
 UWorld::UWorld() 
 {
 	permanentScene = Cast<UScene>(FObjectFactory::ConstructObject(UScene::GetClass()));
-	LineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(UScene::GetClass()));
-	PersistentLineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(UScene::GetClass()));
-	ForegroundLineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(UScene::GetClass()));
+	LineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(ULineBatchComponent::GetClass()));
+	PersistentLineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(ULineBatchComponent::GetClass()));
+	ForegroundLineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(ULineBatchComponent::GetClass()));
 }
 
 ULineBatchComponent* UWorld::GetLineBatcher(bool bPersistentLines, uint8_t DepthPriority) const
