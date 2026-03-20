@@ -107,6 +107,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -172,6 +173,7 @@
     <ClInclude Include="Component\LineBatchComponent.h" />
     <ClInclude Include="Renderer\ConstantBuffer.h" />
     <ClInclude Include="Renderer\DDSTextureLoader11.h" />
+    <ClInclude Include="Renderer\DynamicFontAtlas.h" />
     <ClInclude Include="Renderer\Geometry.h" />
     <ClInclude Include="Renderer\Level.h" />
     <ClInclude Include="Renderer\Material.h" />
@@ -246,6 +248,7 @@
     <ClCompile Include="PrimitiveFactory.cpp" />
     <ClCompile Include="Ray.cpp" />
     <ClCompile Include="Renderer\DDSTextureLoader11.cpp" />
+    <ClCompile Include="Renderer\DynamicFontAtlas.cpp" />
     <ClCompile Include="Renderer\Level.cpp" />
     <ClCompile Include="Renderer\Renderer.cpp" />
     <ClCompile Include="Renderer\RenderObject.cpp" />

@@ -157,19 +157,20 @@ void URenderer::ReleaseBlendState()
 
 void URenderer::CreateFontResources()
 {
-	HRESULT hr = DirectX::CreateDDSTextureFromFile( Device.Get(), DeviceContext.Get(),
-		L"Renderer/DejaVu Sans Mono.dds",
-		nullptr, FontAtlasSRV.GetAddressOf());
-	if (FAILED(hr))
-		return;
+	bool ok = FontAtlas.Initialize(
+		Device.Get(),
+		DeviceContext.Get(),
+		L"ChosunCentennial_ttf.ttf",
+		32.0f,
+		1024,
+		1024);
 
-	D3D11_SAMPLER_DESC samplerDesc = {};
-	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-	Device->CreateSamplerState(&samplerDesc, FontSampler.GetAddressOf());
+	if (!ok)
+	{
+		__debugbreak();
+	}
+	FontAtlasSRV = FontAtlas.GetSRV();
+	FontSampler = FontAtlas.GetSampler();
 }
 
 void URenderer::ReleaseFontResources()

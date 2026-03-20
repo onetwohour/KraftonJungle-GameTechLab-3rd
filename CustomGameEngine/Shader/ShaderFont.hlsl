@@ -38,8 +38,7 @@ PSInput mainVS(VSInput input)
 
 float4 mainPS(PSInput input) : SV_TARGET
 {
-    float4 texColor = FontAtlas.Sample(FontSampler, input.TexCoord);
-    float lum = dot(texColor.rgb, float3(0.299f, 0.587f, 0.114f));
-    clip(lum - 0.05f);
-    return float4(Color.rgb, lum * Color.a);
+    float alpha = FontAtlas.Sample(FontSampler, input.TexCoord).r;
+    clip(alpha - 0.05f);
+    return float4(Color.rgb, alpha * Color.a);
 }

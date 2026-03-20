@@ -11,8 +11,6 @@ public:
     UTextBatch();
     ~UTextBatch();
 
-    void SetGlyphMap(const FGlyphMap& InGlyphMap) { GlyphMap = InGlyphMap; }
-
     void Submit(const FString& Text, const FColor& Color, float Height,
         FVector Position = FVector::Zero(),
         FRotator Rotation = FRotator(),
@@ -24,7 +22,5 @@ public:
 
 private:
     virtual void UpdateRenderObject() override;
-
-    FGlyphMap GlyphMap;
     TArray<FTextEntry> Entries;
 };
