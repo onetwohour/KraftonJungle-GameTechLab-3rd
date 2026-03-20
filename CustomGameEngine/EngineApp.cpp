@@ -109,14 +109,16 @@ void EngineApp::UpdateUUIDTextBatch()
 				if (!s)
 					continue;
 
-				if (s == UUIDTextBatch || !Cast<UPrimitiveComponent>(s))
+				UPrimitiveComponent* Primitive = Cast<UPrimitiveComponent>(s);
+
+				if (s == UUIDTextBatch || !Primitive)
 					continue;
 
 				FVector pos = s->GetRelativeLocation();
 				pos.z += 1.0f;
 
 				UUIDTextBatch->Submit(
-					FString("유유아이디:") + std::to_string(s->UUID),
+					Primitive->GetText().empty() ? FString("UUID:") + std::to_string(s->UUID) : Primitive->GetText(),
 					FColor(1.f, 1.f, 1.f, 1.f),
 					0.8f,
 					pos,

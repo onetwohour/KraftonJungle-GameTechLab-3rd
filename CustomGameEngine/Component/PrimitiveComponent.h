@@ -47,6 +47,9 @@ public:
 
 	FBoundingBox GetBoundingBox() { return WorldBoundingBox; }
 
+	FString GetText() const { return Text; }
+	void SetText(const FString& InText) { Text = InText; }
+
 	bool Pickable = true;
 private:
 	virtual void UpdateRenderObject();
@@ -55,6 +58,8 @@ protected:
 	FGeometry* VResource;
 	EPrimitiveType type;
 	RenderObject* RenderObj = nullptr;
+
+	FString Text;
 	
 	FBoundingBox WorldBoundingBox;
 	FBoundingBox LocalBoundingBox;
