@@ -68,6 +68,70 @@ LRESULT CALLBACK EngineApp::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 	return 0;
 }
 
+void EngineApp::EnsureUUIDTextBatch()
+{
+	if (UUIDTextBatch)
+		return;
+
+	UUIDTextBatch = GetWorld().AddPermanentSceneComponent<UTextBatch>();
+	if (!UUIDTextBatch)
+		return;
+
+	UUIDTextBatch->SetRelativeLocation(FVector::Zero());
+	UUIDTextBatch->SetRelativeRotation(FRotator());
+	UUIDTextBatch->SetRelativeScale3D(FVector::One());
+
+	if (UUIDTextBatch->GetRenderObject())
+	{
+		UUIDTextBatch->GetRenderObject()->bDepthEnabled = false;
+		UUIDTextBatch->GetRenderObject()->Color = FColor(1.f, 1.f, 1.f, 1.f);
+	}
+}
+
+void EngineApp::UpdateUUIDTextBatch()
+{
+	EnsureUUIDTextBatch();
+	if (!UUIDTextBatch)
+		return;
+
+	UUIDTextBatch->Clear();
+
+	if (!EditorInst->GetConfig()->bShowUUID)
+	{
+		UUIDTextBatch->PrepareForRender();
+		return;
+	}
+
+	auto SubmitUUIDForList = [this](const TArray<USceneComponent*>& list)
+		{
+			for (USceneComponent* s : list)
+			{
+				if (!s)
+					continue;
+
+				if (s == UUIDTextBatch || !Cast<UPrimitiveComponent>(s))
+					continue;
+
+				FVector pos = s->GetRelativeLocation();
+				pos.z += 1.0f;
+
+				UUIDTextBatch->Submit(
+					FString("유유아이디:") + std::to_string(s->UUID),
+					FColor(1.f, 1.f, 1.f, 1.f),
+					0.8f,
+					pos,
+					FRotator(),
+					FVector::One());
+			}
+		};
+
+	if (UScene* activeScene = GetWorld().GetActiveScene())
+	{
+		SubmitUUIDForList(activeScene->SceneComponents);
+	}
+	UUIDTextBatch->PrepareForRender();
+}
+
 EngineApp::EngineApp()
 {
 	Renderer = new URenderer();
@@ -147,6 +211,9 @@ bool EngineApp::Initialize(HINSTANCE hInstance)
 	// Init Timer
 	TimerManager::GetInstance().CreateGlobalTimer();
 
+	// Texture Atlas
+	GetWorld().AddPermanentSceneComponent<UTextBatch>();
+
 	EditorInst->LoadConfig();
 
 	return true;
@@ -189,8 +256,8 @@ void EngineApp::Run()
 		GetWorld().Update(TempDelta);
 
 		//Render
-		GetWorld().SetShowUUID(EditorInst->GetConfig()->bShowUUID);
 		GetWorld().OnBeforeRender();
+		UpdateUUIDTextBatch();
 
 		Renderer->Prepare();
 

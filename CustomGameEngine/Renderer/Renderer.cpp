@@ -1,6 +1,5 @@
 ﻿#include "Renderer.h"
 #include "Component/CameraComponent.h"
-#include "DDSTextureLoader11.h"
 #include "EngineStatics.h"
 
 void URenderer::Create(HWND hWindow) {

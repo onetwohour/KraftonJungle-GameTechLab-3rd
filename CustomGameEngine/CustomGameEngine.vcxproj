@@ -172,7 +172,6 @@
     <ClInclude Include="Renderer\BatchedElements.h" />
     <ClInclude Include="Component\LineBatchComponent.h" />
     <ClInclude Include="Renderer\ConstantBuffer.h" />
-    <ClInclude Include="Renderer\DDSTextureLoader11.h" />
     <ClInclude Include="Renderer\DynamicFontAtlas.h" />
     <ClInclude Include="Renderer\Geometry.h" />
     <ClInclude Include="Renderer\Level.h" />
@@ -247,7 +246,6 @@
     <ClCompile Include="Logger.cpp" />
     <ClCompile Include="PrimitiveFactory.cpp" />
     <ClCompile Include="Ray.cpp" />
-    <ClCompile Include="Renderer\DDSTextureLoader11.cpp" />
     <ClCompile Include="Renderer\DynamicFontAtlas.cpp" />
     <ClCompile Include="Renderer\Level.cpp" />
     <ClCompile Include="Renderer\Renderer.cpp" />
@@ -287,9 +285,6 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </FxCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <Image Include="Renderer\DejaVu Sans Mono.dds" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

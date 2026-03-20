@@ -31,17 +31,6 @@ ULineBatchComponent* UWorld::GetLineBatcher(bool bPersistentLines, uint8_t Depth
 	return bPersistentLines ? PersistentLineBatcher : LineBatcher;
 }
 
-void UWorld::EnsureUUIDTextBatch()
-{
-	if (UUIDTextBatch == nullptr && Renderer != nullptr)
-	{
-		UUIDTextBatch = AddPermanentSceneComponent<UTextBatch>();
-		UUIDTextBatch->SetRelativeLocation(FVector::Zero());
-		UUIDTextBatch->SetRelativeRotation(FRotator());
-		UUIDTextBatch->SetRelativeScale3D(FVector::One());
-	}
-}
-
 UWorld::~UWorld() {
 	UnloadScene();
 
@@ -221,48 +210,6 @@ void UWorld::OnBeforeRender()
 			}
 		}
 	}
-
-	EnsureUUIDTextBatch();
-	if (!UUIDTextBatch)
-		return;
-
-	if (UUIDTextBatch->GetRenderObject())
-	{
-		UUIDTextBatch->GetRenderObject()->bDepthEnabled = false;
-		UUIDTextBatch->GetRenderObject()->Color = FColor(1.f, 1.f, 1.f, 1.f);
-	}
-
-	UUIDTextBatch->Clear();
-
-	if (bShowUUID)
-	{
-		auto SubmitUUIDForList = [this](const TArray<USceneComponent*>& list)
-			{
-				for (USceneComponent* s : list)
-				{
-					if (!s)
-						continue;
-
-					if (s == UUIDTextBatch || !Cast<UPrimitiveComponent>(s))
-						continue;
-
-					FVector pos = s->GetRelativeLocation();
-					pos.z += 1.0f;
-
-					UUIDTextBatch->Submit(
-						FString("바른 말 고운 말 ") + std::to_string(s->UUID),
-						FColor(1.f, 1.f, 1.f, 1.f),
-						0.8f,
-						pos,
-						FRotator(),
-						FVector::One());
-				}
-			};
-
-		SubmitUUIDForList(activeScene->SceneComponents);
-		SubmitUUIDForList(permanentScene->SceneComponents);
-	}
-	UUIDTextBatch->PrepareForRender();
 }
 
 UWorld& GetWorld()

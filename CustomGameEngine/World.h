@@ -19,8 +19,6 @@ private:
 
 	// Batch Line Rendering
 	ULineBatchComponent* GetLineBatcher(bool bPersistentLines, uint8_t DepthPriority) const;
-
-	void EnsureUUIDTextBatch();
 public:
 	~UWorld() override;
 
@@ -73,15 +71,10 @@ public:
 	inline void InjectRenderer(URenderer* InRenderer) { Renderer = InRenderer; }
 	void OnBeforeRender();
 
-	void SetShowUUID(bool bInShowUUID) { bShowUUID = bInShowUUID; }
-	bool IsShowUUID() const { return bShowUUID; }
-
 private:
 	static UScene* activeScene;
 	static UScene* permanentScene;
 	URenderer* Renderer;
-	bool bShowUUID = true;
-	UTextBatch* UUIDTextBatch = nullptr;
 
 	// Batch Line Rendering
 	ULineBatchComponent* LineBatcher;
