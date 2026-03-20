@@ -9,6 +9,8 @@ USphereComp::USphereComp()
 	VResource = &RM->GetGeometry("Sphere");
 
 	Name = FName("Sphere", true);
+
+	BoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
 }
 
 USphereComp::~USphereComp()

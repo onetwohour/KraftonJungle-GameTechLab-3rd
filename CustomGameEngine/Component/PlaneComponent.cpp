@@ -8,6 +8,8 @@ UPlaneComp::UPlaneComp()
 	VResource = &RM->GetGeometry("Plane");
 
 	Name = FName("Plane", true);
+
+	BoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
 }
 
 UPlaneComp::~UPlaneComp()

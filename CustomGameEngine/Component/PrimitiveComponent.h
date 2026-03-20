@@ -2,6 +2,7 @@
 
 #include "SceneComponent.h"
 #include "Renderer/RenderObject.h"
+#include "BoundingBox.h"
 
 class URenderer;
 struct FGeometry;
@@ -43,6 +44,8 @@ public:
 
 	FGeometry* GetGeometry() { return VResource; }
 
+	FBoundingBox GetBoundingBox() { return BoundingBox; }
+
 	bool Pickable = true;
 private:
 	virtual void UpdateRenderObject();
@@ -52,6 +55,8 @@ protected:
 	EPrimitiveType type;
 	RenderObject* RenderObj = nullptr;
 	
+	FBoundingBox BoundingBox;
+
 private:
 	int MaterialHandle = -1;
 };

@@ -8,6 +8,8 @@ UCubeComp::UCubeComp()
 	VResource = &RM->GetGeometry("Cube");
 
 	Name = FName("Cube", true);
+
+	BoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
 }
 
 UCubeComp::~UCubeComp()

@@ -8,6 +8,8 @@ UTriangleComp::UTriangleComp()
 	VResource = &RM->GetGeometry("Triangle");
 
 	Name = FName("Triangle", true);
+
+	BoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
 }
 
 UTriangleComp::~UTriangleComp()
