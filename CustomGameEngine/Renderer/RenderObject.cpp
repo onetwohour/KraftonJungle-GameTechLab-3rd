@@ -2,9 +2,9 @@
 #include "Geometry.h"
 #include "Material.h"
 
-void RenderObject::Render(ID3D11DeviceContext* Context)
+bool RenderObject::Render(ID3D11DeviceContext* Context)
 {
-	if (!Material || !Geometry) return;
+	if (!Material || !Geometry) return false;
 
 	Material->BindShaders(Context);
 	Geometry->BindBuffers(Context);
@@ -19,4 +19,6 @@ void RenderObject::Render(ID3D11DeviceContext* Context)
 	{
 		Context->Draw(Geometry->VertexCount, 0);
 	}
+
+	return true;
 }

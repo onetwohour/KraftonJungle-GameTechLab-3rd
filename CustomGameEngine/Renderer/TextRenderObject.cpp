@@ -188,10 +188,10 @@ void TextRenderObject::UploadVertices()
     }
 }
 
-void TextRenderObject::Render(ID3D11DeviceContext* Context)
+bool TextRenderObject::Render(ID3D11DeviceContext* Context)
 {
     if (!Material || !DynamicVertexBuffer || VertexCount == 0)
-        return;
+        return false;
 
     Material->BindShaders(Context);
 
@@ -208,4 +208,6 @@ void TextRenderObject::Render(ID3D11DeviceContext* Context)
     Context->PSSetSamplers(0, 1, &sampler);
 
     Context->Draw(VertexCount, 0);
+
+    return true;
 }

@@ -26,7 +26,7 @@ public:
         const FVector& Right,
         const FVector& Up);
 
-    virtual void Render(ID3D11DeviceContext* Context) override;
+    virtual bool Render(ID3D11DeviceContext* Context) override;
 
 private:
     void AppendText(const FTextEntry& Entry, const FVector& Right, const FVector& Up);
