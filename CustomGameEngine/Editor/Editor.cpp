@@ -23,7 +23,7 @@ Editor::Editor()
 	Console = new EditorConsole();
 	PropertyPanel = new EditorPropertyPanel(this);
 	StatPanel = new EditorStatPanel();
-	SceneManager = new EditorSceneManager();
+	SceneManager = new EditorSceneManager(this);
 }
 
 Editor::~Editor()
