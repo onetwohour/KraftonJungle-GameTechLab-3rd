@@ -110,6 +110,7 @@ bool EngineApp::Initialize(HINSTANCE hInstance)
 	ResourceManager::GetInstance()->AddGizmoRotationMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddGizmoScaleMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddAxisMesh(Renderer->Device.Get());
+	ResourceManager::GetInstance()->AddLineMesh(Renderer->Device.Get());
 
 	InputManager::GetInstance().hWnd = HWnd;
 	// Init Camera
@@ -208,6 +209,7 @@ void EngineApp::Run()
 
 		ResourceManager* RM = ResourceManager::GetInstance();
 		Renderer->RenderGrid(RM->GetMaterial(L"Shader/ShaderInfiniteGrid.hlsl").VertexShader.Get(), RM->GetMaterial(L"Shader/ShaderInfiniteGrid.hlsl").PixelShader.Get());
+
 
 		Renderer->Render();
 		EditorInst->DrawUI();

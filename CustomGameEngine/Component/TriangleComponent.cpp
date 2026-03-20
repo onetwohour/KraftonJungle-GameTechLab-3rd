@@ -9,7 +9,7 @@ UTriangleComp::UTriangleComp()
 
 	Name = FName("Triangle", true);
 
-	BoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
+	WorldBoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
 }
 
 UTriangleComp::~UTriangleComp()

@@ -31,5 +31,29 @@ struct FBoundingBox
 		}
 		return box;
 	}
+
+	TArray<FVector> GetCorners() const
+	{
+		TArray<FVector> corners(8);
+		corners[0] = FVector(MinX, MinY, MinZ);
+		corners[1] = FVector(MaxX, MinY, MinZ);
+		corners[2] = FVector(MinX, MaxY, MinZ);
+		corners[3] = FVector(MaxX, MaxY, MinZ);
+		corners[4] = FVector(MinX, MinY, MaxZ);
+		corners[5] = FVector(MaxX, MinY, MaxZ);
+		corners[6] = FVector(MinX, MaxY, MaxZ);
+		corners[7] = FVector(MaxX, MaxY, MaxZ);
+		return corners;
+	}
+
+	FBoundingBox Transform(const FMatrix& mat) const
+	{
+		TArray<FVector> corners = GetCorners();
+		for (auto& corner : corners)
+		{
+			corner = mat.TransformPoint(corner);
+		}
+		return FromPoints(corners);
+	}
 };
 

@@ -12,9 +12,10 @@ UScene* UWorld::permanentScene;
 UWorld::UWorld() 
 {
 	permanentScene = Cast<UScene>(FObjectFactory::ConstructObject(UScene::GetClass()));
-	LineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(UScene::GetClass()));
-	PersistentLineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(UScene::GetClass()));
-	ForegroundLineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(UScene::GetClass()));
+
+	LineBatcher = Cast<ULineBatchComponent>(AddPermanentSceneComponent<ULineBatchComponent>());
+	PersistentLineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(ULineBatchComponent::GetClass()));
+	ForegroundLineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(ULineBatchComponent::GetClass()));
 }
 
 ULineBatchComponent* UWorld::GetLineBatcher(bool bPersistentLines, uint8_t DepthPriority) const
@@ -197,7 +198,18 @@ void UWorld::Update(float deltaTime)
 void UWorld::OnBeforeRender()
 {
 	// TODO: 멀티 씬 구조에서 for each scene 루프 중첩 추가
-	auto sceneComponents = activeScene->SceneComponents;
+	auto sceneComponents = permanentScene->SceneComponents;
+	for (USceneComponent* s : sceneComponents)
+	{
+		UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(s);
+		if (primitive != nullptr)
+		{
+			if (primitive->GetRenderObject()->bIsDirty)
+				primitive->ResolveRenderStateDirty();
+		}
+	}
+
+	sceneComponents = activeScene->SceneComponents;
 	for (USceneComponent* s : sceneComponents)
 	{
 		UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(s);

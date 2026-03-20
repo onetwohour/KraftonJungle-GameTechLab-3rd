@@ -44,7 +44,7 @@ public:
 
 	FGeometry* GetGeometry() { return VResource; }
 
-	FBoundingBox GetBoundingBox() { return BoundingBox; }
+	FBoundingBox GetBoundingBox() { return WorldBoundingBox; }
 
 	bool Pickable = true;
 private:
@@ -55,7 +55,8 @@ protected:
 	EPrimitiveType type;
 	RenderObject* RenderObj = nullptr;
 	
-	FBoundingBox BoundingBox;
+	FBoundingBox WorldBoundingBox;
+	FBoundingBox LocalBoundingBox;
 
 private:
 	int MaterialHandle = -1;

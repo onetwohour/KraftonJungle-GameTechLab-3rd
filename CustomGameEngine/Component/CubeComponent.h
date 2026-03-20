@@ -8,5 +8,4 @@ class UCubeComp : public UPrimitiveComponent
 public:
 	UCubeComp();
 	virtual ~UCubeComp() override;
-	virtual void Update(float DeltaTime) override;
 };
