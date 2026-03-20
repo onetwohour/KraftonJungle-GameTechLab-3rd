@@ -45,21 +45,19 @@ struct FBatchedLine
 
 class ULineBatchComponent : public UPrimitiveComponent
 {
+	DECLARE_RTTI(ULineBatchComponent, UPrimitiveComponent)
+public:
+	ULineBatchComponent();
+	~ULineBatchComponent() override;
+	
 private:
 	// 수집된 선 데이터들은 BatchedLines에 차곡차곡 쌓이게 됩니다.
 	TArray<FBatchedLine> BatchedLines;
 
 public:
-	DECLARE_RTTI(ULineBatchComponent, UPrimitiveComponent)
+	void Update(float DeltaTime) override;
+	RenderObject* CreateRenderObject() override;
+	void UpdateRenderObject() override;
 
-	const TArray<FBatchedLine>& GetBatchedLines() const { return BatchedLines; }
-
-	void ClearLines() { BatchedLines.clear(); }
-	void DrawLine(const FVector& Start, const FVector& End, const FColor& Color, uint8_t DepthPriority, float Thickness, float LifeTime, EShowFlag Type = EShowFlag::Debug)
-	{
-		// 구조체를 생성하여 배열에 추가 (언리얼의 BatchedLines.Add() 역할)
-		BatchedLines.emplace_back(Start, End, Color, Thickness, LifeTime, DepthPriority, Type);
-
-		UE_LOG("[System] LineBatchComponent에 선 데이터가 추가되었습니다. (현재 수집된 선: %d개)\n", BatchedLines.size());
-	}
+	void DrawLine(const FVector& Start, const FVector& End, const FColor& Color, uint8_t DepthPriority, float Thickness, float LifeTime, EShowFlag Type = EShowFlag::Debug);
 };

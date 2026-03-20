@@ -1,5 +1,7 @@
 ﻿#include "NameTypes.h"
-#include "Logger.h"
+#include "Object.h"
+
+extern TArray<UObject*> GUObjectArray;
 
 int32 FNamePool::GetOrAdd(const FString& str)
 {
@@ -22,6 +24,25 @@ int32 FNamePool::GetOrAdd(const FString& str)
 	return newIndex;
 }
 
+int32 FNamePool::MakeNumber(int32 index) const
+{
+	int32 newNumber = 1;
+	
+	for (int i = 0; i < GUObjectArray.size(); ++i)
+	{
+		UObject* obj = GUObjectArray[i];
+		if (obj == nullptr) continue;
+		if (obj->Name.ComparisonIndex != index) continue;
+
+		if (obj->Name.Number >= newNumber)
+		{
+			newNumber = obj->Name.Number + 1;
+		}
+	}
+
+	return newNumber;
+}
+
 FString FNamePool::GetName(int32 index) const
 {
 	if (index >= 0 && index < static_cast<int32>(NameTable.size()))
@@ -31,33 +52,13 @@ FString FNamePool::GetName(int32 index) const
 	return FString();
 }
 
-int32 FNamePool::GetNextDisplayIndex(int32 comparisonIndex)
-{
-	int32& count = NameCounts[comparisonIndex];
-	return count++;
-}
-
 FName::FName(const char* pStr)
 {
 	int32 index = FNamePool::Get().GetOrAdd(pStr);
 
 	this->ComparisonIndex = index;
 	this->DisplayIndex = 0;
-}
-
-FName::FName(FString& str)
-{
-	int32 index = FNamePool::Get().GetOrAdd(str);
-
-	this->ComparisonIndex = index;
-	this->DisplayIndex = 0;
-}
-
-FName::FName(const char* pStr, bool bGenerateDisplayIndex)
-{
-	int32 index = FNamePool::Get().GetOrAdd(pStr);
-	this->ComparisonIndex = index;
-	this->DisplayIndex = FNamePool::Get().GetNextDisplayIndex(index);
+	this->Number = FNamePool::Get().MakeNumber(index);
 }
 
 int32 FName::Compare(const FName& other) const
@@ -79,5 +80,6 @@ FString FName::ToString() const
 {
 	FString name = FNamePool::Get().GetName(ComparisonIndex);
 
-	return FString(name + "_" + std::to_string(DisplayIndex));
+	if (Number == 1) return name;
+	return FString(name + "_" + std::to_string(Number));
 }

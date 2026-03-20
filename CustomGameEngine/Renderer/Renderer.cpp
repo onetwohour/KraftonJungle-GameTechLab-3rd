@@ -1,9 +1,12 @@
 ﻿#include "Renderer.h"
 #include "Component/CameraComponent.h"
 #include "Component/LineBatchComponent.h"
-#include "DDSTextureLoader11.h"
 #include "World.h"
 #include "ResourceManager.h"
+#include "EngineStatics.h"
+
+//임시
+#include "World.h"
 
 void URenderer::Create(HWND hWindow) {
 	CreateDeviceAndSwapChain(hWindow);
@@ -159,19 +162,20 @@ void URenderer::ReleaseBlendState()
 
 void URenderer::CreateFontResources()
 {
-	HRESULT hr = DirectX::CreateDDSTextureFromFile( Device.Get(), DeviceContext.Get(),
-		L"Renderer/DejaVu Sans Mono.dds",
-		nullptr, FontAtlasSRV.GetAddressOf());
-	if (FAILED(hr))
-		return;
+	bool ok = FontAtlas.Initialize(
+		Device.Get(),
+		DeviceContext.Get(),
+		L"ChosunCentennial_ttf.ttf",
+		32.0f,
+		1024,
+		1024);
 
-	D3D11_SAMPLER_DESC samplerDesc = {};
-	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-	Device->CreateSamplerState(&samplerDesc, FontSampler.GetAddressOf());
+	if (!ok)
+	{
+		__debugbreak();
+	}
+	FontAtlasSRV = FontAtlas.GetSRV();
+	FontSampler = FontAtlas.GetSampler();
 }
 
 void URenderer::ReleaseFontResources()
@@ -255,12 +259,23 @@ void URenderer::Render()
 {
 	if (renderCamera == nullptr) return;
 
+	UEngineStatics::TotalDrawCalls = 0;
+
 	FFrameConstant FrameConst;
 	FrameConst.Projection = renderCamera->GetProjectionMatrix();
 	FrameConst.View = renderCamera->GetViewMatrix();
 	FrameConstantBuffer.Update(DeviceContext.Get(), &FrameConst, sizeof(FFrameConstant));
 	DeviceContext->OMSetDepthStencilState(DepthStencilState.Get(), 0);
-	//FrameConstantBuffer.Bind(DeviceContext.Get());
+
+	FGridConstant GridConst;
+	FVector CamPos = renderCamera->GetRelativeLocation();
+	GridConst.CameraPos[0] = CamPos.x;
+	GridConst.CameraPos[1] = CamPos.y;
+	GridConst.CameraPos[2] = CamPos.z;
+	GridConst.GridRadius = 1500.0f; // 페이드 아웃 반경 (원하는 대로 조절)
+
+	FGridConstantBuffer.Update(DeviceContext.Get(), &GridConst, sizeof(FGridConstant));
+	FGridConstantBuffer.Bind(DeviceContext.Get()); // b2 레지스터에 바인딩
 
 	TArray<RenderObject*> NormalRenderObjects;
 	TArray<RenderObject*> NoDepthRenderObjects;  
@@ -291,7 +306,8 @@ void URenderer::Render()
 		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
 
 		//GPU에 ConstantBuffer가 오브젝트마다 생기는 것을 방지하기 위해 ObjectConstantBuffer를 하나만 만들어서 매 오브젝트마다 업데이트해서 사용.
-		RenderObj->Render(DeviceContext.Get());
+		if (RenderObj->Render(DeviceContext.Get()));
+			UEngineStatics::TotalDrawCalls++;
 	}
 
 	if (!NoDepthRenderObjects.empty())
@@ -309,13 +325,15 @@ void URenderer::Render()
 			ObjectConst.Color = RenderObj->Color;
 			ObjectConst.bIsSelected = RenderObj->bIsSelected ? 1 : 0;
 			ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
-			RenderObj->Render(DeviceContext.Get());
+			
+			if (RenderObj->Render(DeviceContext.Get()))
+				UEngineStatics::TotalDrawCalls++;
 		}
 
 		DeviceContext->RSSetState(RasterizerState.Get());
 	}
 	
-	RenderLineBatch(GetWorld().GetLineBatcher(false, 0));
+	//RenderLineBatch(GetWorld().GetLineBatcher(false, 0));
 
 	// ClearRenderObjects();
 	// RenderObjects.clear();
@@ -323,106 +341,48 @@ void URenderer::Render()
 
 void URenderer::RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* PixelShader)
 {
-	// Grid ShowFlag가 꺼진 경우 렌더링 중단
 	if (!(CurrentShowFlags & (uint32)EShowFlag::Grid)) return;
 	
 	auto camera = UCameraComponent::GetMainCamera();
 	if (camera == nullptr)
 		return;
 
-	FFrameConstant FrameConst;
-	FGridConstant GridConst;
-	FrameConst.Projection = camera->GetProjectionMatrix();
-	FrameConst.View = camera->GetViewMatrix();
-	FrameConstantBuffer.Update(DeviceContext.Get(), &FrameConst, sizeof(FFrameConstant));
-
 	FVector camPosition = camera->GetRelativeLocation();
+
+	float GridSize = 10.0f; // ImGui 붙여서 조절
+	int halfLineCount = 50;
+	float currentRadisu = halfLineCount * GridSize;
+
+	FGridConstant GridConst;
 	GridConst.CameraPos[0] = camPosition.x;
 	GridConst.CameraPos[1] = camPosition.y;
 	GridConst.CameraPos[2] = camPosition.z;
-	GridConst.GridSize = 10.0f;
-	GridConst.LineThickness = 0.8f;
+	GridConst.GridRadius = currentRadisu;
+
 	FGridConstantBuffer.Update(DeviceContext.Get(), &GridConst, sizeof(FGridConstant));
-
-	DeviceContext->RSSetState(RasterizerStateNoCull.Get());
-
-	DeviceContext->VSSetShader(VertexShader, nullptr, 0);
-	DeviceContext->PSSetShader(PixelShader, nullptr, 0);
-	DeviceContext->IASetInputLayout(nullptr);
 	FGridConstantBuffer.Bind(DeviceContext.Get());
-	//DeviceContext->Draw(18, 0);
-	DeviceContext->Draw(6, 0); // 이제 그리드 판 1개(정점 6개만) 그림.
 
-	DeviceContext->RSSetState(RasterizerState.Get());
-}
+	float snappedX = std::floor(camPosition.x / GridSize) * GridSize;
+	float snappedY = std::floor(camPosition.y / GridSize) * GridSize;
 
-void URenderer::RenderLineBatch(class ULineBatchComponent* Batcher)
-{
-	if (!Batcher) return;
-
-	const TArray<FBatchedLine>& lines = Batcher->GetBatchedLines();
-	if (lines.empty()) return;
-
-	TArray<FVertexSimple> FilteredVertices;
-
-	for (const auto& line : lines)
+	for (int i = -halfLineCount; i <= halfLineCount; ++i)
 	{
-		if (!(CurrentShowFlags & (uint32)line.Type)) continue;
+		// 1. 가로선 (X축 평행선)
+		float currentY = snappedY + (i * GridSize);
+		FVector StartX(snappedX - GridConst.GridRadius, currentY, 0.0f);
+		FVector EndX(snappedX + GridConst.GridRadius, currentY, 0.0f);
 
-		FilteredVertices.push_back(FVertexSimple(line.Start.x, line.Start.y, line.Start.z, line.Color.r, line.Color.g, line.Color.b, line.Color.a));
-		FilteredVertices.push_back(FVertexSimple(line.End.x, line.End.y, line.End.z, line.Color.r, line.Color.g, line.Color.b, line.Color.a));
-	}  
+		// 원점(Y=0)을 지나는 선은 빨간색, 나머지는 회색
+		FColor colorX = FColor(0.5f, 0.5f, 0.5f, 1.0f);
+		GetWorld().DrawDebugLine(StartX, EndX, colorX, false, 0.0f, 0, 1.0f, EShowFlag::Grid);
 
-	if (FilteredVertices.empty()) return;
+		// 2. 세로선 (Y축 평행선)
+		float currentX = snappedX + (i * GridSize);
+		FVector StartY(currentX, snappedY - GridConst.GridRadius, 0.0f);
+		FVector EndY(currentX, snappedY + GridConst.GridRadius, 0.0f);
 
-	if (FilteredVertices.empty()) return;
-
-	// 1. 선 데이터를 담을 GPU 임시 버퍼 생성
-	D3D11_BUFFER_DESC bd = {};
-	bd.Usage = D3D11_USAGE_DEFAULT;
-	bd.ByteWidth = sizeof(FVertexSimple) * FilteredVertices.size();
-	bd.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-
-	D3D11_SUBRESOURCE_DATA InitData = {};
-	InitData.pSysMem = FilteredVertices.data();
-
-	ID3D11Buffer* VertexBuffer = nullptr;
-	Device->CreateBuffer(&bd, &InitData, &VertexBuffer);
-
-	// 2. 파이프라인 조립 (가장 중요한 LINELIST: 점 2개를 선 1개로 이음)
-	UINT stride = sizeof(FVertexSimple);
-	UINT offset = 0;
-	DeviceContext->IASetVertexBuffers(0, 1, &VertexBuffer, &stride, &offset);
-	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
-
-	// 3. 색상 셰이더 바인딩 (기본 색상을 출력하는 ShaderW0 사용)
-	FMaterial& Mat = ResourceManager::GetInstance()->GetMaterial(L"Shader/ShaderW0.hlsl");
-
-	if (Mat.VertexShader)
-	{
-		DeviceContext->VSSetShader(Mat.VertexShader.Get(), nullptr, 0);
-		DeviceContext->PSSetShader(Mat.PixelShader.Get(), nullptr, 0);
-		DeviceContext->IASetInputLayout(Mat.InputLayout.Get());
+		// 원점(X=0)을 지나는 선은 초록색, 나머지는 회색
+		FColor colorY = FColor(0.5f, 0.5f, 0.5f, 1.0f);
+		GetWorld().DrawDebugLine(StartY, EndY, colorY, false, 0.0f, 0, 1.0f, EShowFlag::Grid);
 	}
-
-	// 4. 월드 행렬 세팅
-	FObjectConstant ObjectConst = {};
-	ObjectConst.World[0][0] = 1.0f; ObjectConst.World[1][1] = 1.0f;
-	ObjectConst.World[2][2] = 1.0f; ObjectConst.World[3][3] = 1.0f;
-	ObjectConst.Color = FColor(1.0f, 1.0f, 1.0f, 1.0f);
-	ObjectConst.bIsSelected = 0;
-	ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
-	ObjectConstantBuffer.Bind(DeviceContext.Get());
-
-	DeviceContext->OMSetDepthStencilState(DepthStencilStateNoDepth.Get(), 0);
-
-	// 5. 그리기
-	DeviceContext->Draw(FilteredVertices.size(), 0);
-
-	// 6. 메모리 청소 및 삼각형 모드로 원상 복구
-	DeviceContext->OMSetDepthStencilState(DepthStencilState.Get(), 0);
-	VertexBuffer->Release();
-	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-
-	Batcher->ClearLines();
 }

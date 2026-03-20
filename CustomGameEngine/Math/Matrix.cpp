@@ -1,5 +1,6 @@
 ﻿#include "Matrix.h"
 #include "Rotator.h"
+#include "MathHelper.h"
 
 FMatrix FMatrix::ZeroMatrix()
 {
@@ -67,7 +68,7 @@ FMatrix FMatrix::RotationYMatrix(float InPitch)
 {
 	FMatrix Mat = IdentityMatrix();
 
-	float Rad = DegToRad(InPitch);
+	float Rad = MathHelper::DegToRad(InPitch);
 	float C = std::cos(Rad);
 	float S = std::sin(Rad);
 
@@ -83,7 +84,7 @@ FMatrix FMatrix::RotationZMatrix(float InYaw)
 {
 	FMatrix Mat = IdentityMatrix();
 
-	float Rad = DegToRad(InYaw);
+	float Rad = MathHelper::DegToRad(InYaw);
 	float C = std::cos(Rad);
 	float S = std::sin(Rad);
 
@@ -159,23 +160,37 @@ FMatrix FMatrix::ViewMatrix(FVector Eye, FVector Target, FVector Up)
 	return M;
 }
 
-FMatrix FMatrix::PerspectiveMatrix(float FovDegree, float Aspect, float Near, float Far)
+FMatrix FMatrix::PerspectiveMatrix(float FovDegree, float AspectRatio, float Near, float Far)
 {
 	FMatrix M = ZeroMatrix();
 
-	float Rad = DegToRad(FovDegree);
-	float ScaleY = 1.0f / std::tan(Rad * 0.5f);
-	float ScaleX = ScaleY / Aspect;
+	float Rad = MathHelper::DegToRad(FovDegree);
+	float w = 1.0f / std::tan(Rad * 0.5f);
+	float h = w * AspectRatio;
 
-	M.m[0][0] = ScaleX;
-	M.m[1][1] = ScaleY;
-
-	// Z축 정규화 (0 ~ 1 범위로 변환)
+	M.m[0][0] = w;
+	M.m[1][1] = h;
 	M.m[2][2] = -Near / (Far - Near);
-	M.m[2][3] = 1.0f; // 이 위치가 핵심: 나중에 w값이 z가 됨
-
 	M.m[3][2] = (Far * Near) / (Far - Near);
-	M.m[3][3] = 0.0f;
+	M.m[2][3] = 1.0f;
+
+	return M;
+}
+
+FMatrix FMatrix::OrthographicMatrix(float orthoHeight, float AspectRatio, float Near, float Far)
+{
+	FMatrix M = ZeroMatrix();
+
+	float OrthoWidth = orthoHeight * AspectRatio;
+
+	float w = 2.0f / OrthoWidth;
+	float h = 2.0f / orthoHeight;
+
+	M.m[0][0] = w;
+	M.m[1][1] = h;
+	M.m[2][2] = -1.0f / (Far - Near);
+	M.m[3][2] = Far / (Far - Near);
+	M.m[3][3] = 1.0f;
 
 	return M;
 }

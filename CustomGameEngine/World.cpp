@@ -2,6 +2,8 @@
 #include "ObjectFactory.h"
 #include "Component/CameraComponent.h"
 #include "Component/PrimitiveComponent.h"
+#include "Component/TextBatchComponent.h"
+#include "Component/GizmoComponent.h"
 #include "EngineStatics.h"
 #include "SerializeHelper.h"
 #include <windows.h>
@@ -12,8 +14,9 @@ UScene* UWorld::permanentScene;
 UWorld::UWorld() 
 {
 	permanentScene = Cast<UScene>(FObjectFactory::ConstructObject(UScene::GetClass()));
-	LineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(ULineBatchComponent::GetClass()));
-	PersistentLineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(ULineBatchComponent::GetClass()));
+
+	LineBatcher = Cast<ULineBatchComponent>(AddPermanentSceneComponent<ULineBatchComponent>());
+	PersistentLineBatcher = Cast<ULineBatchComponent>(AddPermanentSceneComponent<ULineBatchComponent>());
 	ForegroundLineBatcher = Cast<ULineBatchComponent>(FObjectFactory::ConstructObject(ULineBatchComponent::GetClass()));
 }
 
@@ -197,7 +200,7 @@ void UWorld::Update(float deltaTime)
 void UWorld::OnBeforeRender()
 {
 	// TODO: 멀티 씬 구조에서 for each scene 루프 중첩 추가
-	auto sceneComponents = activeScene->SceneComponents;
+	auto sceneComponents = permanentScene->SceneComponents;
 	for (USceneComponent* s : sceneComponents)
 	{
 		UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(s);
@@ -208,25 +211,26 @@ void UWorld::OnBeforeRender()
 		}
 	}
 
-	// Axis와 Grid를 따로 관리하기 위해 Axis 렌더링은 CPU에서 담당
-	DrawDebugLine(FVector::Zero(), FVector(100, 0, 0), FColor::Red(), false, 0, 0, 1.0f, EShowFlag::Axis);
-	DrawDebugLine(FVector::Zero(), FVector(0, 100, 0), FColor::Green(), false, 0, 0, 1.0f, EShowFlag::Axis);
-	DrawDebugLine(FVector::Zero(), FVector(0, 0, 100), FColor::Blue(), false, 0, 0, 1.0f, EShowFlag::Axis);
+	float AxisLength = 500.0f;
 
-	UCameraComponent* mainCamera = UCameraComponent::GetMainCamera();
-	BillboardTextBatch.BeginFrame(mainCamera);
+	// X축 (Red)
+	DrawDebugLine(FVector(-AxisLength, 0, 0), FVector(AxisLength, 0, 0), FColor::Red(), false, 0, 0, 1.0f, EShowFlag::Axis);
+	// Y축 (Green)
+	DrawDebugLine(FVector(0, -AxisLength, 0), FVector(0, AxisLength, 0), FColor::Green(), false, 0, 0, 1.0f, EShowFlag::Axis);
+	// Z축 (Blue)
+	DrawDebugLine(FVector(0, 0, -AxisLength), FVector(0, 0, AxisLength), FColor::Blue(), false, 0, 0, 1.0f, EShowFlag::Axis);
 
-	if (bShowUUID && mainCamera)
+	sceneComponents = activeScene->SceneComponents;
+	for (USceneComponent* s : sceneComponents)
 	{
-		for (USceneComponent* s : sceneComponents)
+		if (UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(s))
 		{
-			FVector pos = s->GetRelativeLocation();
-			pos.z += 1.0f;
-			BillboardTextBatch.Submit(std::to_string(s->UUID), pos, FColor(1, 1, 1, 1), 0.8f);
+			if (primitive->GetRenderObject() && primitive->GetRenderObject()->bIsDirty)
+			{
+				primitive->ResolveRenderStateDirty();
+			}
 		}
 	}
-
-	BillboardTextBatch.EndFrame();
 }
 
 UWorld& GetWorld()

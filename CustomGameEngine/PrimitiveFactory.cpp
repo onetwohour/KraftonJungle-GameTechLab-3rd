@@ -5,6 +5,7 @@
 #include "Component/SphereComponent.h"
 #include "Component/TriangleComponent.h"
 #include "Component/PlaneComponent.h"
+#include "Component/TextBatchComponent.h"
 
 UPrimitiveComponent* PrimitiveFactory::AddPrimitive(EPrimitiveType type)
 {
@@ -18,6 +19,8 @@ UPrimitiveComponent* PrimitiveFactory::AddPrimitive(EPrimitiveType type)
 		return GetWorld().AddSceneComponent<UTriangleComp>();
 	case EPrimitiveType::Plane:
 		return GetWorld().AddSceneComponent<UPlaneComp>();
+	case EPrimitiveType::Text:
+		return GetWorld().AddSceneComponent<UTextBatch>();
 	}
 	return nullptr;
 }

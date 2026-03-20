@@ -17,8 +17,6 @@ USceneComponent::~USceneComponent()
 
 FMatrix USceneComponent::GetRelativeMatrix()
 {
-	RelativeQuaternion = FQuat::FromEuler(RelativeRotation);
-
 	FMatrix S = FMatrix::ScaleMatrix(RelativeScale3D.x, RelativeScale3D.y, RelativeScale3D.z);
 	FMatrix R = RelativeQuaternion.ToMatrix();
 	FMatrix T = FMatrix::TranslationMatrix(RelativeLocation.x, RelativeLocation.y, RelativeLocation.z);
@@ -44,9 +42,15 @@ void USceneComponent::Deserialize(json::JSON jsonObj)
 
 void USceneComponent::DrawProperties()
 {
-	ImGui::InputFloat3("Location", &RelativeLocation.x);
-	ImGui::InputFloat3("Rotation", &RelativeRotation.Roll);
-	ImGui::InputFloat3("Scale", &RelativeScale3D.x);
+	FRotator eulerRotation = RelativeRotation;
+
+	ImGui::Text(Name.ToString().c_str());
+
+	ImGui::DragFloat3("Location", &RelativeLocation.x);
+	ImGui::DragFloat3("Rotation", &eulerRotation.Roll);
+	ImGui::DragFloat3("Scale", &RelativeScale3D.x);
+
+	SetRelativeQuaternion(FQuat::FromEuler(eulerRotation));
 }
 
 bool USceneComponent::IsSelected() const

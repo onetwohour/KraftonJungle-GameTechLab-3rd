@@ -14,5 +14,6 @@ public:
 
 	static uint32 TotalAllocatedBytes;
 	static uint32 TotalAllocationCount;
+	static uint32 TotalDrawCalls;
 };
 

@@ -7,6 +7,7 @@
 #include <d3d11.h>
 #include "EngineTypes.h"
 #include "Math/Color.h"
+#include "DynamicFontAtlas.h"
 
 class URenderer {
 public:
@@ -77,9 +78,7 @@ public:
 	struct FGridConstant
 	{
 		float CameraPos[3];
-		float GridSize;
-		float LineThickness;
-		float Padding[3];
+		float GridRadius;
 	};
 
 	FConstantBuffer FrameConstantBuffer; //View Proj
@@ -91,8 +90,11 @@ public:
 	void SetRenderCamera(class UCameraComponent* camera);
 	void Render();
 	void RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* PixelShader);
-	void RenderLineBatch(class ULineBatchComponent* Batcher);
+	//void RenderLineBatch(class ULineBatchComponent* Batcher);
 	FLevel drawLevel;
+
+public:
+	FDynamicFontAtlas FontAtlas;
 
 	void SetShowFlag(EShowFlag flag, bool bShow)
 	{

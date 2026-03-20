@@ -29,6 +29,10 @@ GizmoRotationControlStrategy::GizmoRotationControlStrategy(UGizmoComponent* cont
 	GizmoZ->bDepthEnabled = false;
 	GizmoZ->Color = FColor(0.0f, 0.0f, 1.0f, 1.0f);
 
+	GizmoX->ShowFlag = EShowFlag::Gizmo;
+	GizmoY->ShowFlag = EShowFlag::Gizmo;
+	GizmoZ->ShowFlag = EShowFlag::Gizmo;
+
 	Controller = controller;
 
 	RelativeMatrices.resize(3);

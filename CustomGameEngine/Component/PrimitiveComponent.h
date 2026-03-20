@@ -2,6 +2,7 @@
 
 #include "SceneComponent.h"
 #include "Renderer/RenderObject.h"
+#include "BoundingBox.h"
 
 class URenderer;
 struct FGeometry;
@@ -11,7 +12,9 @@ enum class EPrimitiveType
 	Sphere,
 	Cube,
 	Triangle,
-	Plane
+	Plane,
+	Axis,
+	Text
 };
 
 class UPrimitiveComponent : public USceneComponent
@@ -42,6 +45,8 @@ public:
 
 	FGeometry* GetGeometry() { return VResource; }
 
+	FBoundingBox GetBoundingBox() { return WorldBoundingBox; }
+
 	bool Pickable = true;
 private:
 	virtual void UpdateRenderObject();
@@ -51,6 +56,9 @@ protected:
 	EPrimitiveType type;
 	RenderObject* RenderObj = nullptr;
 	
+	FBoundingBox WorldBoundingBox;
+	FBoundingBox LocalBoundingBox;
+
 private:
 	int MaterialHandle = -1;
 };

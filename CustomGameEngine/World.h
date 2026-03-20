@@ -4,7 +4,8 @@
 #include "Logger.h"		// TEST
 #include "Scene.h"
 #include "Renderer/Level.h"
-#include "Renderer/BillboardTextBatch.h"
+#include "Renderer/TextRenderObject.h"
+#include "Component/TextBatchComponent.h"
 #include "Component/PrimitiveComponent.h"
 #include "Component/LineBatchComponent.h"
 
@@ -27,6 +28,8 @@ public:
 	UScene* LoadScene();
 	void UnloadScene();
 	// === Scene Management
+
+	inline URenderer* GetRenderer() const { return Renderer; }
 
 	// Batch Line Rendering
 	ULineBatchComponent* GetLineBatcher(bool bPersistentLines, uint8_t DepthPriority) const;
@@ -67,18 +70,10 @@ public:
 	inline void InjectRenderer(URenderer* InRenderer) { Renderer = InRenderer; }
 	void OnBeforeRender();
 
-	FBillboardTextBatch& GetBillboardTextBatch() { return BillboardTextBatch; }
-	const FBillboardTextBatch& GetBillboardTextBatch() const { return BillboardTextBatch; }
-
-	void SetShowUUID(bool bInShowUUID) { bShowUUID = bInShowUUID; }
-	bool IsShowUUID() const { return bShowUUID; }
-
 private:
 	static UScene* activeScene;
 	static UScene* permanentScene;
 	URenderer* Renderer;
-	FBillboardTextBatch BillboardTextBatch;
-	bool bShowUUID = true;
 
 	// Batch Line Rendering
 	ULineBatchComponent* LineBatcher;

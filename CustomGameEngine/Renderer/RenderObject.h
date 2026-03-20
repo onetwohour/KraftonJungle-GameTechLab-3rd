@@ -12,7 +12,7 @@ struct RenderObject
 {
 public:
 	bool bIsDirty;
-	virtual void Render(ID3D11DeviceContext* Context);
+	virtual bool Render(ID3D11DeviceContext* Context);
 
 public:
 	FGeometry* Geometry;//Mesh

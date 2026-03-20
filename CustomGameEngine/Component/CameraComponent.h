@@ -8,39 +8,28 @@
 #include "ImGui/imgui.h"
 #include "Ray.h"
 
-enum class EProjectionType
-{
-	Perspective,
-	Orthogonal,
-	Isometric
-};
-
-const FVector UpVec(0.0f, 0.0f, 1.0f);
-const float Epsilon = 1e-6f;
-
 class UCameraComponent : public USceneComponent {
 	DECLARE_RTTI(UCameraComponent, USceneComponent)
 public:
-	float FOV{ 90.0f };
-	float AspectRatio{ 16.0f / 9.0f };
-	float NearPlane{ 0.01f };
-	float FarPlane{ 2000.0f };
-	float MoveSpeed{ 10.0f };
+	float AspectRatio = 16.0f / 9.0f;
+	float NearPlane = 0.01f;
+	float FarPlane = 2000.0f;
 	float ScreenWidth = 0.f;
-
 	float ScreenHeight = 0.f;
-	float RotateSensitivity = 1.0f;
-	bool IsOrthogonal{ false };
-	float OrthoHeight{ 10.0f };
 
-	float FocusLength{ 5.0f };
+	float MoveSpeed = 10.0f;
+	float RotateSensitivity = 0.5f;
+
+	float Fov = 90.0f;
+	bool IsOrthographic = false;
+	float OrthoHeight = 10.0f;
+
+	float FocusLength = 5.0f;
 	FVector FocusPoint;
 
-	//EProjectionType ProjectionType{ EProjectionType::Perspective };
-
-	FVector Direction{ FVector(1.0f, 0.0f, 0.0f) };
-	FVector SideDirection{ FVector(0.0f, 1.0f, 0.0f) };
-	FVector UpDirection{ FVector(0.0f, 0.0f, 1.0f) };
+	FVector Direction = FVector(1.0f, 0.0f, 0.0f);
+	FVector SideDirection = FVector(0.0f, 1.0f, 0.0f);
+	FVector UpDirection = FVector(0.0f, 0.0f, 1.0f);
 
 	FMatrix View;
 	FMatrix Projection;
@@ -52,27 +41,22 @@ public:
 
 	static UCameraComponent* GetMainCamera();
 
-	void SetRelativeLocation(const FVector& _input) override;
-	void Move(float DeltaTime);
-	FMatrix GetRotationMatrix();
-	void SetDirection(const float InputPitch, const float InputYaw,
-		const float InputRoll);
-	void HandleRotate(float DeltaTime);
-	void HandleOrbitRotate(float DeltaTime);
-	void SetFOV(const float NewFOV);
-	float GetFOV() const;
-	void OnResize(int NewWidth, int NewHeight);
-	float GetAspectRatio() const;
-	void SetOrthogonal(bool input);
-	//void ChangePerpective(EProjectionType NewType);
 	void Update(float deltaTime) override;
 
-	FMatrix GetViewMatrix() const;
-	void CalcProjectionMatrix();
-	FMatrix GetProjectionMatrix() const;
-	void CalcPerspectiveProjectionMatrix();
-	void CalcOrthogonalProjectionMatrix();
-	FMatrix GetViewProjectionMatrix() const;
+	void Move(float DeltaTime);
+	void HandleRotate(float DeltaTime);
+	void HandleOrbitRotate(float DeltaTime);
+
+	void OnResize(int NewWidth, int NewHeight);
+
+	void SetFOV(const float NewFOV) { Fov = std::clamp(NewFOV, 10.0f, 170.0f); }
+	float GetFOV() const { return Fov; }
+	float GetAspectRatio() const { return AspectRatio; }
+	void SetOrthographic(bool isOrthographic) { IsOrthographic = isOrthographic; }
+
+	FMatrix GetViewMatrix() const { return View; }
+	FMatrix GetProjectionMatrix() const { return Projection;  }
+	FMatrix GetViewProjectionMatrix() const { return ViewProjection; }
 
 	FVector WorldToScreen(const FVector& worldPos) const;
 	Ray ScreenPointToRay(int x, int y);

@@ -80,6 +80,23 @@ public:
 		Geometry.IndexCount = indices.size();
 	}
 
+	template <typename T>
+	void CreateGeometryLine(ID3D11Device* device)
+	{
+		FGeometry& Geometry = GeometryMap["Line"];
+
+		D3D11_BUFFER_DESC vertexbufferdesc = {};
+		vertexbufferdesc.ByteWidth = sizeof(T) * 1000;
+		vertexbufferdesc.Usage = D3D11_USAGE_DYNAMIC;
+		vertexbufferdesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+		vertexbufferdesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+		device->CreateBuffer(&vertexbufferdesc, nullptr, Geometry.VertexBuffer.GetAddressOf());
+
+		Geometry.VertexStride = sizeof(T);
+		Geometry.Offset = 0;
+	}
+
 	void CreateMaterial(WFString VertexShaderName, WFString PixelShaderName, ID3D11Device* Device, D3D11_INPUT_ELEMENT_DESC* layout, UINT layoutCount)
 	{
 		FMaterial& Mat = MaterialMap[VertexShaderName];
@@ -115,6 +132,7 @@ public:
 	void AddGizmoTranslationMesh(ID3D11Device* Device);
 	void AddGizmoRotationMesh(ID3D11Device* Device);
 	void AddGizmoScaleMesh(ID3D11Device* Device);
+	void AddLineMesh(ID3D11Device* Device);
 
 	TArray<FVertexSimple> CreateCubeVertices();
 	TArray<uint32> CreateCubeIndices();
