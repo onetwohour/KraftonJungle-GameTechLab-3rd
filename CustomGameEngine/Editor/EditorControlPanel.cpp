@@ -90,7 +90,7 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 	if (ImGui::Button("Load Scene"))
 	{
 		editor->SelectComponent(nullptr);
-		GetWorld().LoadScene(sceneName);
+		GetWorld().LoadScene();
 	}
 	ImGui::Separator();
 

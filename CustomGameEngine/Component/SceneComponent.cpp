@@ -44,9 +44,11 @@ void USceneComponent::Deserialize(json::JSON jsonObj)
 
 void USceneComponent::DrawProperties()
 {
-	ImGui::InputFloat3("Location", &RelativeLocation.x);
-	ImGui::InputFloat3("Rotation", &RelativeRotation.Roll);
-	ImGui::InputFloat3("Scale", &RelativeScale3D.x);
+	ImGui::Text(Name.ToString().c_str());
+
+	ImGui::DragFloat3("Location", &RelativeLocation.x);
+	ImGui::DragFloat3("Rotation", &RelativeRotation.Roll);
+	ImGui::DragFloat3("Scale", &RelativeScale3D.x);
 }
 
 bool USceneComponent::IsSelected() const

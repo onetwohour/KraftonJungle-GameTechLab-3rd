@@ -1,10 +1,14 @@
 ﻿#pragma once
 
+class Editor;
+
 struct EditorSceneManager
 {
-	EditorSceneManager();
+	EditorSceneManager(Editor* edtior);
 	~EditorSceneManager();
 
 	void Draw();
+
+	Editor* editor;
 };
 

@@ -53,26 +53,51 @@ bool Ray::Intersects(UPrimitiveComponent* Comp, float& OutDistance)
 	const auto& Vertices = Comp->GetGeometry()->Vertices;
 	int VertexCount = Comp->GetGeometry()->VertexCount;
 
+	const auto& indices = Comp->GetGeometry()->Indices;
+	int indexCount = Comp->GetGeometry()->IndexCount;
+
 	Ray LocalRay;
 	LocalRay.Direction = Comp->GetRelativeMatrix().Inverse().TransformVector(Direction);
 	LocalRay.Origin = Comp->GetRelativeMatrix().Inverse().TransformPoint(Origin);
 
-	for (int i = 0; i + 2 < VertexCount; i += 3)
+	if (indexCount > 0)
 	{
-		FVector V0 = Vertices[i];
-		FVector V1 = Vertices[i + 1];
-		FVector V2 = Vertices[i + 2];
-
-		float t;
-		if (IntersectsTriangle(V0, V1, V2, t, LocalRay))
+		for (int i = 0; i + 2 < indexCount; i += 3)
 		{
-			if (t < ClosestT)
+			FVector V0 = Vertices[indices[i]];
+			FVector V1 = Vertices[indices[i + 1]];
+			FVector V2 = Vertices[indices[i + 2]];
+			float t;
+			if (IntersectsTriangle(V0, V1, V2, t, LocalRay))
 			{
-				ClosestT = t;
-				bHit = true;
+				if (t < ClosestT)
+				{
+					ClosestT = t;
+					bHit = true;
+				}
 			}
 		}
 	}
+	else
+	{
+		for (int i = 0; i + 2 < VertexCount; i += 3)
+		{
+			FVector V0 = Vertices[i];
+			FVector V1 = Vertices[i + 1];
+			FVector V2 = Vertices[i + 2];
+
+			float t;
+			if (IntersectsTriangle(V0, V1, V2, t, LocalRay))
+			{
+				if (t < ClosestT)
+				{
+					ClosestT = t;
+					bHit = true;
+				}
+			}
+		}
+	}
+
 
 	if (bHit)
 	{
