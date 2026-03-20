@@ -94,8 +94,8 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 	}
 	ImGui::Separator();
 
-	ImGui::Checkbox("Orthogonal", &camera->IsOrthogonal);
-	ImGui::InputFloat("FOV", &camera->FOV);
+	ImGui::Checkbox("Orthogonal", &camera->IsOrthographic);
+	ImGui::InputFloat("FOV", &camera->Fov);
 
 	FVector camPosition = camera->GetRelativeLocation();
 	FRotator camRotation = camera->GetRelativeRotation();

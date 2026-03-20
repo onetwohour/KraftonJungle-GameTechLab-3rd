@@ -6,6 +6,7 @@ class MathHelper
 {
 public:
 	static constexpr float PI = 3.14159265358979323846f;
+	static constexpr float Epsilon = 1e-6f;
 
 	static float Clamp(float value, float min, float max)
 	{

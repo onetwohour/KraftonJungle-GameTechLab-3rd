@@ -66,7 +66,7 @@ void UGizmoComponent::Update(float deltaTime)
 	SetRelativeQuaternion(AttachedComponent->GetRelativeQuaternion());
 
 	float Scale = BaseScale;
-	if (!camera->IsOrthogonal)
+	if (!camera->IsOrthographic)
 	{
 		FVector CamPos = camera->GetRelativeLocation();
 		FVector CompPos = AttachedComponent->GetRelativeLocation();
