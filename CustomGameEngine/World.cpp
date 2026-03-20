@@ -158,7 +158,7 @@ void UWorld::UnloadScene()
 	SetActiveScene(nullptr);
 }
 
-void UWorld::DrawDebugLine(FVector const& LineStart, FVector const& LineEnd, FColor const& Color, bool bPersistentLines, float LifeTime, uint8_t DepthPriority, float Thickness)
+void UWorld::DrawDebugLine(FVector const& LineStart, FVector const& LineEnd, FColor const& Color, bool bPersistentLines, float LifeTime, uint8_t DepthPriority, float Thickness, EShowFlag Type)
 {
 	ULineBatchComponent* TargetBatcher = GetLineBatcher(bPersistentLines, DepthPriority);
 
@@ -166,7 +166,7 @@ void UWorld::DrawDebugLine(FVector const& LineStart, FVector const& LineEnd, FCo
 	{
 		// 지속 선이면 수명을 아주 길게 설정하거나 배처 내부 로직에 따라 처리
 		float ActualLifeTime = bPersistentLines ? -1.0f : LifeTime;
-		TargetBatcher->DrawLine(LineStart, LineEnd, Color, DepthPriority, Thickness, ActualLifeTime);
+		TargetBatcher->DrawLine(LineStart, LineEnd, Color, DepthPriority, Thickness, ActualLifeTime, Type);
 	}
 }
 
@@ -210,6 +210,15 @@ void UWorld::OnBeforeRender()
 				primitive->ResolveRenderStateDirty();
 		}
 	}
+
+	float AxisLength = 500.0f;
+
+	// X축 (Red)
+	DrawDebugLine(FVector(-AxisLength, 0, 0), FVector(AxisLength, 0, 0), FColor::Red(), false, 0, 0, 1.0f, EShowFlag::Axis);
+	// Y축 (Green)
+	DrawDebugLine(FVector(0, -AxisLength, 0), FVector(0, AxisLength, 0), FColor::Green(), false, 0, 0, 1.0f, EShowFlag::Axis);
+	// Z축 (Blue)
+	DrawDebugLine(FVector(0, 0, -AxisLength), FVector(0, 0, AxisLength), FColor::Blue(), false, 0, 0, 1.0f, EShowFlag::Axis);
 
 	sceneComponents = activeScene->SceneComponents;
 	for (USceneComponent* s : sceneComponents)

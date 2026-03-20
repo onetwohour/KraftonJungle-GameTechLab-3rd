@@ -7,7 +7,7 @@
 class URenderer;
 struct FGeometry;
 
-enum EPrimitiveType
+enum class EPrimitiveType
 {
 	Sphere,
 	Cube,
