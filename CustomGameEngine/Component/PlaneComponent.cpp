@@ -9,7 +9,7 @@ UPlaneComp::UPlaneComp()
 
 	Name = FName("Plane", true);
 
-	WorldBoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
+	LocalBoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
 }
 
 UPlaneComp::~UPlaneComp()

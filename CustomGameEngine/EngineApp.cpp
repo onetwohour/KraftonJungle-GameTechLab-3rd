@@ -207,8 +207,8 @@ void EngineApp::Run()
 
 		Renderer->Prepare();
 
-		ResourceManager* RM = ResourceManager::GetInstance();
-		Renderer->RenderGrid(RM->GetMaterial(L"Shader/ShaderInfiniteGrid.hlsl").VertexShader.Get(), RM->GetMaterial(L"Shader/ShaderInfiniteGrid.hlsl").PixelShader.Get());
+		//ResourceManager* RM = ResourceManager::GetInstance();
+		//Renderer->RenderGrid(RM->GetMaterial(L"Shader/ShaderInfiniteGrid.hlsl").VertexShader.Get(), RM->GetMaterial(L"Shader/ShaderInfiniteGrid.hlsl").PixelShader.Get());
 
 
 		Renderer->Render();

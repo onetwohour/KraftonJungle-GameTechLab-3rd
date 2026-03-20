@@ -9,7 +9,7 @@ UCubeComp::UCubeComp()
 
 	Name = FName("Cube", true);
 
-	WorldBoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
+	LocalBoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
 }
 
 UCubeComp::~UCubeComp()

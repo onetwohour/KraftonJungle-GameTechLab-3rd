@@ -35,7 +35,8 @@ RenderObject* ULineBatchComponent::CreateRenderObject()
 void ULineBatchComponent::UpdateRenderObject()
 {
 	LineRenderObject* LineRO = static_cast<LineRenderObject*>(RenderObj);
-	
+	LineRO->LineVertices.clear();
+
 	for (FBatchedLine& Line : BatchedLines)
 	{
 		LineRO->LineVertices.push_back({ Line.Start.x, Line.Start.y, Line.Start.z, Line.Color.r, Line.Color.g, Line.Color.b, Line.Color.a  });
@@ -49,7 +50,7 @@ void ULineBatchComponent::DrawLine(const FVector& Start, const FVector& End, con
 {
 	// 구조체를 생성하여 배열에 추가 (언리얼의 BatchedLines.Add() 역할)
 	BatchedLines.emplace_back(Start, End, Color, Thickness, LifeTime, DepthPriority);
-	UE_LOG("[System] LineBatchComponent에 선 데이터가 추가되었습니다. (현재 수집된 선: %d개)\n", BatchedLines.size());
+	UE_LOG("[System] Line data added to LineBatchComponent. (Total: %d)", BatchedLines.size());
 }
 
 REGISTER_CLASS(ULineBatchComponent)

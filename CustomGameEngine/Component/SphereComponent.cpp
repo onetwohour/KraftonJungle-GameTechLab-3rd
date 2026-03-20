@@ -10,7 +10,7 @@ USphereComp::USphereComp()
 
 	Name = FName("Sphere", true);
 
-	WorldBoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
+	LocalBoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
 }
 
 USphereComp::~USphereComp()

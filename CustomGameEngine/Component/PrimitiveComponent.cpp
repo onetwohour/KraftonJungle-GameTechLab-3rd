@@ -50,9 +50,9 @@ void UPrimitiveComponent::OnComponentAdded()
 
 void UPrimitiveComponent::Update(float DeltaTime)
 {
-	LocalBoundingBox = WorldBoundingBox.Transform(GetRelativeMatrix());
+	WorldBoundingBox = LocalBoundingBox.Transform(GetRelativeMatrix());
 
-	TArray<FVector> corners = LocalBoundingBox.GetCorners();
+	TArray<FVector> corners = WorldBoundingBox.GetCorners();
 
 	GetWorld().DrawDebugLine(corners[0], corners[1], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
 	GetWorld().DrawDebugLine(corners[1], corners[3], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
