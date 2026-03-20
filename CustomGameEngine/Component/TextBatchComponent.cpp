@@ -11,7 +11,7 @@ REGISTER_CLASS(UTextBatch)
 UTextBatch::UTextBatch()
 {
     type = EPrimitiveType::Text;
-    Name = FName("Text", true);
+    Name = FName("Text");
     GlyphMap = BuildDefaultGlyphMap();
 }
 

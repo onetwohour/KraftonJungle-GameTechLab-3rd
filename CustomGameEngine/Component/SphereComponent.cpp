@@ -8,7 +8,7 @@ USphereComp::USphereComp()
 	ResourceManager* RM = ResourceManager::GetInstance();
 	VResource = &RM->GetGeometry("Sphere");
 
-	Name = FName("Sphere", true);
+	Name = FName("Sphere");
 }
 
 USphereComp::~USphereComp()
