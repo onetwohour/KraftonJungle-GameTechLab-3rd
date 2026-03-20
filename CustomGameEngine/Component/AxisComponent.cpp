@@ -4,7 +4,7 @@
 
 UAxisComp::UAxisComp()
 {
-	type = EPrimitiveType::Axis;
+	//type = EPrimitiveType::Axis;
 	ResourceManager* RM = ResourceManager::GetInstance();
 	VResource = &RM->GetGeometry("Axis");
 }

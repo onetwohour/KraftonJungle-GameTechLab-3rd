@@ -10,6 +10,8 @@
 #include <d3d11.h>
 #include <d3dcompiler.h>
 
+#include "Logger.h"
+
 class URenderer;
 
 class ResourceManager
@@ -81,7 +83,7 @@ public:
 	void CreateMaterial(WFString VertexShaderName, WFString PixelShaderName, ID3D11Device* Device, D3D11_INPUT_ELEMENT_DESC* layout, UINT layoutCount)
 	{
 		FMaterial& Mat = MaterialMap[VertexShaderName];
-
+	
 		ID3DBlob* vertexshaderCSO = nullptr;
 		D3DCompileFromFile(VertexShaderName.c_str(), nullptr, nullptr, "mainVS", "vs_5_0", 0,
 			0, &vertexshaderCSO, nullptr);
@@ -92,15 +94,15 @@ public:
 			Device->CreateInputLayout(
 				layout, layoutCount, vertexshaderCSO->GetBufferPointer(),
 				vertexshaderCSO->GetBufferSize(), Mat.InputLayout.GetAddressOf());
-
+	
 		ID3DBlob* pixelshaderCSO = nullptr;
 		D3DCompileFromFile(PixelShaderName.c_str(), nullptr, nullptr, "mainPS", "ps_5_0", 0,
 			0, &pixelshaderCSO, nullptr);
 		Device->CreatePixelShader(pixelshaderCSO->GetBufferPointer(),
 			pixelshaderCSO->GetBufferSize(), nullptr,
 			Mat.PixelShader.GetAddressOf());
-
-
+	
+	
 		pixelshaderCSO->Release();
 		vertexshaderCSO->Release();
 	}

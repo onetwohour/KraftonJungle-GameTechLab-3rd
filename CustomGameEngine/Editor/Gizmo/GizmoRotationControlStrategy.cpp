@@ -149,9 +149,9 @@ void GizmoRotationControlStrategy::SetDrawEnable(bool bEnable)
 {
 	if (bEnable)
 	{
-		FLevel::GetInstance().RegisterRenderObject(GizmoX);
-		FLevel::GetInstance().RegisterRenderObject(GizmoY);
-		FLevel::GetInstance().RegisterRenderObject(GizmoZ);
+		FLevel::GetInstance().RegisterRenderObject(GizmoX, Controller);
+		FLevel::GetInstance().RegisterRenderObject(GizmoY, Controller);
+		FLevel::GetInstance().RegisterRenderObject(GizmoZ, Controller);
 	}
 	else
 	{

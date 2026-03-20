@@ -1,6 +1,9 @@
 ﻿#include "Renderer.h"
 #include "Component/CameraComponent.h"
+#include "Component/LineBatchComponent.h"
 #include "DDSTextureLoader11.h"
+#include "World.h"
+#include "ResourceManager.h"
 
 void URenderer::Create(HWND hWindow) {
 	CreateDeviceAndSwapChain(hWindow);
@@ -257,7 +260,7 @@ void URenderer::Render()
 	FrameConst.View = renderCamera->GetViewMatrix();
 	FrameConstantBuffer.Update(DeviceContext.Get(), &FrameConst, sizeof(FFrameConstant));
 	DeviceContext->OMSetDepthStencilState(DepthStencilState.Get(), 0);
-	//FrameConstantBuffer.Bind(DeviceContext);
+	//FrameConstantBuffer.Bind(DeviceContext.Get());
 
 	TArray<RenderObject*> NormalRenderObjects;
 	TArray<RenderObject*> NoDepthRenderObjects;
@@ -278,6 +281,9 @@ void URenderer::Render()
 
 	for (RenderObject* RenderObj : NormalRenderObjects)
 	{
+		// Flag가 켜진 오브젝트만 렌더링하도록 검사
+		if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
+		
 		//Camera
 		ObjectConst.World = RenderObj->World;
 		ObjectConst.Color = RenderObj->Color;
@@ -296,6 +302,9 @@ void URenderer::Render()
 
 		for (RenderObject* RenderObj : NoDepthRenderObjects)
 		{
+			// Flag가 켜진 오브젝트만 렌더링하도록 검사
+			if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
+			
 			ObjectConst.World = RenderObj->World;
 			ObjectConst.Color = RenderObj->Color;
 			ObjectConst.bIsSelected = RenderObj->bIsSelected ? 1 : 0;
@@ -305,12 +314,18 @@ void URenderer::Render()
 
 		DeviceContext->RSSetState(RasterizerState.Get());
 	}
+	
+	RenderLineBatch(GetWorld().GetLineBatcher(false, 0));
+
 	// ClearRenderObjects();
 	// RenderObjects.clear();
 }
 
 void URenderer::RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* PixelShader)
 {
+	// Grid ShowFlag가 꺼진 경우 렌더링 중단
+	if (!(CurrentShowFlags & (uint32)EShowFlag::Grid)) return;
+	
 	auto camera = UCameraComponent::GetMainCamera();
 	if (camera == nullptr)
 		return;
@@ -335,7 +350,79 @@ void URenderer::RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* 
 	DeviceContext->PSSetShader(PixelShader, nullptr, 0);
 	DeviceContext->IASetInputLayout(nullptr);
 	FGridConstantBuffer.Bind(DeviceContext.Get());
-	DeviceContext->Draw(18, 0);
+	//DeviceContext->Draw(18, 0);
+	DeviceContext->Draw(6, 0); // 이제 그리드 판 1개(정점 6개만) 그림.
 
 	DeviceContext->RSSetState(RasterizerState.Get());
+}
+
+void URenderer::RenderLineBatch(class ULineBatchComponent* Batcher)
+{
+	if (!Batcher) return;
+
+	const TArray<FBatchedLine>& lines = Batcher->GetBatchedLines();
+	if (lines.empty()) return;
+
+	TArray<FVertexSimple> FilteredVertices;
+
+	for (const auto& line : lines)
+	{
+		if (!(CurrentShowFlags & (uint32)line.Type)) continue;
+
+		FilteredVertices.push_back(FVertexSimple(line.Start.x, line.Start.y, line.Start.z, line.Color.r, line.Color.g, line.Color.b, line.Color.a));
+		FilteredVertices.push_back(FVertexSimple(line.End.x, line.End.y, line.End.z, line.Color.r, line.Color.g, line.Color.b, line.Color.a));
+	}  
+
+	if (FilteredVertices.empty()) return;
+
+	if (FilteredVertices.empty()) return;
+
+	// 1. 선 데이터를 담을 GPU 임시 버퍼 생성
+	D3D11_BUFFER_DESC bd = {};
+	bd.Usage = D3D11_USAGE_DEFAULT;
+	bd.ByteWidth = sizeof(FVertexSimple) * FilteredVertices.size();
+	bd.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+
+	D3D11_SUBRESOURCE_DATA InitData = {};
+	InitData.pSysMem = FilteredVertices.data();
+
+	ID3D11Buffer* VertexBuffer = nullptr;
+	Device->CreateBuffer(&bd, &InitData, &VertexBuffer);
+
+	// 2. 파이프라인 조립 (가장 중요한 LINELIST: 점 2개를 선 1개로 이음)
+	UINT stride = sizeof(FVertexSimple);
+	UINT offset = 0;
+	DeviceContext->IASetVertexBuffers(0, 1, &VertexBuffer, &stride, &offset);
+	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+
+	// 3. 색상 셰이더 바인딩 (기본 색상을 출력하는 ShaderW0 사용)
+	FMaterial& Mat = ResourceManager::GetInstance()->GetMaterial(L"Shader/ShaderW0.hlsl");
+
+	if (Mat.VertexShader)
+	{
+		DeviceContext->VSSetShader(Mat.VertexShader.Get(), nullptr, 0);
+		DeviceContext->PSSetShader(Mat.PixelShader.Get(), nullptr, 0);
+		DeviceContext->IASetInputLayout(Mat.InputLayout.Get());
+	}
+
+	// 4. 월드 행렬 세팅
+	FObjectConstant ObjectConst = {};
+	ObjectConst.World[0][0] = 1.0f; ObjectConst.World[1][1] = 1.0f;
+	ObjectConst.World[2][2] = 1.0f; ObjectConst.World[3][3] = 1.0f;
+	ObjectConst.Color = FColor(1.0f, 1.0f, 1.0f, 1.0f);
+	ObjectConst.bIsSelected = 0;
+	ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
+	ObjectConstantBuffer.Bind(DeviceContext.Get());
+
+	DeviceContext->OMSetDepthStencilState(DepthStencilStateNoDepth.Get(), 0);
+
+	// 5. 그리기
+	DeviceContext->Draw(FilteredVertices.size(), 0);
+
+	// 6. 메모리 청소 및 삼각형 모드로 원상 복구
+	DeviceContext->OMSetDepthStencilState(DepthStencilState.Get(), 0);
+	VertexBuffer->Release();
+	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	Batcher->ClearLines();
 }

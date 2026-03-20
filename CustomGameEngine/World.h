@@ -16,8 +16,6 @@ class UWorld : public UObject, public ISingleton<UWorld>
 private:
 	UWorld();
 
-	// Batch Line Rendering
-	ULineBatchComponent* GetLineBatcher(bool bPersistentLines, uint8_t DepthPriority) const;
 public:
 	~UWorld() override;
 
@@ -31,7 +29,8 @@ public:
 	// === Scene Management
 
 	// Batch Line Rendering
-	void DrawDebugLine(FVector const& LineStart, FVector const& LineEnd, FColor const& Color, bool bPersistentLines, float LifeTime, uint8_t DepthPriority, float Thickness);
+	ULineBatchComponent* GetLineBatcher(bool bPersistentLines, uint8_t DepthPriority) const;
+	void DrawDebugLine(FVector const& LineStart, FVector const& LineEnd, FColor const& Color, bool bPersistentLines, float LifeTime, uint8_t DepthPriority, float Thickness, EShowFlag Type = EShowFlag::Debug);
 
 public:
 	template <typename T>

@@ -6,13 +6,12 @@
 class URenderer;
 struct FGeometry;
 
-enum EPrimitiveType
+enum class EPrimitiveType
 {
 	Sphere,
 	Cube,
 	Triangle,
-	Plane,
-	Axis
+	Plane
 };
 
 class UPrimitiveComponent : public USceneComponent

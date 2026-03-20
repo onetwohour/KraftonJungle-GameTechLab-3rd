@@ -1,7 +1,10 @@
-﻿#include "EditorControlPanel.h"
+﻿#include "EngineTypes.h"
+#include "EditorControlPanel.h"
 #include "Editor.h"
 #include "Component/CameraComponent.h"
 #include "Component/PrimitiveComponent.h"
+#include "Renderer/Renderer.h"
+#include "Renderer/RenderObject.h"
 #include "PrimitiveFactory.h"
 #include "TimerManager.h"
 #include "World.h"
@@ -114,6 +117,22 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 	if (moveSpeed != camera->MoveSpeed || rotateSensitivity != camera->RotateSensitivity)
 	{
 		EventManager::Invoke("EditorConfigChanged");
+	}
+
+	ImGui::Separator();
+
+	if (ImGui::CollapsingHeader("Rendering Filters", ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		uint32* Flags = editor->GetRenderer()->GetShowFlagsPtr();
+
+		ImGui::CheckboxFlags("Static Meshes", Flags, (uint32)EShowFlag::StaticMesh);
+		ImGui::CheckboxFlags("Gizmos", Flags, (uint32)EShowFlag::Gizmo);
+		ImGui::CheckboxFlags("Grid", Flags, (uint32)EShowFlag::Grid);
+		ImGui::CheckboxFlags("World Axis", Flags, (uint32)EShowFlag::Axis);
+		ImGui::CheckboxFlags("Camera Icons", Flags, (uint32)EShowFlag::Camera);
+		ImGui::CheckboxFlags("Debug Lines", Flags, (uint32)EShowFlag::Debug);
+
+		if (ImGui::Button("Reset All Filters")) *Flags = (uint32)EShowFlag::All;
 	}
 
 	ImGui::End();

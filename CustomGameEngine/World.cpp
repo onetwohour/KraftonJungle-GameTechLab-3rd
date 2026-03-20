@@ -155,7 +155,7 @@ void UWorld::UnloadScene()
 	SetActiveScene(nullptr);
 }
 
-void UWorld::DrawDebugLine(FVector const& LineStart, FVector const& LineEnd, FColor const& Color, bool bPersistentLines, float LifeTime, uint8_t DepthPriority, float Thickness)
+void UWorld::DrawDebugLine(FVector const& LineStart, FVector const& LineEnd, FColor const& Color, bool bPersistentLines, float LifeTime, uint8_t DepthPriority, float Thickness, EShowFlag Type)
 {
 	ULineBatchComponent* TargetBatcher = GetLineBatcher(bPersistentLines, DepthPriority);
 
@@ -163,7 +163,7 @@ void UWorld::DrawDebugLine(FVector const& LineStart, FVector const& LineEnd, FCo
 	{
 		// 지속 선이면 수명을 아주 길게 설정하거나 배처 내부 로직에 따라 처리
 		float ActualLifeTime = bPersistentLines ? -1.0f : LifeTime;
-		TargetBatcher->DrawLine(LineStart, LineEnd, Color, DepthPriority, Thickness, ActualLifeTime);
+		TargetBatcher->DrawLine(LineStart, LineEnd, Color, DepthPriority, Thickness, ActualLifeTime, Type);
 	}
 }
 
@@ -207,6 +207,11 @@ void UWorld::OnBeforeRender()
 				primitive->ResolveRenderStateDirty();
 		}
 	}
+
+	// Axis와 Grid를 따로 관리하기 위해 Axis 렌더링은 CPU에서 담당
+	DrawDebugLine(FVector::Zero(), FVector(100, 0, 0), FColor::Red(), false, 0, 0, 1.0f, EShowFlag::Axis);
+	DrawDebugLine(FVector::Zero(), FVector(0, 100, 0), FColor::Green(), false, 0, 0, 1.0f, EShowFlag::Axis);
+	DrawDebugLine(FVector::Zero(), FVector(0, 0, 100), FColor::Blue(), false, 0, 0, 1.0f, EShowFlag::Axis);
 
 	UCameraComponent* mainCamera = UCameraComponent::GetMainCamera();
 	BillboardTextBatch.BeginFrame(mainCamera);
