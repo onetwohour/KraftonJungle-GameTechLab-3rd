@@ -263,7 +263,7 @@ void URenderer::Render()
 	//FrameConstantBuffer.Bind(DeviceContext.Get());
 
 	TArray<RenderObject*> NormalRenderObjects;
-	TArray<RenderObject*> NoDepthRenderObjects;
+	TArray<RenderObject*> NoDepthRenderObjects;  
 
 	FObjectConstant ObjectConst;
 	auto renderObjects = &FLevel::GetInstance().RenderObjects;
