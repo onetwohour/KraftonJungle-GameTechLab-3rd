@@ -12,7 +12,6 @@ UTextBatch::UTextBatch()
 {
     type = EPrimitiveType::Text;
     Name = FName("Text");
-    GlyphMap = BuildDefaultGlyphMap();
 }
 
 UTextBatch::~UTextBatch() {}
