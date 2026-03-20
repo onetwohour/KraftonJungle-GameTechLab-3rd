@@ -31,6 +31,7 @@ public:
 	void SetRenderer(URenderer* renderer) { Renderer = renderer; }
 	void SetCamera(UCameraComponent* camera) { Camera = camera; }
 	void SelectComponent(USceneComponent* component);
+	URenderer* GetRenderer() const { return Renderer; }
 	USceneComponent* GetSelectedComponent() const { return SelectedComponent; }
 	EditorConfig* GetConfig() const { return Config; }
 

@@ -1,7 +1,14 @@
 ﻿#include "Level.h"
+#include "Component/SceneComponent.h"
+#include "Component/GizmoComponent.h"
+#include "Component/AxisComponent.h"
+#include "Component/CameraComponent.h"
+#include "Component/LineBatchComponent.h"
 
-void FLevel::RegisterRenderObject(RenderObject* RenderObj)
+void FLevel::RegisterRenderObject(RenderObject* RenderObj, USceneComponent* Owner)
 {
+	if (RenderObj == nullptr) return;
+	
 	RenderObjects.push_back(RenderObj);
 }
 

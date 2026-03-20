@@ -1,5 +1,8 @@
 ﻿#include "Renderer.h"
 #include "Component/CameraComponent.h"
+#include "Component/LineBatchComponent.h"
+#include "World.h"
+#include "ResourceManager.h"
 #include "EngineStatics.h"
 
 //임시
@@ -263,10 +266,19 @@ void URenderer::Render()
 	FrameConst.View = renderCamera->GetViewMatrix();
 	FrameConstantBuffer.Update(DeviceContext.Get(), &FrameConst, sizeof(FFrameConstant));
 	DeviceContext->OMSetDepthStencilState(DepthStencilState.Get(), 0);
-	//FrameConstantBuffer.Bind(DeviceContext);
+
+	FGridConstant GridConst;
+	FVector CamPos = renderCamera->GetRelativeLocation();
+	GridConst.CameraPos[0] = CamPos.x;
+	GridConst.CameraPos[1] = CamPos.y;
+	GridConst.CameraPos[2] = CamPos.z;
+	GridConst.GridRadius = 1500.0f; // 페이드 아웃 반경 (원하는 대로 조절)
+
+	FGridConstantBuffer.Update(DeviceContext.Get(), &GridConst, sizeof(FGridConstant));
+	FGridConstantBuffer.Bind(DeviceContext.Get()); // b2 레지스터에 바인딩
 
 	TArray<RenderObject*> NormalRenderObjects;
-	TArray<RenderObject*> NoDepthRenderObjects;
+	TArray<RenderObject*> NoDepthRenderObjects;  
 
 	FObjectConstant ObjectConst;
 	auto renderObjects = &FLevel::GetInstance().RenderObjects;
@@ -284,6 +296,9 @@ void URenderer::Render()
 
 	for (RenderObject* RenderObj : NormalRenderObjects)
 	{
+		// Flag가 켜진 오브젝트만 렌더링하도록 검사
+		if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
+		
 		//Camera
 		ObjectConst.World = RenderObj->World;
 		ObjectConst.Color = RenderObj->Color;
@@ -303,6 +318,9 @@ void URenderer::Render()
 
 		for (RenderObject* RenderObj : NoDepthRenderObjects)
 		{
+			// Flag가 켜진 오브젝트만 렌더링하도록 검사
+			if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
+			
 			ObjectConst.World = RenderObj->World;
 			ObjectConst.Color = RenderObj->Color;
 			ObjectConst.bIsSelected = RenderObj->bIsSelected ? 1 : 0;
@@ -314,22 +332,35 @@ void URenderer::Render()
 
 		DeviceContext->RSSetState(RasterizerState.Get());
 	}
+	
+	//RenderLineBatch(GetWorld().GetLineBatcher(false, 0));
+
 	// ClearRenderObjects();
 	// RenderObjects.clear();
 }
 
 void URenderer::RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* PixelShader)
 {
+	if (!(CurrentShowFlags & (uint32)EShowFlag::Grid)) return;
+	
 	auto camera = UCameraComponent::GetMainCamera();
 	if (camera == nullptr)
 		return;
 
 	FVector camPosition = camera->GetRelativeLocation();
 
-	FGridConstant GridConst;
 	float GridSize = 10.0f; // ImGui 붙여서 조절
-	int halfLineCount = 10;
-	GridConst.GridRadius = halfLineCount * GridSize;
+	int halfLineCount = 50;
+	float currentRadisu = halfLineCount * GridSize;
+
+	FGridConstant GridConst;
+	GridConst.CameraPos[0] = camPosition.x;
+	GridConst.CameraPos[1] = camPosition.y;
+	GridConst.CameraPos[2] = camPosition.z;
+	GridConst.GridRadius = currentRadisu;
+
+	FGridConstantBuffer.Update(DeviceContext.Get(), &GridConst, sizeof(FGridConstant));
+	FGridConstantBuffer.Bind(DeviceContext.Get());
 
 	float snappedX = std::floor(camPosition.x / GridSize) * GridSize;
 	float snappedY = std::floor(camPosition.y / GridSize) * GridSize;
@@ -342,8 +373,8 @@ void URenderer::RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* 
 		FVector EndX(snappedX + GridConst.GridRadius, currentY, 0.0f);
 
 		// 원점(Y=0)을 지나는 선은 빨간색, 나머지는 회색
-		FColor colorX = (std::abs(currentY) < 0.01f) ? FColor(1.0f, 0.2f, 0.2f, 1.0f) : FColor(0.5f, 0.5f, 0.5f, 1.0f);
-		GetWorld().DrawDebugLine(StartX, EndX, colorX, false, 0.0f, 0, 1.0f);
+		FColor colorX = FColor(0.5f, 0.5f, 0.5f, 1.0f);
+		GetWorld().DrawDebugLine(StartX, EndX, colorX, false, 0.0f, 0, 1.0f, EShowFlag::Grid);
 
 		// 2. 세로선 (Y축 평행선)
 		float currentX = snappedX + (i * GridSize);
@@ -351,52 +382,7 @@ void URenderer::RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* 
 		FVector EndY(currentX, snappedY + GridConst.GridRadius, 0.0f);
 
 		// 원점(X=0)을 지나는 선은 초록색, 나머지는 회색
-		FColor colorY = (std::abs(currentX) < 0.01f) ? FColor(0.2f, 1.0f, 0.2f, 1.0f) : FColor(0.5f, 0.5f, 0.5f, 1.0f);
-		GetWorld().DrawDebugLine(StartY, EndY, colorY, false, 0.0f, 0, 1.0f);
+		FColor colorY = FColor(0.5f, 0.5f, 0.5f, 1.0f);
+		GetWorld().DrawDebugLine(StartY, EndY, colorY, false, 0.0f, 0, 1.0f, EShowFlag::Grid);
 	}
-
-	GetWorld().DrawDebugLine(FVector(0.0f, 0.0f, -GridConst.GridRadius), FVector(0.0f, 0.0f, GridConst.GridRadius), FColor(0.2f, 0.2f, 1.0f, 1.0f), false, 0.0f, 0, 1.0f);
-
-	FGridConstantBuffer.Update(DeviceContext.Get(), &GridConst, sizeof(FGridConstant));
-
-	DeviceContext->RSSetState(RasterizerStateNoCull.Get());
-
-	DeviceContext->VSSetShader(VertexShader, nullptr, 0);
-	DeviceContext->PSSetShader(PixelShader, nullptr, 0);
-	DeviceContext->IASetInputLayout(nullptr);
-	FGridConstantBuffer.Bind(DeviceContext.Get());
-	DeviceContext->Draw(18, 0);
-
-	DeviceContext->RSSetState(RasterizerState.Get());
 }
-
-
-/*
-auto camera = UCameraComponent::GetMainCamera();
-if (camera == nullptr)
-	return;
-
-FFrameConstant FrameConst;
-FGridConstant GridConst;
-FrameConst.Projection = camera->GetProjectionMatrix();
-FrameConst.View = camera->GetViewMatrix();
-FrameConstantBuffer.Update(DeviceContext.Get(), &FrameConst, sizeof(FFrameConstant));
-
-FVector camPosition = camera->GetRelativeLocation();
-GridConst.CameraPos[0] = camPosition.x;
-GridConst.CameraPos[1] = camPosition.y;
-GridConst.CameraPos[2] = camPosition.z;
-GridConst.GridSize = 10.0f;
-GridConst.LineThickness = 0.8f;
-FGridConstantBuffer.Update(DeviceContext.Get(), &GridConst, sizeof(FGridConstant));
-
-DeviceContext->RSSetState(RasterizerStateNoCull.Get());
-
-DeviceContext->VSSetShader(VertexShader, nullptr, 0);
-DeviceContext->PSSetShader(PixelShader, nullptr, 0);
-DeviceContext->IASetInputLayout(nullptr);
-FGridConstantBuffer.Bind(DeviceContext.Get());
-DeviceContext->Draw(18, 0);
-
-DeviceContext->RSSetState(RasterizerState.Get());
-*/

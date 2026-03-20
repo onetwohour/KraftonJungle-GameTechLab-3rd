@@ -90,11 +90,22 @@ public:
 	void SetRenderCamera(class UCameraComponent* camera);
 	void Render();
 	void RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* PixelShader);
+	//void RenderLineBatch(class ULineBatchComponent* Batcher);
 	FLevel drawLevel;
 
 public:
 	FDynamicFontAtlas FontAtlas;
 
+	void SetShowFlag(EShowFlag flag, bool bShow)
+	{
+		if (bShow) CurrentShowFlags |= (uint32)flag;
+		else CurrentShowFlags &= ~(uint32)flag;
+	}
+
+	uint32* GetShowFlagsPtr() { return &CurrentShowFlags; }
+	uint32 GetShowFlags() const { return CurrentShowFlags; }
+
 private:
 	UCameraComponent* renderCamera = nullptr;
+	uint32 CurrentShowFlags = (uint32)EShowFlag::All;
 };

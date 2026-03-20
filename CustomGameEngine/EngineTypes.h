@@ -9,6 +9,19 @@
 #include <queue>
 #include <wrl.h>
 
+enum class EShowFlag : uint32_t
+{
+	None = 0,
+	StaticMesh = 1 << 0,
+	Gizmo = 1 << 1,
+	Grid = 1 << 2,
+	Axis = 1 << 3,
+	BoundingBox = 1 << 4,
+	Camera = 1 << 5,
+	Debug = 1 << 6,
+	All = 0xFFFFFFFF
+};
+
 typedef int int32;
 typedef unsigned int uint32;
 

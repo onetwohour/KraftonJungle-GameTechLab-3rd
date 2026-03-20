@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "EngineTypes.h"
 #include "Math/Matrix.h"
 #include "Math/Color.h"
 #include <d3d11.h>
@@ -18,6 +19,8 @@ public:
 	FMaterial* Material;//Material
 	FMatrix World;
 	FColor Color = FColor(1.0f, 1.0f, 1.0f, 1.0f);
+
+	EShowFlag ShowFlag = EShowFlag::StaticMesh;
 
 	//Texture
 

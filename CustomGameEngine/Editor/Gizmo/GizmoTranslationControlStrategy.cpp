@@ -29,6 +29,10 @@ GizmoTranslationControlStrategy::GizmoTranslationControlStrategy(UGizmoComponent
 	GizmoZ->bDepthEnabled = false;
 	GizmoZ->Color = FColor(0.0f, 0.0f, 1.0f, 1.0f);
 
+	GizmoX->ShowFlag = EShowFlag::Gizmo;
+	GizmoY->ShowFlag = EShowFlag::Gizmo;
+	GizmoZ->ShowFlag = EShowFlag::Gizmo;
+
 	Controller = controller;
 
 	RelativeMatrices.resize(3);
@@ -54,12 +58,15 @@ void GizmoTranslationControlStrategy::UpdateRenderObject()
 
 	GizmoX->World = RelativeMatrices[0] * Controller->GetRelativeMatrix();
 	GizmoX->bIsSelected = Controller->GetHoverAxis() == GizmoControllerAxis::X;
+	GizmoX->ShowFlag = EShowFlag::Gizmo;
 
 	GizmoY->World = RelativeMatrices[1] * Controller->GetRelativeMatrix();
 	GizmoY->bIsSelected = Controller->GetHoverAxis() == GizmoControllerAxis::Y;
+	GizmoY->ShowFlag = EShowFlag::Gizmo;
 
 	GizmoZ->World = RelativeMatrices[2] * Controller->GetRelativeMatrix();
 	GizmoZ->bIsSelected = Controller->GetHoverAxis() == GizmoControllerAxis::Z;
+	GizmoZ->ShowFlag = EShowFlag::Gizmo;
 }
 
 void GizmoTranslationControlStrategy::BeginDrag(const Ray& ray)
