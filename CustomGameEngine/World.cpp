@@ -250,7 +250,7 @@ void UWorld::OnBeforeRender()
 					pos.z += 1.0f;
 
 					UUIDTextBatch->Submit(
-						std::to_string(s->UUID),
+						FString("바른 말 고운 말 ") + std::to_string(s->UUID),
 						FColor(1.f, 1.f, 1.f, 1.f),
 						0.8f,
 						pos,

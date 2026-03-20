@@ -47,9 +47,7 @@ RenderObject* UTextBatch::CreateRenderObject()
         Renderer->Device.Get(),
         Renderer->DeviceContext.Get(),
         &RM->GetMaterial(L"Shader/ShaderFont.hlsl"),
-        Renderer->FontAtlasSRV.Get(),
-        Renderer->FontSampler.Get(),
-        GlyphMap);
+        &Renderer->FontAtlas);
 
     RenderObj = TextObj;
     UpdateRenderObject();
@@ -74,6 +72,15 @@ void UTextBatch::PrepareForRender()
     UCameraComponent* Camera = UCameraComponent::GetMainCamera();
     if (!Camera)
         return;
+
+	URenderer* Renderer = GetWorld().GetRenderer();
+	if (!Renderer)
+		return;
+
+    for (const FTextEntry& Entry : Entries)
+    {
+		Renderer->FontAtlas.EnsureTextUTF8(Entry.Text);
+    }
 
     TextObj->BuildFromEntries(Entries, Camera->SideDirection, Camera->UpDirection);
 }

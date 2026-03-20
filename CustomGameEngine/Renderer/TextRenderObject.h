@@ -5,6 +5,7 @@
 #include "TextTypes.h"
 #include "VertexFont.h"
 #include <d3d11.h>
+#include "DynamicFontAtlas.h"
 
 struct FMaterial;
 
@@ -18,9 +19,7 @@ public:
         ID3D11Device* InDevice,
         ID3D11DeviceContext* InDeviceContext,
         FMaterial* InMaterial,
-        ID3D11ShaderResourceView* InAtlasSRV,
-        ID3D11SamplerState* InSampler,
-        const FGlyphMap& InGlyphMap);
+        FDynamicFontAtlas* InFontAtlas);
 
     void BuildFromEntries(
         const TArray<FTextEntry>& Entries,
@@ -40,13 +39,11 @@ private:
 private:
     ID3D11Device* Device = nullptr;
     ID3D11DeviceContext* DeviceContext = nullptr;
-    ID3D11ShaderResourceView* AtlasSRV = nullptr;
-    ID3D11SamplerState* Sampler = nullptr;
 
-    FGlyphMap GlyphMap;
     TArray<FVertexFont> Vertices;
     TComPtr<ID3D11Buffer> DynamicVertexBuffer;
     UINT VertexCount = 0;
+	FDynamicFontAtlas* FontAtlas = nullptr;
 
     static constexpr UINT MaxVertices = 65536;
 };
