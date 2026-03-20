@@ -101,6 +101,7 @@ bool EngineApp::Initialize(HINSTANCE hInstance)
 	};
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderW0.hlsl", L"Shader/ShaderW0.hlsl", Renderer->Device.Get(), layout, 2);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderInfiniteGrid.hlsl", L"Shader/ShaderInfiniteGrid.hlsl", Renderer->Device.Get(), nullptr, 0);
+	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderBatchGrid.hlsl", L"Shader/ShaderBatchGrid.hlsl", Renderer->Device.Get(), nullptr, 0);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderFont.hlsl", L"Shader/ShaderFont.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
 	ResourceManager::GetInstance()->AddCubeMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddSphereMesh(Renderer->Device.Get());
@@ -207,8 +208,8 @@ void EngineApp::Run()
 
 		Renderer->Prepare();
 
-		//ResourceManager* RM = ResourceManager::GetInstance();
-		//Renderer->RenderGrid(RM->GetMaterial(L"Shader/ShaderInfiniteGrid.hlsl").VertexShader.Get(), RM->GetMaterial(L"Shader/ShaderInfiniteGrid.hlsl").PixelShader.Get());
+		ResourceManager* RM = ResourceManager::GetInstance();
+		Renderer->RenderGrid(RM->GetMaterial(L"Shader/ShaderBatchGrid.hlsl").VertexShader.Get(), RM->GetMaterial(L"Shader/ShaderBatchGrid.hlsl").PixelShader.Get());
 
 
 		Renderer->Render();

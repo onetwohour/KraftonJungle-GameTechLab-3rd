@@ -50,7 +50,7 @@ void ULineBatchComponent::DrawLine(const FVector& Start, const FVector& End, con
 {
 	// 구조체를 생성하여 배열에 추가 (언리얼의 BatchedLines.Add() 역할)
 	BatchedLines.emplace_back(Start, End, Color, Thickness, LifeTime, DepthPriority);
-	UE_LOG("[System] Line data added to LineBatchComponent. (Total: %d)", BatchedLines.size());
+	//UE_LOG("[System] Line data added to LineBatchComponent. (Total: %d)", BatchedLines.size());
 }
 
 REGISTER_CLASS(ULineBatchComponent)

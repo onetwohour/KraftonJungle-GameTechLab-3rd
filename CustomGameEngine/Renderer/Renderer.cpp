@@ -321,8 +321,8 @@ void URenderer::RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* 
 	FVector camPosition = camera->GetRelativeLocation();
 
 	FGridConstant GridConst;
-	float GridSize = 10.0f;
-	int halfLineCount = 50;
+	float GridSize = 10.0f; // ImGui 붙여서 조절
+	int halfLineCount = 10;
 	GridConst.GridRadius = halfLineCount * GridSize;
 
 	float snappedX = std::floor(camPosition.x / GridSize) * GridSize;
@@ -332,8 +332,8 @@ void URenderer::RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* 
 	{
 		// 1. 가로선 (X축 평행선)
 		float currentY = snappedY + (i * GridSize);
-		FVector StartX(-1000.0f, currentY, 0.0f);
-		FVector EndX(1000.f, currentY, 0.0f);
+		FVector StartX(snappedX - GridConst.GridRadius, currentY, 0.0f);
+		FVector EndX(snappedX + GridConst.GridRadius, currentY, 0.0f);
 
 		// 원점(Y=0)을 지나는 선은 빨간색, 나머지는 회색
 		FColor colorX = (std::abs(currentY) < 0.01f) ? FColor(1.0f, 0.2f, 0.2f, 1.0f) : FColor(0.5f, 0.5f, 0.5f, 1.0f);
