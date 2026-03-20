@@ -2,6 +2,8 @@
 #include "ObjectFactory.h"
 #include "Component/CameraComponent.h"
 #include "Component/PrimitiveComponent.h"
+#include "Component/TextBatchComponent.h"
+#include "Component/GizmoComponent.h"
 #include "EngineStatics.h"
 #include "SerializeHelper.h"
 
@@ -26,6 +28,17 @@ ULineBatchComponent* UWorld::GetLineBatcher(bool bPersistentLines, uint8_t Depth
 
 	// 2. 지속 선(Persistent) 여부에 따라 선택
 	return bPersistentLines ? PersistentLineBatcher : LineBatcher;
+}
+
+void UWorld::EnsureUUIDTextBatch()
+{
+	if (UUIDTextBatch == nullptr && Renderer != nullptr)
+	{
+		UUIDTextBatch = AddPermanentSceneComponent<UTextBatch>();
+		UUIDTextBatch->SetRelativeLocation(FVector::Zero());
+		UUIDTextBatch->SetRelativeRotation(FRotator());
+		UUIDTextBatch->SetRelativeScale3D(FVector::One());
+	}
 }
 
 UWorld::~UWorld() {
@@ -150,28 +163,56 @@ void UWorld::OnBeforeRender()
 	auto sceneComponents = activeScene->SceneComponents;
 	for (USceneComponent* s : sceneComponents)
 	{
-		UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(s);
-		if (primitive != nullptr)
+		if (UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(s))
 		{
-			if (primitive->GetRenderObject()->bIsDirty)
+			if (primitive->GetRenderObject() && primitive->GetRenderObject()->bIsDirty)
+			{
 				primitive->ResolveRenderStateDirty();
+			}
 		}
 	}
 
-	UCameraComponent* mainCamera = UCameraComponent::GetMainCamera();
-	BillboardTextBatch.BeginFrame(mainCamera);
+	EnsureUUIDTextBatch();
+	if (!UUIDTextBatch)
+		return;
 
-	if (bShowUUID && mainCamera)
+	if (UUIDTextBatch->GetRenderObject())
 	{
-		for (USceneComponent* s : sceneComponents)
-		{
-			FVector pos = s->GetRelativeLocation();
-			pos.z += 1.0f;
-			BillboardTextBatch.Submit(std::to_string(s->UUID), pos, FColor(1, 1, 1, 1), 0.8f);
-		}
+		UUIDTextBatch->GetRenderObject()->bDepthEnabled = false;
+		UUIDTextBatch->GetRenderObject()->Color = FColor(1.f, 1.f, 1.f, 1.f);
 	}
 
-	BillboardTextBatch.EndFrame();
+	UUIDTextBatch->Clear();
+
+	if (bShowUUID)
+	{
+		auto SubmitUUIDForList = [this](const TArray<USceneComponent*>& list)
+			{
+				for (USceneComponent* s : list)
+				{
+					if (!s)
+						continue;
+
+					if (s == UUIDTextBatch || !Cast<UPrimitiveComponent>(s))
+						continue;
+
+					FVector pos = s->GetRelativeLocation();
+					pos.z += 1.0f;
+
+					UUIDTextBatch->Submit(
+						std::to_string(s->UUID),
+						FColor(1.f, 1.f, 1.f, 1.f),
+						0.8f,
+						pos,
+						FRotator(),
+						FVector::One());
+				}
+			};
+
+		SubmitUUIDForList(activeScene->SceneComponents);
+		SubmitUUIDForList(permanentScene->SceneComponents);
+	}
+	UUIDTextBatch->PrepareForRender();
 }
 
 UWorld& GetWorld()

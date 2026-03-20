@@ -6,6 +6,7 @@
 #include "Component/SphereComponent.h"
 #include "Component/TriangleComponent.h"
 #include "Component/PlaneComponent.h"
+#include "Component/TextBatchComponent.h"
 #include "Logger.h"
 
 UScene::UScene()
@@ -75,7 +76,8 @@ UScene* UScene::FromJson(std::string jsonStr)
 			newSc = GetWorld().AddSceneComponent<UTriangleComp>(scene);
 		if (typeStr == "Plane")
 			newSc = GetWorld().AddSceneComponent<UPlaneComp>(scene);
-
+		if (typeStr == "Text")
+			newSc = GetWorld().AddSceneComponent<UTextBatch>(scene);
 		if (newSc == nullptr)
 			continue;
 

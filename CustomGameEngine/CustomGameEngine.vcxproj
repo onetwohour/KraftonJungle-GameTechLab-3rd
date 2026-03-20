@@ -122,6 +122,7 @@
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -138,6 +139,7 @@
     <ClInclude Include="Component\PrimitiveComponent.h" />
     <ClInclude Include="Component\SceneComponent.h" />
     <ClInclude Include="Component\SphereComponent.h" />
+    <ClInclude Include="Component\TextBatchComponent.h" />
     <ClInclude Include="Component\TriangleComponent.h" />
     <ClInclude Include="Editor\EditorSceneManager.h" />
     <ClInclude Include="Editor\Editor.h" />
@@ -165,8 +167,6 @@
     <ClInclude Include="ObjectFactory.h" />
     <ClInclude Include="InputManager.h" />
     <ClInclude Include="Ray.h" />
-    <ClInclude Include="Renderer\BillboardTextBatch.h" />
-    <ClInclude Include="Renderer\BillboardTextRenderObject.h" />
     <ClInclude Include="Renderer\BatchedElements.h" />
     <ClInclude Include="Component\LineBatchComponent.h" />
     <ClInclude Include="Renderer\ConstantBuffer.h" />
@@ -177,6 +177,7 @@
     <ClInclude Include="Renderer\Renderer.h" />
     <ClInclude Include="Renderer\RenderObject.h" />
     <ClInclude Include="Math\Rotator.h" />
+    <ClInclude Include="Renderer\TextRenderObject.h" />
     <ClInclude Include="Serializable.h" />
     <ClInclude Include="Logger.h" />
     <ClInclude Include="SerializeHelper.h" />
@@ -215,6 +216,7 @@
     <ClCompile Include="Component\PrimitiveComponent.cpp" />
     <ClCompile Include="Component\SceneComponent.cpp" />
     <ClCompile Include="Component\SphereComponent.cpp" />
+    <ClCompile Include="Component\TextBatchComponent.cpp" />
     <ClCompile Include="Component\TriangleComponent.cpp" />
     <ClCompile Include="Editor\EditorSceneManager.cpp" />
     <ClCompile Include="Editor\Editor.cpp" />
@@ -242,12 +244,11 @@
     <ClCompile Include="Logger.cpp" />
     <ClCompile Include="PrimitiveFactory.cpp" />
     <ClCompile Include="Ray.cpp" />
-    <ClCompile Include="Renderer\BillboardTextBatch.cpp" />
-    <ClCompile Include="Renderer\BillboardTextRenderObject.cpp" />
     <ClCompile Include="Renderer\DDSTextureLoader11.cpp" />
     <ClCompile Include="Renderer\Level.cpp" />
     <ClCompile Include="Renderer\Renderer.cpp" />
     <ClCompile Include="Renderer\RenderObject.cpp" />
+    <ClCompile Include="Renderer\TextRenderObject.cpp" />
     <ClCompile Include="ResourceManager.cpp" />
     <ClCompile Include="Math\Rotator.cpp" />
     <ClCompile Include="Scene.cpp" />

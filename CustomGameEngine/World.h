@@ -4,7 +4,8 @@
 #include "Logger.h"		// TEST
 #include "Scene.h"
 #include "Renderer/Level.h"
-#include "Renderer/BillboardTextBatch.h"
+#include "Renderer/TextRenderObject.h"
+#include "Component/TextBatchComponent.h"
 #include "Component/PrimitiveComponent.h"
 #include "Component/LineBatchComponent.h"
 
@@ -18,6 +19,8 @@ private:
 
 	// Batch Line Rendering
 	ULineBatchComponent* GetLineBatcher(bool bPersistentLines, uint8_t DepthPriority) const;
+
+	void EnsureUUIDTextBatch();
 public:
 	~UWorld() override;
 
@@ -29,6 +32,8 @@ public:
 	UScene* LoadScene(FString sceneName);
 	void UnloadScene();
 	// === Scene Management
+
+	inline URenderer* GetRenderer() const { return Renderer; }
 
 	// Batch Line Rendering
 	void DrawDebugLine(FVector const& LineStart, FVector const& LineEnd, FColor const& Color, bool bPersistentLines, float LifeTime, uint8_t DepthPriority, float Thickness);
@@ -68,9 +73,6 @@ public:
 	inline void InjectRenderer(URenderer* InRenderer) { Renderer = InRenderer; }
 	void OnBeforeRender();
 
-	FBillboardTextBatch& GetBillboardTextBatch() { return BillboardTextBatch; }
-	const FBillboardTextBatch& GetBillboardTextBatch() const { return BillboardTextBatch; }
-
 	void SetShowUUID(bool bInShowUUID) { bShowUUID = bInShowUUID; }
 	bool IsShowUUID() const { return bShowUUID; }
 
@@ -78,8 +80,8 @@ private:
 	static UScene* activeScene;
 	static UScene* permanentScene;
 	URenderer* Renderer;
-	FBillboardTextBatch BillboardTextBatch;
 	bool bShowUUID = true;
+	UTextBatch* UUIDTextBatch = nullptr;
 
 	// Batch Line Rendering
 	ULineBatchComponent* LineBatcher;
