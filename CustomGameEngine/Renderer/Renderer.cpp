@@ -4,9 +4,7 @@
 #include "World.h"
 #include "ResourceManager.h"
 #include "EngineStatics.h"
-
-//임시
-#include "World.h"
+#include "Viewport.h"
 
 void URenderer::Create(HWND hWindow) {
 	CreateDeviceAndSwapChain(hWindow);
@@ -19,6 +17,8 @@ void URenderer::Create(HWND hWindow) {
 
 	CreateConstantBuffer();
 	CreateFontResources();
+
+	FViewport::OnResizeDelegate.AddRaw(this, &URenderer::OnResize);
 }
 
 void URenderer::CreateDeviceAndSwapChain(HWND hWindow) {
@@ -197,6 +197,8 @@ void URenderer::ReleaseFontResources()
 }
 
 void URenderer::Release() {
+	FViewport::OnResizeDelegate.RemoveRaw(this);
+
 	ReleaseFontResources();
 	ReleaseBlendState();
 	ReleaseDepthStencilState();
@@ -210,7 +212,7 @@ void URenderer::Release() {
 
 void URenderer::SwapBuffer() { SwapChain->Present(0, 0); }
 
-void URenderer::OnResize(UINT Width, UINT Height)
+void URenderer::OnResize(int32 Width, int32 Height)
 {
 	if (!Device || !SwapChain) return;
 

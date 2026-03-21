@@ -58,7 +58,7 @@ public:
 	void Release();
 
 	void SwapBuffer();
-	void OnResize(UINT Width, UINT Height);
+	void OnResize(int32 Width, int32 Height);
 
 public:
 

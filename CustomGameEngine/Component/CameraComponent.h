@@ -1,12 +1,12 @@
 ﻿#pragma once
 
-#include "EventManager.h"
 #include "Object.h"
 #include "SceneComponent.h"
 #include "Math/Matrix.h"
 #include "Math/Vector.h"
 #include "ImGui/imgui.h"
 #include "Ray.h"
+#include "Editor/EditorConfig.h"
 
 class UCameraComponent : public USceneComponent {
 	DECLARE_RTTI(UCameraComponent, USceneComponent)
@@ -61,8 +61,11 @@ public:
 	FVector WorldToScreen(const FVector& worldPos) const;
 	Ray ScreenPointToRay(int x, int y);
 
-	void SetMoveSpeed(float newSpeed) { MoveSpeed = newSpeed; EventManager::Invoke("EditorConfigChanged"); }
-	void SetRotateSensitivity(float newSensitivity) { RotateSensitivity = newSensitivity; EventManager::Invoke("EditorConfigChanged"); }
+	void SetMoveSpeed(float newSpeed) { MoveSpeed = newSpeed; }
+	void SetRotateSensitivity(float newSensitivity) { RotateSensitivity = newSensitivity; }
+
+	void ApplyConfig(const EditorConfig& config);
+	void GatherConfig(EditorConfig& config);
 
 private:
 	ImGuiIO& io;
