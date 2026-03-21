@@ -216,7 +216,6 @@ void URenderer::OnResize(int32 Width, int32 Height)
 {
 	if (!Device || !SwapChain) return;
 
-
 	DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
 	ReleaseFrameBuffer();
 
