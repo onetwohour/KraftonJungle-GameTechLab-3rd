@@ -18,13 +18,13 @@ void EditorToolbar::Draw()
 
 	ImGui::Begin("Toolbar");
 
-	bool bLocalSpace = gizmoController->IsLocalSpace();
+	bool bLocalSpace = gizmoController->bLocalSpace;
 	bool bScaleMode = gizmoController->GetControlStrategyType() == GizmoControllerType::Scale;
 	if (!bLocalSpace && !bScaleMode ? ImGui::Button("World") : ImGui::Button("Local"))
 	{
 		if (gizmoController->GetControlStrategyType() != GizmoControllerType::Scale)
 		{
-			gizmoController->SetLocalSpace(!bLocalSpace);
+			gizmoController->bLocalSpace = !bLocalSpace;
 		}
 	}
 

@@ -10,30 +10,6 @@
 
 GizmoScaleControlStrategy::GizmoScaleControlStrategy(UGizmoComponent* controller)
 {
-	ResourceManager* resourceManager = ResourceManager::GetInstance();
-
-	GizmoX = new RenderObject();
-	GizmoX->Geometry = &resourceManager->GetGeometry("GizmoScale");
-	GizmoX->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	GizmoX->bDepthEnabled = false;
-	GizmoX->Color = FColor(1.0f, 0.0f, 0.0f, 1.0f);
-
-	GizmoY = new RenderObject();
-	GizmoY->Geometry = &resourceManager->GetGeometry("GizmoScale");
-	GizmoY->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	GizmoY->bDepthEnabled = false;
-	GizmoY->Color = FColor(0.0f, 1.0f, 0.0f, 1.0f);
-	
-	GizmoZ = new RenderObject();
-	GizmoZ->Geometry = &resourceManager->GetGeometry("GizmoScale");
-	GizmoZ->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	GizmoZ->bDepthEnabled = false;
-	GizmoZ->Color = FColor(0.0f, 0.0f, 1.0f, 1.0f);
-
-	GizmoX->ShowFlag = EShowFlag::Gizmo;
-	GizmoY->ShowFlag = EShowFlag::Gizmo;
-	GizmoZ->ShowFlag = EShowFlag::Gizmo;
-
 	Controller = controller;
 
 	RelativeMatrices.resize(3);
@@ -50,20 +26,46 @@ GizmoScaleControlStrategy::~GizmoScaleControlStrategy()
 	delete GizmoZ;
 }
 
+void GizmoScaleControlStrategy::CreateRenderObjects()
+{
+	ResourceManager* resourceManager = ResourceManager::GetInstance();
+
+	GizmoX = new RenderObject();
+	GizmoX->Geometry = &resourceManager->GetGeometry("GizmoScale");
+	GizmoX->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
+	GizmoX->bDepthEnabled = false;
+	GizmoX->Color = FColor(1.0f, 0.0f, 0.0f, 1.0f);
+	GizmoX->ShowFlag = EShowFlag::Gizmo;
+
+	GizmoY = new RenderObject();
+	GizmoY->Geometry = &resourceManager->GetGeometry("GizmoScale");
+	GizmoY->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
+	GizmoY->bDepthEnabled = false;
+	GizmoY->Color = FColor(0.0f, 1.0f, 0.0f, 1.0f);
+	GizmoY->ShowFlag = EShowFlag::Gizmo;
+
+	GizmoZ = new RenderObject();
+	GizmoZ->Geometry = &resourceManager->GetGeometry("GizmoScale");
+	GizmoZ->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
+	GizmoZ->bDepthEnabled = false;
+	GizmoZ->Color = FColor(0.0f, 0.0f, 1.0f, 1.0f);
+	GizmoZ->ShowFlag = EShowFlag::Gizmo;
+}
+
 void GizmoScaleControlStrategy::Update()
 {
 }
 
-void GizmoScaleControlStrategy::UpdateRenderObject()
+void GizmoScaleControlStrategy::UpdateRenderObjects()
 {
 	GizmoX->World = RelativeMatrices[0] * Controller->GetRelativeMatrix();
-	GizmoX->bIsSelected = Controller->GetHoverAxis() == GizmoControllerAxis::X;
+	GizmoX->Color = Controller->HoverAxis == GizmoControllerAxis::X ? FColor::Yellow() : FColor::Red();
 
 	GizmoY->World = RelativeMatrices[1] * Controller->GetRelativeMatrix();
-	GizmoY->bIsSelected = Controller->GetHoverAxis() == GizmoControllerAxis::Y;
+	GizmoY->Color = Controller->HoverAxis == GizmoControllerAxis::Y ? FColor::Yellow() : FColor::Green();
 
 	GizmoZ->World = RelativeMatrices[2] * Controller->GetRelativeMatrix();
-	GizmoZ->bIsSelected = Controller->GetHoverAxis() == GizmoControllerAxis::Z;
+	GizmoZ->Color = Controller->HoverAxis == GizmoControllerAxis::Z ? FColor::Yellow() : FColor::Blue();
 }
 
 void GizmoScaleControlStrategy::BeginDrag(const Ray& ray)
@@ -71,7 +73,7 @@ void GizmoScaleControlStrategy::BeginDrag(const Ray& ray)
 	InitialObjectScale = Controller->GetAttachedComponent()->GetRelativeScale3D();
 
 	FVector worldAxis;
-	switch (Controller->GetHoverAxis())
+	switch (Controller->CurrentAxis)
 	{
 	case GizmoControllerAxis::X:
 		worldAxis = FVector::Forward();
@@ -94,7 +96,7 @@ void GizmoScaleControlStrategy::BeginDrag(const Ray& ray)
 void GizmoScaleControlStrategy::UpdateDrag(const Ray& ray)
 {
 	FVector worldAxis;
-	switch (Controller->GetHoverAxis())
+	switch (Controller->CurrentAxis)
 	{
 	case GizmoControllerAxis::X:
 		worldAxis = FVector::Forward();
@@ -115,9 +117,9 @@ void GizmoScaleControlStrategy::UpdateDrag(const Ray& ray)
 
 	FVector newScale = InitialObjectScale;
 
-	if (Controller->GetHoverAxis() == GizmoControllerAxis::X) newScale.x += deltaT;
-	else if (Controller->GetHoverAxis() == GizmoControllerAxis::Y) newScale.y += deltaT;
-	else if (Controller->GetHoverAxis() == GizmoControllerAxis::Z) newScale.z += deltaT;
+	if (Controller->CurrentAxis == GizmoControllerAxis::X) newScale.x += deltaT;
+	else if (Controller->CurrentAxis == GizmoControllerAxis::Y) newScale.y += deltaT;
+	else if (Controller->CurrentAxis == GizmoControllerAxis::Z) newScale.z += deltaT;
 
 	Controller->GetAttachedComponent()->SetRelativeScale3D(newScale);
 }

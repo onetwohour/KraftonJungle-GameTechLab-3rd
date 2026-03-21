@@ -9,30 +9,6 @@
 
 GizmoRotationControlStrategy::GizmoRotationControlStrategy(UGizmoComponent* controller)
 {
-	ResourceManager* resourceManager = ResourceManager::GetInstance();
-
-	GizmoX = new RenderObject();
-	GizmoX->Geometry = &resourceManager->GetGeometry("GizmoRotation");
-	GizmoX->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	GizmoX->bDepthEnabled = false;
-	GizmoX->Color = FColor(1.0f, 0.0f, 0.0f, 1.0f);
-
-	GizmoY = new RenderObject();
-	GizmoY->Geometry = &resourceManager->GetGeometry("GizmoRotation");
-	GizmoY->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	GizmoY->bDepthEnabled = false;
-	GizmoY->Color = FColor(0.0f, 1.0f, 0.0f, 1.0f);
-
-	GizmoZ = new RenderObject();
-	GizmoZ->Geometry = &resourceManager->GetGeometry("GizmoRotation");
-	GizmoZ->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	GizmoZ->bDepthEnabled = false;
-	GizmoZ->Color = FColor(0.0f, 0.0f, 1.0f, 1.0f);
-
-	GizmoX->ShowFlag = EShowFlag::Gizmo;
-	GizmoY->ShowFlag = EShowFlag::Gizmo;
-	GizmoZ->ShowFlag = EShowFlag::Gizmo;
-
 	Controller = controller;
 
 	RelativeMatrices.resize(3);
@@ -49,20 +25,46 @@ GizmoRotationControlStrategy::~GizmoRotationControlStrategy()
 	delete GizmoZ;
 }
 
+void GizmoRotationControlStrategy::CreateRenderObjects()
+{
+	ResourceManager* resourceManager = ResourceManager::GetInstance();
+
+	GizmoX = new RenderObject();
+	GizmoX->Geometry = &resourceManager->GetGeometry("GizmoRotation");
+	GizmoX->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
+	GizmoX->bDepthEnabled = false;
+	GizmoX->Color = FColor(1.0f, 0.0f, 0.0f, 1.0f);
+	GizmoX->ShowFlag = EShowFlag::Gizmo;
+
+	GizmoY = new RenderObject();
+	GizmoY->Geometry = &resourceManager->GetGeometry("GizmoRotation");
+	GizmoY->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
+	GizmoY->bDepthEnabled = false;
+	GizmoY->Color = FColor(0.0f, 1.0f, 0.0f, 1.0f);
+	GizmoY->ShowFlag = EShowFlag::Gizmo;
+
+	GizmoZ = new RenderObject();
+	GizmoZ->Geometry = &resourceManager->GetGeometry("GizmoRotation");
+	GizmoZ->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
+	GizmoZ->bDepthEnabled = false;
+	GizmoZ->Color = FColor(0.0f, 0.0f, 1.0f, 1.0f);
+	GizmoZ->ShowFlag = EShowFlag::Gizmo;
+}
+
 void GizmoRotationControlStrategy::Update()
 {
 }
 
-void GizmoRotationControlStrategy::UpdateRenderObject()
+void GizmoRotationControlStrategy::UpdateRenderObjects()
 {
 	GizmoX->World = RelativeMatrices[0] * Controller->GetRelativeMatrix();
-	GizmoX->bIsSelected = Controller->GetHoverAxis() == GizmoControllerAxis::X;
+	GizmoX->Color = Controller->HoverAxis == GizmoControllerAxis::X ? FColor::Yellow() : FColor::Red();
 
 	GizmoY->World = RelativeMatrices[1] * Controller->GetRelativeMatrix();
-	GizmoY->bIsSelected = Controller->GetHoverAxis() == GizmoControllerAxis::Y;
+	GizmoY->Color = Controller->HoverAxis == GizmoControllerAxis::Y ? FColor::Yellow() : FColor::Green();
 
 	GizmoZ->World = Controller->GetRelativeMatrix();
-	GizmoZ->bIsSelected = Controller->GetHoverAxis() == GizmoControllerAxis::Z;
+	GizmoZ->Color = Controller->HoverAxis == GizmoControllerAxis::Z ? FColor::Yellow() : FColor::Blue();
 }
 
 void GizmoRotationControlStrategy::BeginDrag(const Ray& ray)
@@ -76,7 +78,7 @@ void GizmoRotationControlStrategy::BeginDrag(const Ray& ray)
 void GizmoRotationControlStrategy::UpdateDrag(const Ray& ray)
 {
 	FVector worldAxis;
-	switch (Controller->GetHoverAxis())
+	switch (Controller->CurrentAxis)
 	{
 	case GizmoControllerAxis::X:
 		worldAxis = FVector::Forward();
@@ -90,7 +92,7 @@ void GizmoRotationControlStrategy::UpdateDrag(const Ray& ray)
 	}
 
 	FVector axisDir = worldAxis;
-	if (Controller->IsLocalSpace())
+	if (Controller->bLocalSpace)
 	{
 		axisDir = Controller->GetRelativeMatrix().TransformVector(worldAxis).Normalize();
 	}
@@ -130,7 +132,7 @@ void GizmoRotationControlStrategy::UpdateDrag(const Ray& ray)
 
 	deltaQuat = FQuat::FromAxisAngle(worldAxis, applyAngle);
 
-	if (Controller->IsLocalSpace())
+	if (Controller->bLocalSpace)
 	{
 		currQuat = currQuat * deltaQuat;
 	}

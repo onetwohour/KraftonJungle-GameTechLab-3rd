@@ -9,30 +9,6 @@
 
 GizmoTranslationControlStrategy::GizmoTranslationControlStrategy(UGizmoComponent* controller)
 {
-	ResourceManager* resourceManager = ResourceManager::GetInstance();
-
-	GizmoX = new RenderObject();
-	GizmoX->Geometry = &resourceManager->GetGeometry("GizmoTranslation");
-	GizmoX->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	GizmoX->bDepthEnabled = false;
-	GizmoX->Color = FColor(1.0f, 0.0f, 0.0f, 1.0f);
-
-	GizmoY = new RenderObject();
-	GizmoY->Geometry = &resourceManager->GetGeometry("GizmoTranslation");
-	GizmoY->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	GizmoY->bDepthEnabled = false;
-	GizmoY->Color = FColor(0.0f, 1.0f, 0.0f, 1.0f);
-	
-	GizmoZ = new RenderObject();
-	GizmoZ->Geometry = &resourceManager->GetGeometry("GizmoTranslation");
-	GizmoZ->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	GizmoZ->bDepthEnabled = false;
-	GizmoZ->Color = FColor(0.0f, 0.0f, 1.0f, 1.0f);
-
-	GizmoX->ShowFlag = EShowFlag::Gizmo;
-	GizmoY->ShowFlag = EShowFlag::Gizmo;
-	GizmoZ->ShowFlag = EShowFlag::Gizmo;
-
 	Controller = controller;
 
 	RelativeMatrices.resize(3);
@@ -49,24 +25,46 @@ GizmoTranslationControlStrategy::~GizmoTranslationControlStrategy()
 	delete GizmoZ;
 }
 
+void GizmoTranslationControlStrategy::CreateRenderObjects()
+{
+	ResourceManager* resourceManager = ResourceManager::GetInstance();
+
+	GizmoX = new RenderObject();
+	GizmoX->Geometry = &resourceManager->GetGeometry("GizmoTranslation");
+	GizmoX->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
+	GizmoX->bDepthEnabled = false;
+	GizmoX->Color = FColor(1.0f, 0.0f, 0.0f, 1.0f);
+	GizmoX->ShowFlag = EShowFlag::Gizmo;
+
+	GizmoY = new RenderObject();
+	GizmoY->Geometry = &resourceManager->GetGeometry("GizmoTranslation");
+	GizmoY->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
+	GizmoY->bDepthEnabled = false;
+	GizmoY->Color = FColor(0.0f, 1.0f, 0.0f, 1.0f);
+	GizmoY->ShowFlag = EShowFlag::Gizmo;
+
+	GizmoZ = new RenderObject();
+	GizmoZ->Geometry = &resourceManager->GetGeometry("GizmoTranslation");
+	GizmoZ->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
+	GizmoZ->bDepthEnabled = false;
+	GizmoZ->Color = FColor(0.0f, 0.0f, 1.0f, 1.0f);
+	GizmoZ->ShowFlag = EShowFlag::Gizmo;
+}
+
 void GizmoTranslationControlStrategy::Update()
 {
 }
 
-void GizmoTranslationControlStrategy::UpdateRenderObject()
+void GizmoTranslationControlStrategy::UpdateRenderObjects()
 {
-
 	GizmoX->World = RelativeMatrices[0] * Controller->GetRelativeMatrix();
-	GizmoX->bIsSelected = Controller->GetHoverAxis() == GizmoControllerAxis::X;
-	GizmoX->ShowFlag = EShowFlag::Gizmo;
+	GizmoX->Color = Controller->HoverAxis == GizmoControllerAxis::X ? FColor::Yellow() : FColor::Red();
 
 	GizmoY->World = RelativeMatrices[1] * Controller->GetRelativeMatrix();
-	GizmoY->bIsSelected = Controller->GetHoverAxis() == GizmoControllerAxis::Y;
-	GizmoY->ShowFlag = EShowFlag::Gizmo;
+	GizmoY->Color = Controller->HoverAxis == GizmoControllerAxis::Y ? FColor::Yellow() : FColor::Green();
 
 	GizmoZ->World = RelativeMatrices[2] * Controller->GetRelativeMatrix();
-	GizmoZ->bIsSelected = Controller->GetHoverAxis() == GizmoControllerAxis::Z;
-	GizmoZ->ShowFlag = EShowFlag::Gizmo;
+	GizmoZ->Color = Controller->HoverAxis == GizmoControllerAxis::Z ? FColor::Yellow() : FColor::Blue();
 }
 
 void GizmoTranslationControlStrategy::BeginDrag(const Ray& ray)
@@ -74,7 +72,7 @@ void GizmoTranslationControlStrategy::BeginDrag(const Ray& ray)
 	InitialObjectLocation = Controller->GetAttachedComponent()->GetRelativeLocation();
 
 	FVector worldAxis;
-	switch (Controller->GetHoverAxis())
+	switch (Controller->CurrentAxis)
 	{
 	case GizmoControllerAxis::X:
 		worldAxis = FVector::Forward();
@@ -88,7 +86,7 @@ void GizmoTranslationControlStrategy::BeginDrag(const Ray& ray)
 	}
 
 	FVector axisDir = worldAxis;
-	if (Controller->IsLocalSpace())
+	if (Controller->bLocalSpace)
 	{
 		axisDir = Controller->GetRelativeMatrix().TransformVector(worldAxis).Normalize();
 	}
@@ -101,7 +99,7 @@ void GizmoTranslationControlStrategy::BeginDrag(const Ray& ray)
 void GizmoTranslationControlStrategy::UpdateDrag(const Ray& ray)
 {
 	FVector worldAxis;
-	switch (Controller->GetHoverAxis())
+	switch (Controller->CurrentAxis)
 	{
 	case GizmoControllerAxis::X:
 		worldAxis = FVector::Forward();
@@ -115,7 +113,7 @@ void GizmoTranslationControlStrategy::UpdateDrag(const Ray& ray)
 	}
 
 	FVector axisDir = worldAxis;
-	if (Controller->IsLocalSpace())
+	if (Controller->bLocalSpace)
 	{
 		axisDir = Controller->GetRelativeMatrix().TransformVector(worldAxis).Normalize();
 	}

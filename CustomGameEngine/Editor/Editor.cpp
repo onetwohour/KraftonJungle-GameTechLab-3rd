@@ -106,9 +106,10 @@ void Editor::SelectComponent(USceneComponent* component)
 		
 		if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(SelectedComponent))
 		{
-			if (prim->GetRenderObject())
+			TArray<RenderObject*> renderObjs = prim->GetRenderObjects();
+			for (auto& renderObj : renderObjs)
 			{
-				prim->GetRenderObject()->bIsDirty = true;
+				renderObj->bIsDirty = true;
 			}
 		}
 		
@@ -121,9 +122,10 @@ void Editor::SelectComponent(USceneComponent* component)
 
 		if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(component))
 		{
-			if (prim->GetRenderObject())
+			TArray<RenderObject*> renderObjs = prim->GetRenderObjects();
+			for (auto& renderObj : renderObjs)
 			{
-				prim->GetRenderObject()->bIsDirty = true;
+				renderObj->bIsDirty = true;
 			}
 		}
 

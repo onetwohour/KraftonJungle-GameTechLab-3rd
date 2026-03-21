@@ -25,6 +25,11 @@ UGizmoComponent::~UGizmoComponent()
 	delete TranslationStrategy;
 }
 
+void UGizmoComponent::OnComponentAdded()
+{
+	CreateRenderObjects();
+}
+
 void UGizmoComponent::Update(float deltaTime)
 {
 	if (AttachedComponent == nullptr) return;
@@ -35,26 +40,13 @@ void UGizmoComponent::Update(float deltaTime)
 	Ray ray = camera->ScreenPointToRay(mousePos.x, mousePos.y);
 
 	if (InputManager::GetInstance().IsKeyHold(VK_LBUTTON))
-	{
-		if (IsDragging())
-		{
-			UpdateDrag(ray);
-		}
-	}
+		if (bDragging) UpdateDrag(ray);
 
 	if (InputManager::GetInstance().IsKeyUp(VK_LBUTTON))
-	{
-		if (IsDragging())
-		{
-			EndDrag();
-		}
-	}
+		if (bDragging) EndDrag();
 
 	if (!InputManager::GetInstance().IsKeyHold(VK_LBUTTON))
-	{
-		GizmoControllerAxis hoveredAxis = TryPick(ray);
-		SetHoverAxis(hoveredAxis);
-	}
+		HoverAxis = TryPick(ray);
 
 	if (InputManager::GetInstance().IsKeyDown(VK_SPACE))
 	{
@@ -87,15 +79,22 @@ void UGizmoComponent::Update(float deltaTime)
 
 	CurrentStrategy->Update();
 
-	UpdateRenderObject();
+	UpdateRenderObjects();
 }
 
-void UGizmoComponent::UpdateRenderObject()
+void UGizmoComponent::CreateRenderObjects()
+{
+	TranslationStrategy->CreateRenderObjects();
+	RotationStrategy->CreateRenderObjects();
+	ScaleStrategy->CreateRenderObjects();
+}
+
+void UGizmoComponent::UpdateRenderObjects()
 {
 	if (AttachedComponent == nullptr) return;
 	if (CurrentStrategy == nullptr) return;
 
-	CurrentStrategy->UpdateRenderObject();
+	CurrentStrategy->UpdateRenderObjects();
 
 	return;
 }
@@ -120,7 +119,7 @@ float UGizmoComponent::GetClosestPointOnAxis(const Ray& ray, const FVector& axis
 
 void UGizmoComponent::BeginDrag(const Ray& ray)
 {
-	if (IsDragging()) return;
+	if (bDragging) return;
 	if (AttachedComponent == nullptr) return;
 
 	bDragging = true;
@@ -130,7 +129,7 @@ void UGizmoComponent::BeginDrag(const Ray& ray)
 
 void UGizmoComponent::UpdateDrag(const Ray& ray)
 {
-	if (!IsDragging()) return;
+	if (!bDragging) return;
 	if (AttachedComponent == nullptr) return;
 
 	CurrentStrategy->UpdateDrag(ray);
@@ -138,7 +137,7 @@ void UGizmoComponent::UpdateDrag(const Ray& ray)
 
 void UGizmoComponent::EndDrag()
 {
-	if (!IsDragging()) return;
+	if (!bDragging) return;
 
 	bDragging = false;
 

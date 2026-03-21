@@ -56,8 +56,8 @@ private:
 
 public:
 	void Update(float DeltaTime) override;
-	RenderObject* CreateRenderObject() override;
-	void UpdateRenderObject() override;
+	void CreateRenderObjects() override;
+	void UpdateRenderObjects() override;
 
 	void DrawLine(const FVector& Start, const FVector& End, const FColor& Color, uint8_t DepthPriority, float Thickness, float LifeTime, EShowFlag Type = EShowFlag::Debug);
 };
