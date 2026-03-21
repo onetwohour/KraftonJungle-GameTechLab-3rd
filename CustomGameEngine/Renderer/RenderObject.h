@@ -14,6 +14,7 @@ struct RenderObject
 public:
 	bool bIsDirty;
 	virtual bool Render(ID3D11DeviceContext* Context);
+	virtual ~RenderObject() = default;
 
 public:
 	FGeometry* Geometry;//Mesh
