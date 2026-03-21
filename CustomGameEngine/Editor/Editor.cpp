@@ -53,12 +53,17 @@ bool Editor::Initialize(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* de
 	return true;
 }
 
-void Editor::DrawUI()
+void Editor::BeginFrame()
 {
+	// ImGui의 새로운 프레임을 선언합니다. 
+	// 이때 WndProc에서 쌓인 마우스 휠 정보가 io.MouseWheel로 들어옵니다.
 	ImGui_ImplDX11_NewFrame();
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
+}
 
+void Editor::DrawUI()
+{
 	DrawControlPanel();
 	DrawConsole();
 	DrawPropertyPanel();

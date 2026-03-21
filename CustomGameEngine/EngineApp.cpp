@@ -298,6 +298,8 @@ void EngineApp::Run()
 		TimerManager::GetInstance().Tick();
 		InputManager::GetInstance().Update();
 
+		EditorInst->BeginFrame();
+
 		float TempDelta = globalTimer->GetDeltaTime();
 
 		ImGuiIO& io = ImGui::GetIO();
