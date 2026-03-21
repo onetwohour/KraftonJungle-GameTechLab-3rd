@@ -300,6 +300,8 @@ void URenderer::Render()
 
 	for (RenderObject* RenderObj : FLevel::GetInstance().RenderObjects)
 	{
+		if (!RenderObj->bIsVisible) continue;
+		
 		if (!RenderObj->bDepthEnabled)
 		{
 			NoDepthRenderObjects.push_back(RenderObj);

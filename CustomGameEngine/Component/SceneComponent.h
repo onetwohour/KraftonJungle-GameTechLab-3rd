@@ -36,6 +36,7 @@ public:
 	virtual void DrawProperties();
 
 	bool IsSelected() const;
+	bool bIsVisible = true;
 
 private:
 	FVector RelativeLocation;
