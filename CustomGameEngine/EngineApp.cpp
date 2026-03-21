@@ -19,6 +19,7 @@
 #include "Scene.h"
 #include "TimerManager.h"
 #include "World.h"
+#include "Viewport.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -34,25 +35,21 @@ LRESULT CALLBACK EngineApp::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 	case WM_DESTROY:
 		PostQuitMessage(0);
 		break;
-	case WM_NCCREATE: // 창이 처음 생성될 때 호출됨
+	case WM_NCCREATE:
 	{
-		// CreateWindowExW의 마지막 인자(this)를 꺼냅니다.
 		LPCREATESTRUCT pcs = reinterpret_cast<LPCREATESTRUCT>(lParam);
 		pApp = reinterpret_cast<EngineApp*>(pcs->lpCreateParams);
-		// 이를 윈도우 데이터에 저장합니다.
+
 		SetWindowLongPtr(hWnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(pApp));
 		return 1;
 	}
-	break;
 	case WM_SIZE:
 		if (pApp)
 		{
 			UINT width = LOWORD(lParam);
 			UINT height = HIWORD(lParam);
-			if (width > 0 && height > 0)
-			{
-				pApp->ProcessOnResizeCallback(width, height);
-			}
+			
+			pApp->Viewport->SetViewport(width, height);
 		}
 		break;
 	case WM_SETFOCUS:
@@ -138,10 +135,12 @@ EngineApp::EngineApp()
 {
 	Renderer = new URenderer();
 	EditorInst = new Editor();
+	Viewport = new FViewport(0, 0, 1920, 1080);
 }
 
 EngineApp::~EngineApp()
 {
+	delete Viewport;
 	delete Picker;
 	delete EditorInst;
 	delete Renderer;
@@ -190,13 +189,6 @@ bool EngineApp::Initialize(HINSTANCE hInstance)
 	
 	Gizmo::GetInstance().CreateGizmoController();
 
-	//Resize Callback
-	OnResizeCallback.push_back([Camera](int width, int height) {
-		Camera->OnResize(width, height);
-		});
-	OnResizeCallback.push_back([this](int width, int height) {
-		Renderer->OnResize(width, height);
-		});
 	RECT Rect;
 	if (GetClientRect(HWnd, &Rect))
 	{
@@ -315,7 +307,7 @@ void EngineApp::CreateEngineWindow()
 
 	HWnd = CreateWindowExW(0, windowClass, title,
 		WS_POPUP | WS_VISIBLE | WS_OVERLAPPEDWINDOW,
-		CW_USEDEFAULT, CW_USEDEFAULT, 1920, 1080, nullptr,
+		Viewport->X, Viewport->Y, Viewport->Width, Viewport->Height, nullptr,
 		nullptr, nullptr, this);//lpParam에 this 넣어서 WndProc에서 접근 가능하도록
 }
 
