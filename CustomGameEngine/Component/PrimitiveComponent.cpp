@@ -93,6 +93,7 @@ void UPrimitiveComponent::UpdateRenderObject()
 {
 	RenderObj->World = GetRelativeMatrix();
 	RenderObj->bIsSelected = bIsSelected;
+	RenderObj->bIsVisible = this->bIsVisible;
 
 	WorldBoundingBox = LocalBoundingBox.Transform(GetRelativeMatrix());
 }
