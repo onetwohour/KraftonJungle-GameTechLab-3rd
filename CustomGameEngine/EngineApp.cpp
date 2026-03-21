@@ -317,6 +317,21 @@ void EngineApp::Run()
 				Renderer->SetViewMode(1);
 			}
 		}
+
+		if (!InputManager::GetInstance().IsKeyHold(VK_RBUTTON))
+		{
+			UGizmoComponent* GizmoController = Gizmo::GetInstance().GetController();
+			if (GizmoController)
+			{
+				if (InputManager::GetInstance().IsKeyDown('W'))
+					GizmoController->SetControlStrategy(GizmoControllerType::Translation);
+				else if (InputManager::GetInstance().IsKeyDown('E'))
+					GizmoController->SetControlStrategy(GizmoControllerType::Rotation);
+				else if (InputManager::GetInstance().IsKeyDown('R'))
+					GizmoController->SetControlStrategy(GizmoControllerType::Scale);
+			}
+		}
+
 		if (!io.WantCaptureMouse && InputManager::GetInstance().IsKeyDown(VK_LBUTTON))
 		{
 			Picker->Pick(Mouse.x, Mouse.y, GetWorld().GetActiveScene());
