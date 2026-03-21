@@ -4,6 +4,7 @@
 #include "Component/CubeComponent.h"
 #include "Component/GizmoComponent.h"
 #include "Renderer/Renderer.h"
+#include "Renderer/RenderObject.h"
 #include "Renderer/TextRenderObject.h"
 #include "Renderer/Level.h"
 #include "Editor/Editor.h"
@@ -78,12 +79,18 @@ void EngineApp::EnsureUUIDTextBatch()
 	UUIDTextBatch->SetRelativeRotation(FRotator());
 	UUIDTextBatch->SetRelativeScale3D(FVector::One());
 
-	RenderObject* renderObj = UUIDTextBatch->GetRenderObjects()[0];
-
-	if (renderObj)
+	// UUID와 Debug Line의 렌더링 로직 분리를 위해 약간 수정했습니다.
+	if (UUIDTextBatch->GetRenderObjects().size() > 0)
 	{
-		renderObj->bDepthEnabled = false;
-		renderObj->Color = FColor(1.f, 1.f, 1.f, 1.f);
+		RenderObject* renderObj = UUIDTextBatch->GetRenderObjects()[0];
+
+		if (renderObj)
+		{
+			renderObj->bDepthEnabled = false;
+			renderObj->Color = FColor(1.f, 1.f, 1.f, 1.f);
+
+			renderObj->ShowFlag = EShowFlag::StaticMesh;
+		}
 	}
 }
 
