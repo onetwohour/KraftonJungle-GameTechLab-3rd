@@ -99,7 +99,7 @@ public:
 		Geometry.Offset = 0;
 	}
 
-	void CreateMaterial(WFString VertexShaderName, WFString PixelShaderName, ID3D11Device* Device, D3D11_INPUT_ELEMENT_DESC* layout, UINT layoutCount)
+	void CreateMaterial(FWString VertexShaderName, FWString PixelShaderName, ID3D11Device* Device, D3D11_INPUT_ELEMENT_DESC* layout, UINT layoutCount)
 	{
 		FMaterial& Mat = MaterialMap[VertexShaderName];
 	
@@ -149,7 +149,7 @@ public:
 	TArray<FVertexSimple> CreateConeVertices(int sliceCount = 20, float radius = 0.5f, float height = 1.0f);
 	TArray<uint32> CreateConeIndices(int sliceCount = 20);
 
-	FMaterial& GetMaterial(const WFString& ResourceName)
+	FMaterial& GetMaterial(const FWString& ResourceName)
 	{
 		return MaterialMap[ResourceName];
 	}
@@ -168,7 +168,7 @@ public:
 private:
 	ResourceManager() {};
 	TMap<FString, FGeometry> GeometryMap;
-	TMap<WFString, FMaterial> MaterialMap;
+	TMap<FWString, FMaterial> MaterialMap;
 	URenderer* Renderer = nullptr;
 	ID3D11Device* Device = nullptr;
 };

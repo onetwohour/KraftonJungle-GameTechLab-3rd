@@ -6,15 +6,18 @@
 #include "EditorStatPanel.h"
 #include "EditorToolbar.h"
 #include "EditorSceneManager.h"
-#include "EventManager.h"
 #include "Gizmo.h"
 #include "Component/GizmoComponent.h"
 #include "Component/SceneComponent.h"
+#include "Component/PrimitiveComponent.h"
 #include "SerializeHelper.h"
 #include "World.h"
 #include "ImGui/imgui.h"
 #include "ImGui/imgui_impl_dx11.h"
 #include "ImGui/imgui_impl_win32.h"
+
+FOnEditorConfigLoaded Editor::OnEditorConfigLoaded;
+FOnEditorConfigSaveReady Editor::OnEditorConfigSaveReady;
 
 Editor::Editor()
 {
@@ -44,7 +47,7 @@ bool Editor::Initialize(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* de
 	ImGui_ImplWin32_Init(hWnd);
 	ImGui_ImplDX11_Init(device, deviceContext);
 
-	EventManager::Register("EditorConfigChanged", std::bind(&Editor::SaveEditorConfig, this));
+	io.Fonts->AddFontFromFileTTF("ChosunCentennial_ttf.ttf", 18.0f, NULL, io.Fonts->GetGlyphRangesKorean());
 
 	return true;
 }
@@ -76,8 +79,7 @@ void Editor::Finalize()
 void Editor::SaveEditorConfig()
 {
 	EditorConfig config;
-	config.CameraMoveSpeed = UCameraComponent::GetMainCamera()->MoveSpeed;
-	config.CameraRotationSpeed = UCameraComponent::GetMainCamera()->RotateSensitivity;
+	OnEditorConfigSaveReady.Broadcast(config);
 	SerializeHelper::SaveAsJson(&config, L"editor.ini");
 }
 
@@ -85,14 +87,14 @@ void Editor::LoadConfig()
 {
 	EditorConfig* config = SerializeHelper::LoadFromJson<EditorConfig>(L"editor.ini");
 
-	if (!config)
+	if (config)
 	{
-		CreateNewEditorConfig();
+		OnEditorConfigLoaded.Broadcast(*config);
+		delete config;
 	}
 	else
 	{
-		UCameraComponent::GetMainCamera()->MoveSpeed = config->CameraMoveSpeed;
-		UCameraComponent::GetMainCamera()->RotateSensitivity = config->CameraRotationSpeed;
+		CreateNewEditorConfig();
 	}
 }
 
@@ -101,12 +103,30 @@ void Editor::SelectComponent(USceneComponent* component)
 	if (SelectedComponent)
 	{
 		SelectedComponent->bIsSelected = false;
+		
+		if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(SelectedComponent))
+		{
+			if (prim->GetRenderObject())
+			{
+				prim->GetRenderObject()->bIsDirty = true;
+			}
+		}
+		
 		SelectedComponent = nullptr;
 		Gizmo::GetInstance().GetController()->AttachTo(nullptr);
 	}
 	if (component)
 	{
 		component->bIsSelected = true;
+
+		if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(component))
+		{
+			if (prim->GetRenderObject())
+			{
+				prim->GetRenderObject()->bIsDirty = true;
+			}
+		}
+
 		SelectedComponent = component;
 		Gizmo::GetInstance().GetController()->AttachTo(component);
 	}

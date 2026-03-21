@@ -117,7 +117,7 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 
 	if (moveSpeed != camera->MoveSpeed || rotateSensitivity != camera->RotateSensitivity)
 	{
-		EventManager::Invoke("EditorConfigChanged");
+		editor->SaveEditorConfig();
 	}
 
 	ImGui::Separator();
@@ -130,7 +130,7 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		ImGui::CheckboxFlags("Gizmos", Flags, (uint32)EShowFlag::Gizmo);
 		ImGui::CheckboxFlags("Grid", Flags, (uint32)EShowFlag::Grid);
 		ImGui::CheckboxFlags("World Axis", Flags, (uint32)EShowFlag::Axis);
-		ImGui::CheckboxFlags("Camera Icons", Flags, (uint32)EShowFlag::Camera);
+		ImGui::CheckboxFlags("Camera Icons", Flags, (uint32)EShowFlag::Camera);  
 		ImGui::CheckboxFlags("Debug Lines", Flags, (uint32)EShowFlag::Debug);
 
 		if (ImGui::Button("Reset All Filters")) *Flags = (uint32)EShowFlag::All;

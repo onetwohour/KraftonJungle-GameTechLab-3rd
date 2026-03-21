@@ -9,6 +9,7 @@ class Editor;
 class UCameraComponent;
 class UPicker;
 class UTextBatch;
+struct FViewport;
 
 class EngineApp
 {
@@ -38,5 +39,6 @@ private:
 	UPicker* Picker = nullptr;
 	TArray<std::function<void(int width, int height)>> OnResizeCallback;
 	UTextBatch* UUIDTextBatch = nullptr;
+	FViewport* Viewport = nullptr;
 };
 

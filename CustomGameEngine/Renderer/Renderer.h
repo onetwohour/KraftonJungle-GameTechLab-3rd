@@ -22,6 +22,8 @@ public:
 
 	TComPtr<ID3D11RasterizerState> RasterizerState = nullptr;
 	TComPtr<ID3D11RasterizerState> RasterizerStateNoCull = nullptr;
+	TComPtr<ID3D11RasterizerState> RasterizerStateWireframe = nullptr;
+	TComPtr<ID3D11RasterizerState> RasterizerStateWireframeNoCull = nullptr;
 
 	TComPtr<ID3D11DepthStencilState> DepthStencilState = nullptr;
 	TComPtr<ID3D11DepthStencilState> DepthStencilStateNoWrite = nullptr;
@@ -31,6 +33,7 @@ public:
 	TComPtr<ID3D11SamplerState> FontSampler = nullptr;
 
 	TComPtr<ID3D11BlendState> BlendState = nullptr;
+	TComPtr<ID3D11BlendState> BlendStateAlpha = nullptr;
 
 	FLOAT ClearColor[4] = { 0.025f, 0.025f, 0.025f, 1.0f };
 	D3D11_VIEWPORT ViewportInfo;
@@ -55,7 +58,7 @@ public:
 	void Release();
 
 	void SwapBuffer();
-	void OnResize(UINT Width, UINT Height);
+	void OnResize(int32 Width, int32 Height);
 
 public:
 
@@ -97,6 +100,7 @@ public:
 	void Render();
 	void RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* PixelShader);
 	//void RenderLineBatch(class ULineBatchComponent* Batcher);
+	void SetViewMode(int InIndex) { ViewModeIndex = InIndex; }
 	FLevel drawLevel;
 
 public:
@@ -112,6 +116,8 @@ public:
 	uint32 GetShowFlags() const { return CurrentShowFlags; }
 
 private:
+	int ViewModeIndex;
+	
 	UCameraComponent* renderCamera = nullptr;
 	uint32 CurrentShowFlags = (uint32)EShowFlag::All;
 };

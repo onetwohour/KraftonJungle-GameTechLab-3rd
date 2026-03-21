@@ -41,6 +41,12 @@ void UPrimitiveComponent::SetRelativeScale3D(const FVector& newScale)
 	MarkRenderStateDirty();
 }
 
+void UPrimitiveComponent::SetRelativeQuaternion(FQuat newQuat)
+{
+	USceneComponent::SetRelativeQuaternion(newQuat);
+	MarkRenderStateDirty();
+}
+
 void UPrimitiveComponent::OnComponentAdded()
 {
 	auto RenderObj = CreateRenderObject();
@@ -50,8 +56,6 @@ void UPrimitiveComponent::OnComponentAdded()
 
 void UPrimitiveComponent::Update(float DeltaTime)
 {
-	WorldBoundingBox = LocalBoundingBox.Transform(GetRelativeMatrix());
-
 	TArray<FVector> corners = WorldBoundingBox.GetCorners();
 
 	GetWorld().DrawDebugLine(corners[0], corners[1], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
@@ -70,7 +74,6 @@ void UPrimitiveComponent::Update(float DeltaTime)
 	GetWorld().DrawDebugLine(corners[1], corners[5], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
 	GetWorld().DrawDebugLine(corners[2], corners[6], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
 	GetWorld().DrawDebugLine(corners[3], corners[7], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
-
 }
 
 RenderObject* UPrimitiveComponent::CreateRenderObject()
@@ -90,6 +93,8 @@ void UPrimitiveComponent::UpdateRenderObject()
 {
 	RenderObj->World = GetRelativeMatrix();
 	RenderObj->bIsSelected = bIsSelected;
+
+	WorldBoundingBox = LocalBoundingBox.Transform(GetRelativeMatrix());
 }
 
 RenderObject* UPrimitiveComponent::GetRenderObject()

@@ -27,12 +27,11 @@ void EditorPropertyPanel::Draw(USceneComponent* selectedComponent)
 		if (selectedComponent->IsA(UPrimitiveComponent::GetClass()))
 		{
 			UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(selectedComponent);
-			primitive->MarkRenderStateDirty();
 
 			FString Text = primitive->GetText();
 			char Buffer[1000] = {};
 			strncpy_s(Buffer, Text.c_str(), sizeof(Buffer));
-			if (ImGui::InputText("Text", Buffer, sizeof(Buffer)))
+			if (ImGui::InputText((const char*)u8"Text", Buffer, sizeof(Buffer)))
 			{
 				primitive->SetText(Buffer);
 			}

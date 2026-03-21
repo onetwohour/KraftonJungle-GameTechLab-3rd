@@ -11,7 +11,7 @@ class SerializeHelper
 {
 public:
 	template <typename T>
-	static void SaveAsJson(T* obj, const WFString filePath)
+	static void SaveAsJson(T* obj, const FWString filePath)
 	{
 		FString jsonStr = obj->ToJson();
 		std::ofstream outFile(filePath);
@@ -30,7 +30,7 @@ public:
 	}
 
 	template <typename T>
-	static T* LoadFromJson(const WFString filePath)
+	static T* LoadFromJson(const FWString filePath)
 	{
 		std::ifstream inFile;
 		inFile.open(filePath);
