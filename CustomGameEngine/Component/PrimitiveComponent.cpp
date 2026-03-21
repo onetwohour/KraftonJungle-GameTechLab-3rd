@@ -60,6 +60,8 @@ void UPrimitiveComponent::OnComponentAdded()
 
 void UPrimitiveComponent::Update(float DeltaTime)
 {
+	if (!this->bIsVisible) return;
+	
 	TArray<FVector> corners = WorldBoundingBox.GetCorners();
 
 	GetWorld().DrawDebugLine(corners[0], corners[1], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);

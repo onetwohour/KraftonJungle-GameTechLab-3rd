@@ -29,6 +29,11 @@ void EditorSceneManager::Draw()
 				{
 					prim->MarkRenderStateDirty();
 				}
+
+				if (!s->bIsVisible && editor->GetSelectedComponent() == s)
+				{
+					editor->SelectComponent(nullptr);
+				}
 			}
 
 			ImGui::SameLine();
