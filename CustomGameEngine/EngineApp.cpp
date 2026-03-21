@@ -177,9 +177,7 @@ void EngineApp::UpdateUUIDTextBatch()
 
 			if (bShowUUID)
 			{
-				if (!DisplayString.empty())
-					DisplayString += "\n";
-
+				if (!DisplayString.empty()) DisplayString += "\n";
 				DisplayString += "UUID: " + std::to_string(Snap.UUID);
 			}
 
@@ -333,12 +331,14 @@ void EngineApp::Run()
 				UGizmoComponent* GizmoController = Gizmo::GetInstance().GetController();
 				if (GizmoController)
 				{
-					if (InputManager::GetInstance().IsKeyDown('W'))
-						GizmoController->SetControlStrategy(GizmoControllerType::Translation);
-					else if (InputManager::GetInstance().IsKeyDown('E'))
-						GizmoController->SetControlStrategy(GizmoControllerType::Rotation);
-					else if (InputManager::GetInstance().IsKeyDown('R'))
-						GizmoController->SetControlStrategy(GizmoControllerType::Scale);
+					if (InputManager::GetInstance().IsKeyDown('W')) GizmoController->SetControlStrategy(GizmoControllerType::Translation);
+					else if (InputManager::GetInstance().IsKeyDown('E')) GizmoController->SetControlStrategy(GizmoControllerType::Rotation);
+					else if (InputManager::GetInstance().IsKeyDown('R')) GizmoController->SetControlStrategy(GizmoControllerType::Scale);
+					else if (InputManager::GetInstance().IsKeyDown(VK_SPACE))
+					{
+						GizmoControllerType NextType = static_cast<GizmoControllerType>((static_cast<int32>(GizmoController->GetControlStrategyType()) + 1) % static_cast<int32>(GizmoControllerType::End));
+						GizmoController->SetControlStrategy(NextType);
+					}
 				}
 			}
 		}

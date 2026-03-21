@@ -48,11 +48,11 @@ void UGizmoComponent::Update(float deltaTime)
 	if (!InputManager::GetInstance().IsKeyHold(VK_LBUTTON))
 		HoverAxis = TryPick(ray);
 
-	if (InputManager::GetInstance().IsKeyDown(VK_SPACE))
-	{
-		Type = static_cast<GizmoControllerType>((static_cast<int32>(Type) + 1) % static_cast<int32>(GizmoControllerType::End));
-		SetControlStrategy(Type);
-	}
+	//if (InputManager::GetInstance().IsKeyDown(VK_SPACE))
+	//{
+	//	Type = static_cast<GizmoControllerType>((static_cast<int32>(Type) + 1) % static_cast<int32>(GizmoControllerType::End));
+	//	SetControlStrategy(Type);
+	//}
 
 	SetRelativeLocation(AttachedComponent->GetRelativeLocation());
 	SetRelativeQuaternion(AttachedComponent->GetRelativeQuaternion());
