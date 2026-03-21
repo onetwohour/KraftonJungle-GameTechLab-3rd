@@ -21,7 +21,6 @@ public:
 	virtual void UpdateRenderObjects() override;
 
 	virtual TArray<FGizmoHandle*> GetHandles() override { return Handles; }
-	virtual FString GetGeometryName() override { return "GizmoTranslation"; }
 
 	virtual void BeginDrag(const Ray& ray) override;
 	virtual void UpdateDrag(const Ray& ray) override;
@@ -35,8 +34,6 @@ private:
 
 private:
 	UGizmoComponent* Controller;
-
-	TArray<FMatrix> RelativeMatrices;
 
 	FVector InitialObjectLocation;
 	FVector InitialWorldPos;

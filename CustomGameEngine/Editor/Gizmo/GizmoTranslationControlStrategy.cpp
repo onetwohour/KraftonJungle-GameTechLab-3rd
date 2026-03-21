@@ -140,7 +140,7 @@ void GizmoTranslationControlStrategy::Update()
 
 void GizmoTranslationControlStrategy::UpdateRenderObjects()
 {
-	for (int i = 0; i < Handles.size(); i++)
+	for (size_t i = 0; i < Handles.size(); i++)
 	{
 		Handles[i]->RenderObj->World = Handles[i]->LocalMatrix * Controller->GetRelativeMatrix();
 		Handles[i]->RenderObj->Color = (Controller->HoverAxis == static_cast<GizmoControllerAxis>(i + 1)) ? FColor::Yellow() : Handles[i]->Color;
@@ -149,6 +149,9 @@ void GizmoTranslationControlStrategy::UpdateRenderObjects()
 
 void GizmoTranslationControlStrategy::BeginDrag(const Ray& ray)
 {
+	UCameraComponent* camera = UCameraComponent::GetMainCamera();
+	if (camera == nullptr) return;
+
 	InitialObjectLocation = Controller->GetAttachedComponent()->GetRelativeLocation();
 
 	FGizmoHandle* currHandle = GetCurrHandle();
@@ -164,7 +167,7 @@ void GizmoTranslationControlStrategy::BeginDrag(const Ray& ray)
 	if (currHandle->AxisType == GizmoControllerAxis::XYZ)
 	{
 		float t;
-		if (ray.IntersectsPlane(worldOrigin, Controller->GetRelativeMatrix().TransformVector(FVector::Up()), t))
+		if (ray.IntersectsPlane(worldOrigin, camera->Direction, t))
 		{
 			FVector hitPoint = ray.Origin + ray.Direction * t;
 			InitialDragOffset = hitPoint;
@@ -193,6 +196,9 @@ void GizmoTranslationControlStrategy::BeginDrag(const Ray& ray)
 
 void GizmoTranslationControlStrategy::UpdateDrag(const Ray& ray)
 {
+	UCameraComponent* camera = UCameraComponent::GetMainCamera();
+	if (camera == nullptr) return;
+
 	FGizmoHandle* currHandle = GetCurrHandle();
 	if (!currHandle) return;
 
@@ -200,7 +206,7 @@ void GizmoTranslationControlStrategy::UpdateDrag(const Ray& ray)
 	{
 		FVector worldOrigin = Controller->GetRelativeMatrix().TransformPoint(FVector(0, 0, 0));
 		float t;
-		if (ray.IntersectsPlane(worldOrigin, Controller->GetRelativeMatrix().TransformVector(FVector::Up()).Normalize(), t))
+		if (ray.IntersectsPlane(worldOrigin, camera->Direction, t))
 		{
 			FVector hitPoint = ray.Origin + ray.Direction * t;
 			FVector delta = hitPoint - InitialDragOffset;

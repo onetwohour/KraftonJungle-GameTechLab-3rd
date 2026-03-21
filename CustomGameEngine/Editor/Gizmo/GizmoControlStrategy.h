@@ -20,7 +20,6 @@ public:
 	virtual void UpdateRenderObjects() = 0;
 
 	virtual TArray<FGizmoHandle*> GetHandles() = 0;
-	virtual FString GetGeometryName() = 0;
 
 	virtual void BeginDrag(const Ray& ray) = 0;
 	virtual void UpdateDrag(const Ray& ray) = 0;

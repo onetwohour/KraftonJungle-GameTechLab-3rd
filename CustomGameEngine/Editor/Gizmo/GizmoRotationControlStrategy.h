@@ -22,7 +22,6 @@ public:
 	virtual void UpdateRenderObjects() override;
 
 	virtual TArray<FGizmoHandle*> GetHandles() override { return TArray<FGizmoHandle*>(); }
-	virtual FString GetGeometryName() override { return "GizmoRotation"; }
 
 	virtual void BeginDrag(const Ray& ray) override;
 	virtual void UpdateDrag(const Ray& ray) override;
