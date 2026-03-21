@@ -17,18 +17,18 @@ UParticleSubUVComp::UParticleSubUVComp(const wchar_t* InTexture)
 
 UParticleSubUVComp::~UParticleSubUVComp()
 {
-    if (RenderObj != nullptr)
+    for (auto& renderObj : RenderObjs)
     {
-        delete RenderObj;
-        RenderObj = nullptr;
+		delete renderObj;
+		renderObj = nullptr;
     }
 }
 
 void UParticleSubUVComp::SetTexture(const wchar_t* path)
 {
-    TexturePath = path;
-    if (RenderObj && RenderObj->SubUV)
-        RenderObj->SubUV->SRV = ResourceManager::GetInstance()->LoadTextureSRV(path);
+    TexturePath = path ? path : L"";
+    if (RenderObjs[0] && RenderObjs[0]->SubUV)
+        RenderObjs[0]->SubUV->SRV = ResourceManager::GetInstance()->LoadTextureSRV(TexturePath.c_str());
 }
 
 void UParticleSubUVComp::Update(float DeltaTime)
@@ -46,25 +46,25 @@ void UParticleSubUVComp::TickComponent(float DeltaTime)
     SubUVData.CurrentFrame = CurrentFrame;
 }
 
-RenderObject* UParticleSubUVComp::CreateRenderObject()
+void UParticleSubUVComp::CreateRenderObjects()
 {
     URenderer* Renderer = GetWorld().GetRenderer();
     if (!Renderer)
-        return nullptr;
+        return;
 
     ResourceManager* RM = ResourceManager::GetInstance();
-    RenderObj = new RenderObject();
-    RenderObj->Material = &RM->GetMaterial(L"Shader/ShaderSubUV.hlsl");
-    RenderObj->Geometry = VResource;
-    RenderObj->World = GetRelativeMatrix();
-    RenderObj->bDepthEnabled = false;
+    RenderObject* renderObj = new RenderObject();
+    renderObj->Material = &RM->GetMaterial(L"Shader/ShaderSubUV.hlsl");
+    renderObj->Geometry = VResource;
+    renderObj->World = GetRelativeMatrix();
+    renderObj->bDepthEnabled = false;
 
     SubUVData.CB = &Renderer->SubUVConstantBuffer;
     SubUVData.Sampler = Renderer->FontSampler.Get();
-    SubUVData.SRV = ResourceManager::GetInstance()->LoadTextureSRV(TexturePath);
-    RenderObj->SubUV = &SubUVData;
+    SubUVData.SRV = ResourceManager::GetInstance()->LoadTextureSRV(TexturePath.c_str());
+    renderObj->SubUV = &SubUVData;
 
-    return RenderObj;
+	RenderObjs.push_back(renderObj);
 }
 
 REGISTER_CLASS(UParticleSubUVComp);

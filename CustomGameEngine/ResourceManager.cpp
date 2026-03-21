@@ -464,6 +464,33 @@ TArray<uint32> ResourceManager::CreateConeIndices(int sliceCount)
 	return coneIndices;
 }
 
+ID3D11ShaderResourceView* ResourceManager::CreateFallbackSRV()
+{
+	D3D11_TEXTURE2D_DESC TexDesc = {};
+	TexDesc.Width = 1;
+	TexDesc.Height = 1;
+	TexDesc.MipLevels = 1;
+	TexDesc.ArraySize = 1;
+	TexDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+	TexDesc.SampleDesc.Count = 1;
+	TexDesc.Usage = D3D11_USAGE_IMMUTABLE;
+	TexDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+
+	uint32_t pixel = 0x00000000;
+	D3D11_SUBRESOURCE_DATA InitData = {};
+	InitData.pSysMem = &pixel;
+	InitData.SysMemPitch = sizeof(uint32_t);
+
+	ID3D11Texture2D* Tex = nullptr;
+	if (FAILED(Device->CreateTexture2D(&TexDesc, &InitData, &Tex)))
+		return nullptr;
+
+	ID3D11ShaderResourceView* FallbackSRV = nullptr;
+	Device->CreateShaderResourceView(Tex, nullptr, &FallbackSRV);
+	Tex->Release();
+	return FallbackSRV;
+}
+
 ID3D11ShaderResourceView* ResourceManager::LoadTextureSRV(const wchar_t* path)
 {
 	if (!path || path[0] == L'\0')
@@ -486,7 +513,7 @@ ID3D11ShaderResourceView* ResourceManager::LoadTextureSRV(const wchar_t* path)
 	if (FAILED(hr))
 	{
 		UE_LOG("Fail to load image (HRESULT: %08X): %ls", hr, path);
-		return nullptr;
+		return CreateFallbackSRV();
 	}
 
 	hr = DirectX::CreateShaderResourceView(Device, Image.GetImages(), Image.GetImageCount(), Metadata, &SRV);
@@ -494,7 +521,7 @@ ID3D11ShaderResourceView* ResourceManager::LoadTextureSRV(const wchar_t* path)
 	if (FAILED(hr))
 	{
 		UE_LOG("Fail to create SRV for: %ls", path);
-		return nullptr;
+		return CreateFallbackSRV();
 	}
 
 	return SRV;

@@ -10,8 +10,10 @@ class IGizmoControlStrategy
 public:
 	virtual ~IGizmoControlStrategy() = default;
 
+	virtual void CreateRenderObjects() = 0;
+
 	virtual void Update() = 0;
-	virtual void UpdateRenderObject() = 0;
+	virtual void UpdateRenderObjects() = 0;
 
 	virtual TArray<FMatrix> GetRelativeMatrices() = 0;
 	virtual FString GetGeometryName() = 0;
