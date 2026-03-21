@@ -9,6 +9,6 @@ public:
 	virtual ~UAxisComp() override;
 	virtual void Update(float DeltaTime) override;
 
-	virtual RenderObject* CreateRenderObject() override;
+	virtual void CreateRenderObjects() override;
 };
 

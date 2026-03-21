@@ -18,9 +18,9 @@ public:
     void Clear();
     void PrepareForRender();
 
-    virtual RenderObject* CreateRenderObject() override;
+    virtual void CreateRenderObjects() override;
 
 private:
-    virtual void UpdateRenderObject() override;
+    virtual void UpdateRenderObjects() override;
     TArray<FTextEntry> Entries;
 };

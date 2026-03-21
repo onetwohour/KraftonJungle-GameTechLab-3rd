@@ -33,11 +33,11 @@ void UTextBatch::Clear()
     Entries.clear();
 }
 
-RenderObject* UTextBatch::CreateRenderObject()
+void UTextBatch::CreateRenderObjects()
 {
     URenderer* Renderer = GetWorld().GetRenderer();
     if (!Renderer)
-        return nullptr;
+        return;
 
     ResourceManager* RM = ResourceManager::GetInstance();
 
@@ -48,23 +48,19 @@ RenderObject* UTextBatch::CreateRenderObject()
         &RM->GetMaterial(L"Shader/ShaderFont.hlsl"),
         &Renderer->FontAtlas);
 
-    RenderObj = TextObj;
-    UpdateRenderObject();
-    return RenderObj;
+	RenderObjs.push_back(TextObj);
+    UpdateRenderObjects();
 }
 
-void UTextBatch::UpdateRenderObject()
+void UTextBatch::UpdateRenderObjects()
 {
-    if (!RenderObj)
-        return;
-
-    RenderObj->World = GetRelativeMatrix();
-    RenderObj->bIsSelected = bIsSelected;
+    RenderObjs[0]->World = GetRelativeMatrix();
+    RenderObjs[0]->bIsSelected = bIsSelected;
 }
 
 void UTextBatch::PrepareForRender()
 {
-    auto* TextObj = dynamic_cast<TextRenderObject*>(GetRenderObject());
+    auto* TextObj = dynamic_cast<TextRenderObject*>(RenderObjs[0]);
     if (!TextObj)
         return;
 

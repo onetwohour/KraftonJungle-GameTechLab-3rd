@@ -176,7 +176,11 @@ void UWorld::RemoveSceneComponent(USceneComponent* toDespawn)
 	auto primToDespawn = Cast<UPrimitiveComponent>(toDespawn);
 	if (primToDespawn != nullptr)
 	{
-		FLevel::GetInstance().UnregisterRenderObject(primToDespawn->GetRenderObject());
+		TArray<RenderObject*> renderObjs = primToDespawn->GetRenderObjects();
+		for (auto& renderObj : renderObjs)
+		{
+			FLevel::GetInstance().UnregisterRenderObject(renderObj);
+		}
 	}
 
 	for (auto it = activeScene->SceneComponents.begin(); it != activeScene->SceneComponents.end(); it++)
@@ -206,8 +210,13 @@ void UWorld::OnBeforeRender()
 		UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(s);
 		if (primitive != nullptr)
 		{
-			if (primitive->GetRenderObject()->bIsDirty)
-				primitive->ResolveRenderStateDirty();
+			// TODO: Check each render object dirty flag instead of whole primitive
+			TArray<RenderObject*> renderObjs = primitive->GetRenderObjects();
+			for (auto& renderObj : renderObjs)
+			{
+				if (renderObj->bIsDirty)
+					primitive->ResolveRenderStateDirty();
+			}
 		}
 	}
 
@@ -225,9 +234,12 @@ void UWorld::OnBeforeRender()
 	{
 		if (UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(s))
 		{
-			if (primitive->GetRenderObject() && primitive->GetRenderObject()->bIsDirty)
+			// TODO: Check each render object dirty flag instead of whole primitive
+			TArray<RenderObject*> renderObjs = primitive->GetRenderObjects();
+			for (auto& renderObj : renderObjs)
 			{
-				primitive->ResolveRenderStateDirty();
+				if (renderObj->bIsDirty)
+					primitive->ResolveRenderStateDirty();
 			}
 		}
 	}

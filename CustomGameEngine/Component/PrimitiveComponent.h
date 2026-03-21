@@ -3,6 +3,7 @@
 #include "SceneComponent.h"
 #include "Renderer/RenderObject.h"
 #include "BoundingBox.h"
+#include "EngineTypes.h"
 
 class URenderer;
 struct FGeometry;
@@ -34,10 +35,12 @@ public:
 
 	virtual void OnComponentAdded() override;
 	virtual void Update(float DeltaTime);
-	virtual RenderObject* CreateRenderObject();
-	virtual RenderObject* GetRenderObject();
+	virtual void CreateRenderObjects();
+	virtual void UpdateRenderObjects();
+	virtual const TArray<RenderObject*>& GetRenderObjects();
 	void SetMaterial(int Handle) { MaterialHandle = Handle; }
 	void MarkRenderStateDirty();
+	void MarkRenderStateDirty(int index);
 	bool GetRenderStateDirty();
 	void ResolveRenderStateDirty();
 
@@ -52,13 +55,11 @@ public:
 	void SetText(const FString& InText) { Text = InText; }
 
 	bool Pickable = true;
-private:
-	virtual void UpdateRenderObject();
 
 protected:
 	FGeometry* VResource;
 	EPrimitiveType type;
-	RenderObject* RenderObj = nullptr;
+	TArray<RenderObject*> RenderObjs;
 
 	FString Text;
 	
