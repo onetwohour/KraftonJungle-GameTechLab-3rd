@@ -108,6 +108,8 @@ public:
 	uint32* GetShowFlagsPtr() { return &CurrentShowFlags; }
 	uint32 GetShowFlags() const { return CurrentShowFlags; }
 
+	float gridSize = 10.0f;
+
 private:
 	int ViewModeIndex;
 	

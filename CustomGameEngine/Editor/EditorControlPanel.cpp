@@ -134,6 +134,13 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		ImGui::CheckboxFlags("Debug Lines", Flags, (uint32)EShowFlag::Debug);
 
 		if (ImGui::Button("Reset All Filters")) *Flags = (uint32)EShowFlag::All;
+
+
+	}
+
+	if (ImGui::CollapsingHeader("Grid Setting", ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		ImGui::DragFloat("Grid Size", &editor->GetRenderer()->gridSize, 0.1f, 5.0f, 50.0f);
 	}
 
 	ImGui::End();
