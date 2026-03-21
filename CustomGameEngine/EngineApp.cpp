@@ -103,6 +103,9 @@ void EngineApp::UpdateUUIDTextBatch()
 	const bool bShowUUID = EditorInst->GetConfig()->bShowUUID;
 	const bool bShowText = EditorInst->GetConfig()->bShowText;
 
+	static bool bPrevShowUUID = bShowUUID;
+	static bool bPrevShowText = bShowText;
+
 	if (!bShowUUID && !bShowText)
 	{
 		if (bWasShowingUUID)
@@ -112,6 +115,8 @@ void EngineApp::UpdateUUIDTextBatch()
 			bWasShowingUUID = false;
 		}
 		UUIDTextBatch->PrepareForRender();
+		bPrevShowUUID = bShowUUID;
+		bPrevShowText = bShowText;
 		return;
 	}
 
@@ -121,12 +126,9 @@ void EngineApp::UpdateUUIDTextBatch()
 	{
 		for (USceneComponent* s : activeScene->SceneComponents)
 		{
-			if (!s || s == UUIDTextBatch)
-				continue;
-
+			if (!s || s == UUIDTextBatch) continue;
 			UPrimitiveComponent* Primitive = Cast<UPrimitiveComponent>(s);
-			if (!Primitive)
-				continue;
+			if (!Primitive) continue;
 
 			const FBoundingBox Bbox = Primitive->GetBoundingBox();
 			FVector Position = Primitive->GetRelativeLocation();
@@ -142,7 +144,10 @@ void EngineApp::UpdateUUIDTextBatch()
 	}
 
 	// 이전 스냅샷과 비교
-	bool bDirty = !bWasShowingUUID || NewSnapshot.size() != UUIDSnapshot.size();
+	bool bDirty = !bWasShowingUUID ||
+		NewSnapshot.size() != UUIDSnapshot.size() ||
+		bShowUUID != bPrevShowUUID ||
+		bShowText != bPrevShowText;
 	
 	if (!bDirty)
 	{
@@ -195,6 +200,9 @@ void EngineApp::UpdateUUIDTextBatch()
 		}
 		UUIDSnapshot = NewSnapshot;
 		bWasShowingUUID = true;
+
+		bPrevShowUUID = bShowUUID;
+		bPrevShowText = bShowText;
 	}
 
 	UUIDTextBatch->PrepareForRender();
