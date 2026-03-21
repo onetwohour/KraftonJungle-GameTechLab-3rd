@@ -27,7 +27,7 @@ typedef unsigned int uint32;
 
 using FString = std::string;
 
-using WFString = std::wstring;
+using FWString = std::wstring;
 
 template <typename T>
 using TComPtr = Microsoft::WRL::ComPtr<T>;
