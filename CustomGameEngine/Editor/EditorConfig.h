@@ -9,6 +9,7 @@ struct EditorConfig
     bool bShowUUID = true;
 	float CameraMoveSpeed = 10.0f;
 	float CameraRotationSpeed = 0.5f;
+	float GridSize = 10.0f;
 
 	std::string ToJson()
 	{
@@ -20,6 +21,7 @@ struct EditorConfig
 		json::JSON json;
 		json["CameraMoveSpeed"] = config->CameraMoveSpeed;
 		json["CameraRotationSpeed"] = config->CameraRotationSpeed;
+		json["GridSize"] = config->GridSize;
 
 		return json.dump();
 	}
@@ -32,6 +34,7 @@ struct EditorConfig
 		EditorConfig* config = new EditorConfig();
 		config->CameraMoveSpeed = obj["CameraMoveSpeed"].ToFloat();
 		config->CameraRotationSpeed = obj["CameraRotationSpeed"].ToFloat();
+		config->GridSize = obj["GridSize"].ToFloat();
 
 		return config;
 	}

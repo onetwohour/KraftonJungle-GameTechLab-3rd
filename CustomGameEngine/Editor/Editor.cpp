@@ -12,6 +12,7 @@
 #include "Component/SceneComponent.h"
 #include "SerializeHelper.h"
 #include "World.h"
+#include "Renderer/Renderer.h"
 #include "ImGui/imgui.h"
 #include "ImGui/imgui_impl_dx11.h"
 #include "ImGui/imgui_impl_win32.h"
@@ -78,6 +79,7 @@ void Editor::SaveEditorConfig()
 	EditorConfig config;
 	config.CameraMoveSpeed = UCameraComponent::GetMainCamera()->MoveSpeed;
 	config.CameraRotationSpeed = UCameraComponent::GetMainCamera()->RotateSensitivity;
+	config.GridSize = GetRenderer()->gridSize;
 	SerializeHelper::SaveAsJson(&config, L"editor.ini");
 }
 
@@ -93,6 +95,7 @@ void Editor::LoadConfig()
 	{
 		UCameraComponent::GetMainCamera()->MoveSpeed = config->CameraMoveSpeed;
 		UCameraComponent::GetMainCamera()->RotateSensitivity = config->CameraRotationSpeed;
+		GetRenderer()->gridSize = config->GridSize;
 	}
 }
 
@@ -148,5 +151,7 @@ void Editor::CreateNewEditorConfig()
 	EditorConfig config;
 	config.CameraMoveSpeed = UCameraComponent::GetMainCamera()->MoveSpeed;
 	config.CameraRotationSpeed = UCameraComponent::GetMainCamera()->RotateSensitivity;
+	config.GridSize = GetRenderer()->gridSize;
+
 	SerializeHelper::SaveAsJson(&config, L"editor.ini");
 }
