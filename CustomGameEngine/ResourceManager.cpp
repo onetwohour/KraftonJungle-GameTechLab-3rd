@@ -2,7 +2,7 @@
 #include "VertexSimple.h"
 #include "Sphere.h"
 #include "Triangle.h"
-#include <DirectXTex.h>
+#include "DirectXTex.h"
 
 void ResourceManager::AddCubeMesh(ID3D11Device* Device)
 {
