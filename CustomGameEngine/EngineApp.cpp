@@ -127,9 +127,13 @@ void EngineApp::UpdateUUIDTextBatch()
 			if (!Primitive)
 				continue;
 
+			const FBoundingBox Bbox = Primitive->GetBoundingBox();
+			FVector Position = Primitive->GetRelativeLocation();
+			Position.z = Bbox.MaxZ;
+
 			FUUIDSnapshot snap;
 			snap.UUID      = s->UUID;
-			snap.Position  = s->GetRelativeLocation();
+			snap.Position  = Position;
 			snap.bIsVisible = s->bIsVisible;
 			snap.Text      = Primitive->GetText().empty()
 				? FString("UUID:") + std::to_string(s->UUID)
