@@ -1,9 +1,13 @@
 ﻿#pragma once
 
 #include "EngineTypes.h"
+#include "Math/Vector.h"
+#include "Math/Matrix.h"
 
 struct Ray;
 struct FMatrix;
+struct RenderObject;
+struct FGizmoHandle;
 
 class IGizmoControlStrategy
 {
@@ -15,8 +19,7 @@ public:
 	virtual void Update() = 0;
 	virtual void UpdateRenderObjects() = 0;
 
-	virtual TArray<FMatrix> GetRelativeMatrices() = 0;
-	virtual FString GetGeometryName() = 0;
+	virtual TArray<FGizmoHandle*> GetHandles() = 0;
 
 	virtual void BeginDrag(const Ray& ray) = 0;
 	virtual void UpdateDrag(const Ray& ray) = 0;

@@ -156,6 +156,7 @@
     <ClInclude Include="Editor\Gizmo.h" />
     <ClInclude Include="Component\GizmoComponent.h" />
     <ClInclude Include="Editor\Gizmo\GizmoControlStrategy.h" />
+    <ClInclude Include="Editor\Gizmo\GizmoHandle.h" />
     <ClInclude Include="Editor\Gizmo\GizmoRotationControlStrategy.h" />
     <ClInclude Include="Editor\Gizmo\GizmoScaleControlStrategy.h" />
     <ClInclude Include="Editor\Gizmo\GizmoTranslationControlStrategy.h" />
