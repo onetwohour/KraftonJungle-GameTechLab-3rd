@@ -100,46 +100,88 @@ void EngineApp::UpdateUUIDTextBatch()
 	if (!UUIDTextBatch)
 		return;
 
-	UUIDTextBatch->Clear();
+	const bool bShowUUID = EditorInst->GetConfig()->bShowUUID;
 
-	if (!EditorInst->GetConfig()->bShowUUID)
+	if (!bShowUUID)
 	{
+		if (bWasShowingUUID)
+		{
+			UUIDTextBatch->Clear();
+			UUIDSnapshot.clear();
+			bWasShowingUUID = false;
+		}
 		UUIDTextBatch->PrepareForRender();
 		return;
 	}
 
-	auto SubmitUUIDForList = [this](const TArray<USceneComponent*>& list)
-		{
-			for (USceneComponent* s : list)
-			{
-				if (!s)
-					continue;
-
-				if (!s->bIsVisible)
-					continue;
-
-				UPrimitiveComponent* Primitive = Cast<UPrimitiveComponent>(s);
-
-				if (s == UUIDTextBatch || !Primitive)
-					continue;
-
-				FVector pos = s->GetRelativeLocation();
-				pos.z += 1.0f;
-
-				UUIDTextBatch->Submit(
-					Primitive->GetText().empty() ? FString("UUID:") + std::to_string(s->UUID) : Primitive->GetText(),
-					FColor(1.f, 1.f, 1.f, 1.f),
-					0.8f,
-					pos,
-					FRotator(),
-					FVector::One());
-			}
-		};
-
+	// 현재 프레임 스냅샷 빌드
+	TArray<FUUIDSnapshot> NewSnapshot;
 	if (UScene* activeScene = GetWorld().GetActiveScene())
 	{
-		SubmitUUIDForList(activeScene->SceneComponents);
+		for (USceneComponent* s : activeScene->SceneComponents)
+		{
+			if (!s || s == UUIDTextBatch)
+				continue;
+
+			UPrimitiveComponent* Primitive = Cast<UPrimitiveComponent>(s);
+			if (!Primitive)
+				continue;
+
+			FUUIDSnapshot snap;
+			snap.UUID      = s->UUID;
+			snap.Position  = s->GetRelativeLocation();
+			snap.bIsVisible = s->bIsVisible;
+			snap.Text      = Primitive->GetText().empty()
+				? FString("UUID:") + std::to_string(s->UUID)
+				: Primitive->GetText();
+			NewSnapshot.push_back(snap);
+		}
 	}
+
+	// 이전 스냅샷과 비교
+	bool bDirty = !bWasShowingUUID || NewSnapshot.size() != UUIDSnapshot.size();
+	if (!bDirty)
+	{
+		for (size_t i = 0; i < NewSnapshot.size(); ++i)
+		{
+			const FUUIDSnapshot& A = NewSnapshot[i];
+			const FUUIDSnapshot& B = UUIDSnapshot[i];
+			if (A.UUID != B.UUID ||
+				A.bIsVisible != B.bIsVisible ||
+				A.Text != B.Text ||
+				A.Position.x != B.Position.x ||
+				A.Position.y != B.Position.y ||
+				A.Position.z != B.Position.z)
+			{
+				bDirty = true;
+				break;
+			}
+		}
+	}
+
+	if (bDirty)
+	{
+		UUIDTextBatch->Clear();
+		for (const FUUIDSnapshot& snap : NewSnapshot)
+		{
+			if (!snap.bIsVisible)
+				continue;
+
+			FVector pos = snap.Position;
+			pos.z += 1.0f;
+
+			UUIDTextBatch->Submit(
+				snap.Text,
+				FColor(1.f, 1.f, 1.f, 1.f),
+				0.8f,
+				pos,
+				FRotator(),
+				FVector::One());
+		}
+		UUIDSnapshot = NewSnapshot;
+		bWasShowingUUID = true;
+	}
+
 	UUIDTextBatch->PrepareForRender();
 }
 
