@@ -21,117 +21,47 @@ GizmoTranslationControlStrategy::~GizmoTranslationControlStrategy()
 	}
 }
 
+static FGizmoHandle* CreateHandle(FVector axisDirection, FVector planeNormal, GizmoControllerAxis axisType, FColor color, const FString& geometryName, const FMatrix& localMatrix)
+{
+	ResourceManager* resourceManager = ResourceManager::GetInstance();
+	FGizmoHandle* handle = new FGizmoHandle();
+	handle->AxisDirection = axisDirection;
+	handle->PlaneNormal = planeNormal;
+	handle->AxisType = axisType;
+	handle->Color = color;
+	handle->RenderObj = new RenderObject();
+	handle->RenderObj->Geometry = &resourceManager->GetGeometry(geometryName);
+	handle->RenderObj->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
+	handle->RenderObj->bDepthEnabled = false;
+	handle->RenderObj->bIsVisible = false;
+	handle->RenderObj->Color = color;
+	handle->RenderObj->ShowFlag = EShowFlag::Gizmo;
+	handle->LocalMatrix = localMatrix;
+	return handle;
+}
+
 void GizmoTranslationControlStrategy::CreateRenderObjects()
 {
 	ResourceManager* resourceManager = ResourceManager::GetInstance();
 
 	Handles.resize(7);
 
-	// X-Axis
-	Handles[0] = new FGizmoHandle();
-	Handles[0]->AxisDirection = FVector::Forward();
-	Handles[0]->PlaneNormal = FVector::Up();
-	Handles[0]->AxisType = GizmoControllerAxis::X;
-	Handles[0]->Color = FColor::Red();
-	Handles[0]->RenderObj = new RenderObject();
-	Handles[0]->RenderObj->Geometry = &resourceManager->GetGeometry("GizmoTranslation");
-	Handles[0]->RenderObj->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	Handles[0]->RenderObj->bDepthEnabled = false;
-	Handles[0]->RenderObj->Color = FColor(1.0f, 0.0f, 0.0f, 1.0f);
-	Handles[0]->RenderObj->ShowFlag = EShowFlag::Gizmo;
-	Handles[0]->LocalMatrix = FMatrix::RotationYMatrix(90.0f) * FMatrix::TranslationMatrix(0.5f, 0.0f, 0.0f);
+	// Axis Handles
+	Handles[0] = CreateHandle(FVector::Forward(), FVector::Up(), GizmoControllerAxis::X, FColor::Red(), "GizmoTranslation", FMatrix::RotationYMatrix(90.0f) * FMatrix::TranslationMatrix(0.5f, 0.0f, 0.0f));
+	Handles[1] = CreateHandle(FVector::Right(), FVector::Up(), GizmoControllerAxis::Y, FColor::Green(), "GizmoTranslation", FMatrix::RotationXMatrix(-90.0f) * FMatrix::TranslationMatrix(0.0f, 0.5f, 0.0f));
+	Handles[2] = CreateHandle(FVector::Up(), FVector::Right(), GizmoControllerAxis::Z, FColor::Blue(), "GizmoTranslation", FMatrix::TranslationMatrix(0.0f, 0.0f, 0.5f));
 
-	// Y-Axis
-	Handles[1] = new FGizmoHandle();
-	Handles[1]->AxisDirection = FVector::Right();
-	Handles[1]->PlaneNormal = FVector::Up();
-	Handles[1]->AxisType = GizmoControllerAxis::Y;
-	Handles[1]->Color = FColor::Green();
-	Handles[1]->RenderObj = new RenderObject();
-	Handles[1]->RenderObj->Geometry = &resourceManager->GetGeometry("GizmoTranslation");
-	Handles[1]->RenderObj->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	Handles[1]->RenderObj->bDepthEnabled = false;
-	Handles[1]->RenderObj->Color = FColor(0.0f, 1.0f, 0.0f, 1.0f);
-	Handles[1]->RenderObj->ShowFlag = EShowFlag::Gizmo;
-	Handles[1]->LocalMatrix = FMatrix::RotationXMatrix(-90.0f) * FMatrix::TranslationMatrix(0.0f, 0.5f, 0.0f);
+	// Plane Handles
+	Handles[3] = CreateHandle(FVector(1.0f, 1.0f, 0.0f).Normalize(), FVector::Up(), GizmoControllerAxis::XY, FColor(1.0f, 1.0f, 1.0f, 1.0f), "GizmoTranslationSquare", FMatrix::EulerRotationMatrix(-90.0f, 0.0f, 0.0f));
+	Handles[4] = CreateHandle(FVector(1.0f, 0.0f, 1.0f).Normalize(), FVector::Right(), GizmoControllerAxis::XZ, FColor(1.0f, 0.0f, 1.0f, 1.0f), "GizmoTranslationSquare", FMatrix::IdentityMatrix());
+	Handles[5] = CreateHandle(FVector(0.0f, 1.0f, 1.0f).Normalize(), FVector::Forward(), GizmoControllerAxis::YZ, FColor(0.0f, 1.0f, 1.0f, 1.0f), "GizmoTranslationSquare", FMatrix::RotationZMatrix(90.0f));
+	
+	Handles[6] = CreateHandle(FVector(1.0f, 1.0f, 1.0f).Normalize(), FVector::Zero(), GizmoControllerAxis::XYZ, FColor(1.0f, 1.0f, 1.0f, 1.0f), "GizmoTranslationBox", FMatrix::IdentityMatrix());
 
-	// Z-Axis
-	Handles[2] = new FGizmoHandle();
-	Handles[2]->AxisDirection = FVector::Up();
-	Handles[2]->PlaneNormal = FVector::Right();
-	Handles[2]->AxisType = GizmoControllerAxis::Z;
-	Handles[2]->Color = FColor::Blue();
-	Handles[2]->RenderObj = new RenderObject();
-	Handles[2]->RenderObj->Geometry = &resourceManager->GetGeometry("GizmoTranslation");
-	Handles[2]->RenderObj->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	Handles[2]->RenderObj->bDepthEnabled = false;
-	Handles[2]->RenderObj->Color = FColor(0.0f, 0.0f, 1.0f, 1.0f);
-	Handles[2]->RenderObj->ShowFlag = EShowFlag::Gizmo;
-	Handles[2]->LocalMatrix = FMatrix::TranslationMatrix(0.0f, 0.0f, 0.5f);
-
-	// XY-Axis
-	Handles[3] = new FGizmoHandle();
-	Handles[3]->AxisDirection = FVector(1.0f, 1.0f, 0.0f).Normalize();
-	Handles[3]->PlaneNormal = FVector::Up();
-	Handles[3]->AxisType = GizmoControllerAxis::XY;
-	Handles[3]->Color = FColor(1.0f, 1.0f, 1.0f, 1.0f);
-	Handles[3]->RenderObj = new RenderObject();
-	Handles[3]->RenderObj->Geometry = &resourceManager->GetGeometry("GizmoTranslationSquare");
-	Handles[3]->RenderObj->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	Handles[3]->RenderObj->bDepthEnabled = false;
-	Handles[3]->RenderObj->Color = FColor(1.0f, 1.0f, 1.0f, 1.0f);
-	Handles[3]->RenderObj->ShowFlag = EShowFlag::Gizmo;
-	Handles[3]->LocalMatrix = FMatrix::EulerRotationMatrix(-90.0f, 0.0f, 0.0f);
-
-	// XZ-Axis
-	Handles[4] = new FGizmoHandle();
-	Handles[4]->AxisDirection = FVector(1.0f, 0.0f, 1.0f).Normalize();
-	Handles[4]->PlaneNormal = FVector::Right();
-	Handles[4]->AxisType = GizmoControllerAxis::XZ;
-	Handles[4]->Color = FColor(1.0f, 0.0f, 1.0f, 1.0f);
-	Handles[4]->RenderObj = new RenderObject();
-	Handles[4]->RenderObj->Geometry = &resourceManager->GetGeometry("GizmoTranslationSquare");
-	Handles[4]->RenderObj->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	Handles[4]->RenderObj->bDepthEnabled = false;
-	Handles[4]->RenderObj->Color = FColor(1.0f, 0.0f, 1.0f, 1.0f);
-	Handles[4]->RenderObj->ShowFlag = EShowFlag::Gizmo;
-	Handles[4]->LocalMatrix = FMatrix::IdentityMatrix();
-
-	// YZ-Axis
-	Handles[5] = new FGizmoHandle();
-	Handles[5]->AxisDirection = FVector(0.0f, 1.0f, 1.0f).Normalize();
-	Handles[5]->PlaneNormal = FVector::Forward();
-	Handles[5]->AxisType = GizmoControllerAxis::YZ;
-	Handles[5]->Color = FColor(0.0f, 1.0f, 1.0f, 1.0f);
-	Handles[5]->RenderObj = new RenderObject();
-	Handles[5]->RenderObj->Geometry = &resourceManager->GetGeometry("GizmoTranslationSquare");
-	Handles[5]->RenderObj->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	Handles[5]->RenderObj->bDepthEnabled = false;
-	Handles[5]->RenderObj->Color = FColor(0.0f, 1.0f, 1.0f, 1.0f);
-	Handles[5]->RenderObj->ShowFlag = EShowFlag::Gizmo;
-	Handles[5]->LocalMatrix = FMatrix::RotationZMatrix(90.0f);
-
-	// XYZ-Axis
-	Handles[6] = new FGizmoHandle();
-	Handles[6]->AxisDirection = FVector(1.0f, 1.0f, 1.0f).Normalize();
-	Handles[6]->PlaneNormal = FVector::Zero();
-	Handles[6]->AxisType = GizmoControllerAxis::XYZ;
-	Handles[6]->Color = FColor(1.0f, 1.0f, 1.0f, 1.0f);
-	Handles[6]->RenderObj = new RenderObject();
-	Handles[6]->RenderObj->Geometry = &resourceManager->GetGeometry("GizmoTranslationBox");
-	Handles[6]->RenderObj->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	Handles[6]->RenderObj->bDepthEnabled = false;
-	Handles[6]->RenderObj->Color = FColor(1.0f, 1.0f, 1.0f, 1.0f);
-	Handles[6]->RenderObj->ShowFlag = EShowFlag::Gizmo;
-	Handles[6]->LocalMatrix = FMatrix::IdentityMatrix();
-
-	FLevel::GetInstance().RegisterRenderObject(Handles[0]->RenderObj);
-	FLevel::GetInstance().RegisterRenderObject(Handles[1]->RenderObj);
-	FLevel::GetInstance().RegisterRenderObject(Handles[2]->RenderObj);
-	FLevel::GetInstance().RegisterRenderObject(Handles[3]->RenderObj);
-	FLevel::GetInstance().RegisterRenderObject(Handles[4]->RenderObj);
-	FLevel::GetInstance().RegisterRenderObject(Handles[5]->RenderObj);
-	FLevel::GetInstance().RegisterRenderObject(Handles[6]->RenderObj);
+	for (size_t i = 0; i < Handles.size(); i++)
+	{
+		FLevel::GetInstance().RegisterRenderObject(Handles[i]->RenderObj);
+	}
 }
 
 void GizmoTranslationControlStrategy::Update()

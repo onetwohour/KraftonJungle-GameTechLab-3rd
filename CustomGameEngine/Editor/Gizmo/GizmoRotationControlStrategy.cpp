@@ -10,45 +10,50 @@
 GizmoRotationControlStrategy::GizmoRotationControlStrategy(UGizmoComponent* controller)
 {
 	Controller = controller;
-
-	RelativeMatrices.resize(3);
-	RelativeMatrices[0] = FMatrix::RotationYMatrix(-90.0f);
-	RelativeMatrices[1] = FMatrix::RotationXMatrix(90.0f);
-	RelativeMatrices[2] = FMatrix::IdentityMatrix();
 }
 
 GizmoRotationControlStrategy::~GizmoRotationControlStrategy()
 {
 	SetDrawEnable(false);
-	delete GizmoX;
-	delete GizmoY;
-	delete GizmoZ;
+	for (FGizmoHandle* handle : Handles)
+	{
+		delete handle;
+	}
+}
+
+static FGizmoHandle* CreateHandle(FVector axisDirection, FVector planeNormal, GizmoControllerAxis axisType, FColor color, const FString& geometryName, const FMatrix& localMatrix)
+{
+	ResourceManager* resourceManager = ResourceManager::GetInstance();
+	FGizmoHandle* handle = new FGizmoHandle();
+	handle->AxisDirection = axisDirection;
+	handle->PlaneNormal = planeNormal;
+	handle->AxisType = axisType;
+	handle->Color = color;
+	handle->RenderObj = new RenderObject();
+	handle->RenderObj->Geometry = &resourceManager->GetGeometry(geometryName);
+	handle->RenderObj->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
+	handle->RenderObj->bDepthEnabled = false;
+	handle->RenderObj->bIsVisible = false;
+	handle->RenderObj->Color = color;
+	handle->RenderObj->ShowFlag = EShowFlag::Gizmo;
+	handle->LocalMatrix = localMatrix;
+	return handle;
 }
 
 void GizmoRotationControlStrategy::CreateRenderObjects()
 {
 	ResourceManager* resourceManager = ResourceManager::GetInstance();
 
-	GizmoX = new RenderObject();
-	GizmoX->Geometry = &resourceManager->GetGeometry("GizmoRotation");
-	GizmoX->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	GizmoX->bDepthEnabled = false;
-	GizmoX->Color = FColor(1.0f, 0.0f, 0.0f, 1.0f);
-	GizmoX->ShowFlag = EShowFlag::Gizmo;
+	Handles.resize(3);
 
-	GizmoY = new RenderObject();
-	GizmoY->Geometry = &resourceManager->GetGeometry("GizmoRotation");
-	GizmoY->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	GizmoY->bDepthEnabled = false;
-	GizmoY->Color = FColor(0.0f, 1.0f, 0.0f, 1.0f);
-	GizmoY->ShowFlag = EShowFlag::Gizmo;
+	Handles[0] = CreateHandle(FVector::Forward(), FVector::Up(), GizmoControllerAxis::X, FColor::Red(), "GizmoRotation", FMatrix::EulerRotationMatrix(0.0f, -90.0f, 0.0f));
+	Handles[1] = CreateHandle(FVector::Right(), FVector::Up(), GizmoControllerAxis::Y, FColor::Green(), "GizmoRotation", FMatrix::EulerRotationMatrix(90.0f, 0.0f, 0.0f));
+	Handles[2] = CreateHandle(FVector::Up(), FVector::Right(), GizmoControllerAxis::Z, FColor::Blue(), "GizmoRotation", FMatrix::IdentityMatrix());
 
-	GizmoZ = new RenderObject();
-	GizmoZ->Geometry = &resourceManager->GetGeometry("GizmoRotation");
-	GizmoZ->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	GizmoZ->bDepthEnabled = false;
-	GizmoZ->Color = FColor(0.0f, 0.0f, 1.0f, 1.0f);
-	GizmoZ->ShowFlag = EShowFlag::Gizmo;
+	for (size_t i = 0; i < Handles.size(); i++)
+	{
+		FLevel::GetInstance().RegisterRenderObject(Handles[i]->RenderObj);
+	}
 }
 
 void GizmoRotationControlStrategy::Update()
@@ -57,14 +62,11 @@ void GizmoRotationControlStrategy::Update()
 
 void GizmoRotationControlStrategy::UpdateRenderObjects()
 {
-	GizmoX->World = RelativeMatrices[0] * Controller->GetRelativeMatrix();
-	GizmoX->Color = Controller->HoverAxis == GizmoControllerAxis::X ? FColor::Yellow() : FColor::Red();
-
-	GizmoY->World = RelativeMatrices[1] * Controller->GetRelativeMatrix();
-	GizmoY->Color = Controller->HoverAxis == GizmoControllerAxis::Y ? FColor::Yellow() : FColor::Green();
-
-	GizmoZ->World = Controller->GetRelativeMatrix();
-	GizmoZ->Color = Controller->HoverAxis == GizmoControllerAxis::Z ? FColor::Yellow() : FColor::Blue();
+	for (size_t i = 0; i < Handles.size(); ++i)
+	{
+		Handles[i]->RenderObj->World = Handles[i]->LocalMatrix * Controller->GetRelativeMatrix();
+		Handles[i]->RenderObj->Color = (Controller->HoverAxis == static_cast<GizmoControllerAxis>(i + 1)) ? FColor::Yellow() : Handles[i]->Color;
+	}
 }
 
 void GizmoRotationControlStrategy::BeginDrag(const Ray& ray)
@@ -153,16 +155,8 @@ void GizmoRotationControlStrategy::EndDrag()
 
 void GizmoRotationControlStrategy::SetDrawEnable(bool bEnable)
 {
-	if (bEnable)
+	for (FGizmoHandle* handle : Handles)
 	{
-		FLevel::GetInstance().RegisterRenderObject(GizmoX, Controller);
-		FLevel::GetInstance().RegisterRenderObject(GizmoY, Controller);
-		FLevel::GetInstance().RegisterRenderObject(GizmoZ, Controller);
-	}
-	else
-	{
-		FLevel::GetInstance().UnregisterRenderObject(GizmoX);
-		FLevel::GetInstance().UnregisterRenderObject(GizmoY);
-		FLevel::GetInstance().UnregisterRenderObject(GizmoZ);
+		handle->RenderObj->bIsVisible = bEnable;
 	}
 }
