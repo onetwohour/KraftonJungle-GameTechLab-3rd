@@ -278,7 +278,7 @@
     <ClCompile Include="World.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="Shader\ShaderBatchGrid.hlsl">
+    <FxCompile Include="Shader\ShaderLine.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
     </FxCompile>
     <FxCompile Include="Shader\ShaderInfiniteGrid.hlsl">
