@@ -212,6 +212,8 @@ bool EngineApp::Initialize(HINSTANCE hInstance)
 
 	EditorInst->LoadConfig();
 
+	FViewport::OnResizeDelegate.Broadcast(Viewport->Width, Viewport->Height);
+
 	return true;
 }
 
