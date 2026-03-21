@@ -9,6 +9,7 @@
 #include "Gizmo.h"
 #include "Component/GizmoComponent.h"
 #include "Component/SceneComponent.h"
+#include "Component/PrimitiveComponent.h"
 #include "SerializeHelper.h"
 #include "World.h"
 #include "ImGui/imgui.h"
@@ -102,12 +103,30 @@ void Editor::SelectComponent(USceneComponent* component)
 	if (SelectedComponent)
 	{
 		SelectedComponent->bIsSelected = false;
+		
+		if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(SelectedComponent))
+		{
+			if (prim->GetRenderObject())
+			{
+				prim->GetRenderObject()->bIsDirty = true;
+			}
+		}
+		
 		SelectedComponent = nullptr;
 		Gizmo::GetInstance().GetController()->AttachTo(nullptr);
 	}
 	if (component)
 	{
 		component->bIsSelected = true;
+
+		if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(component))
+		{
+			if (prim->GetRenderObject())
+			{
+				prim->GetRenderObject()->bIsDirty = true;
+			}
+		}
+
 		SelectedComponent = component;
 		Gizmo::GetInstance().GetController()->AttachTo(component);
 	}
