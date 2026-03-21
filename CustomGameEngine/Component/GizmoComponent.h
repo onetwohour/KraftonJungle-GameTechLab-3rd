@@ -41,6 +41,8 @@ public:
 	void UpdateDrag(const Ray& ray);
 	void EndDrag();
 
+	bool bIsDragging() const { return bDragging;  }
+
 	GizmoControllerType GetControlStrategyType() const { return Type; }
 	IGizmoControlStrategy* GetControlStrategy() const { return CurrentStrategy; }
 	void SetControlStrategy(GizmoControllerType type);

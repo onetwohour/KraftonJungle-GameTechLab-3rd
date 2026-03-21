@@ -12,6 +12,8 @@
 #include "Logger.h"
 #include "Viewport.h"
 #include "Editor/Editor.h"
+#include "Editor/Gizmo.h"
+#include "Component/GizmoComponent.h"
 
 #include <Windows.h>
 #include <algorithm>
@@ -121,6 +123,13 @@ void UCameraComponent::HandleCameraMove(float deltaTime)
 {
 	if (!io.WantCaptureKeyboard && !io.WantCaptureMouse)
 	{
+		if (io.WantCaptureKeyboard || io.WantCaptureMouse)
+			return;
+
+		UGizmoComponent* GizmoController = Gizmo::GetInstance().GetController();
+		if (GizmoController && GizmoController->bIsDragging())
+			return;
+		
 		if (io.MouseWheel != 0 && !InputManager::GetInstance().IsKeyHold(VK_RBUTTON))
 		{
 			FVector Position = GetRelativeLocation();
