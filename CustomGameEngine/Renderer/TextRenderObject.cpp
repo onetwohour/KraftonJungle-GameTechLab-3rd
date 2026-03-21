@@ -32,6 +32,7 @@ void TextRenderObject::BuildFromEntries(
     const FVector& Up)
 {
     Vertices.clear();
+    Indices.clear();
 
     for (const FTextEntry& Entry : Entries)
     {
@@ -130,7 +131,7 @@ void TextRenderObject::AppendText(const FTextEntry& Entry, const FVector& Right,
 
             AppendGlyphQuad(Center, GlyphWidth, GlyphHeight, U0, V0, U1, V1, LocalRight, LocalUp);
 
-            if (Vertices.size() + 6 > MaxVertices)
+            if (Vertices.size() + 4 > MaxVertices)
                 return;
         }
 
@@ -143,11 +144,12 @@ void TextRenderObject::AppendGlyphQuad(
     float U0, float V0, float U1, float V1,
     const FVector& Right, const FVector& Up)
 {
-    if (Vertices.size() + 6 > MaxVertices)
+    if (Vertices.size() + 4 > MaxVertices)
         return;
 
     FVector HalfRight = Right * (Width * 0.5f);
     FVector HalfUp = Up * (Height * 0.5f);
+    UINT base = Vertices.size();
 
     FVector P0 = Center - HalfRight - HalfUp; // bottom-left
     FVector P1 = Center + HalfRight - HalfUp; // bottom-right
@@ -157,15 +159,16 @@ void TextRenderObject::AppendGlyphQuad(
     Vertices.emplace_back(P0.x, P0.y, P0.z, U0, V1);
     Vertices.emplace_back(P1.x, P1.y, P1.z, U1, V1);
     Vertices.emplace_back(P2.x, P2.y, P2.z, U1, V0);
-
-    Vertices.emplace_back(P0.x, P0.y, P0.z, U0, V1);
-    Vertices.emplace_back(P2.x, P2.y, P2.z, U1, V0);
     Vertices.emplace_back(P3.x, P3.y, P3.z, U0, V0);
+
+    Indices.push_back(base + 0); Indices.push_back(base + 1); Indices.push_back(base + 2);
+    Indices.push_back(base + 0); Indices.push_back(base + 2); Indices.push_back(base + 3);
 }
 
 void TextRenderObject::UploadVertices()
 {
     VertexCount = static_cast<UINT>(Vertices.size());
+    IndexCount = static_cast<UINT>(Indices.size());
 
     if (!Device || VertexCount == 0)
         return;
@@ -181,11 +184,29 @@ void TextRenderObject::UploadVertices()
         Device->CreateBuffer(&Desc, nullptr, DynamicVertexBuffer.GetAddressOf());
     }
 
+    if (!DynamicIndexBuffer)
+    {
+        D3D11_BUFFER_DESC Desc = {};
+        Desc.Usage = D3D11_USAGE_DYNAMIC;
+        Desc.ByteWidth = sizeof(uint32) * MaxQuads * 6;
+        Desc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+        Desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+        Device->CreateBuffer(&Desc, nullptr, DynamicIndexBuffer.GetAddressOf());
+    }
+
     D3D11_MAPPED_SUBRESOURCE Mapped = {};
     if (SUCCEEDED(DeviceContext->Map(DynamicVertexBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped)))
     {
         std::memcpy(Mapped.pData, Vertices.data(), sizeof(FVertexFont) * VertexCount);
         DeviceContext->Unmap(DynamicVertexBuffer.Get(), 0);
+    }
+
+    Mapped = {};
+    if (SUCCEEDED(DeviceContext->Map(DynamicIndexBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped)))
+    {
+        std::memcpy(Mapped.pData, Indices.data(), sizeof(uint32) * IndexCount);
+        DeviceContext->Unmap(DynamicIndexBuffer.Get(), 0);
     }
 }
 
@@ -199,7 +220,9 @@ bool TextRenderObject::Render(ID3D11DeviceContext* Context)
     UINT Stride = sizeof(FVertexFont);
     UINT Offset = 0;
     ID3D11Buffer* VB = DynamicVertexBuffer.Get();
+    ID3D11Buffer* IB = DynamicIndexBuffer.Get();
     Context->IASetVertexBuffers(0, 1, &VB, &Stride, &Offset);
+    Context->IASetIndexBuffer(IB, DXGI_FORMAT_R32_UINT, Offset);
     Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
     ID3D11ShaderResourceView* srv = FontAtlas->GetSRV();
@@ -208,7 +231,7 @@ bool TextRenderObject::Render(ID3D11DeviceContext* Context)
     Context->PSSetShaderResources(0, 1, &srv);
     Context->PSSetSamplers(0, 1, &sampler);
 
-    Context->Draw(VertexCount, 0);
+    Context->DrawIndexed(IndexCount, 0, 0);
 
     return true;
 }
