@@ -115,11 +115,31 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 	ImGui::DragFloat("Camera Rotation", &camera->RotateSensitivity, 0.1f);
 	ImGui::Checkbox("Show UUID", &editor->GetConfig()->bShowUUID);
 
-	if (moveSpeed != camera->MoveSpeed || rotateSensitivity != camera->RotateSensitivity)
-	{
-		editor->SaveEditorConfig();
-	}
+	ImGui::Separator();
 
+	if (ImGui::CollapsingHeader("View Mode", ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		int currentMode = editor->GetRenderer()->GetViewMode();
+		bool bSolid = (currentMode == 0);
+		bool bWireframe = (currentMode == 1);
+
+		if (ImGui::Checkbox("Solid Mode (1)", &bSolid))
+		{
+			if (bSolid) editor->GetRenderer()->SetViewMode(0);
+		}
+		ImGui::SameLine();
+
+		if (ImGui::Checkbox("Wireframe Mode (2)", &bWireframe))
+		{
+			if (bWireframe) editor->GetRenderer()->SetViewMode(1);
+		}
+
+		if (moveSpeed != camera->MoveSpeed || rotateSensitivity != camera->RotateSensitivity)
+		{
+			editor->SaveEditorConfig();
+		}
+	}
+	
 	ImGui::Separator();
 
 	if (ImGui::CollapsingHeader("Rendering Filters", ImGuiTreeNodeFlags_DefaultOpen))

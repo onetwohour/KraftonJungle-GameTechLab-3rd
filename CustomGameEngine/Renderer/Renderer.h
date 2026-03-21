@@ -100,6 +100,7 @@ public:
 	void Render();
 	void RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* PixelShader);
 	//void RenderLineBatch(class ULineBatchComponent* Batcher);
+	int GetViewMode() const { return ViewModeIndex;  }
 	void SetViewMode(int InIndex) { ViewModeIndex = InIndex; }
 	FLevel drawLevel;
 
