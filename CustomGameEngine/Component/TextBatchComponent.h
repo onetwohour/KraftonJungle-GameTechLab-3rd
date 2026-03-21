@@ -23,4 +23,8 @@ public:
 private:
     virtual void UpdateRenderObjects() override;
     TArray<FTextEntry> Entries;
+    bool bEntriesDirty = true;
+    bool bHasCachedCameraBasis = false;
+    FVector CachedCameraSide;
+    FVector CachedCameraUp;
 };
