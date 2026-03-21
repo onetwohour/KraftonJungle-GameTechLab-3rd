@@ -21,6 +21,21 @@ void EditorSceneManager::Draw()
 	{
 		for (USceneComponent* s : GetWorld().GetActiveScene()->SceneComponents)
 		{
+			ImGui::PushID(s);
+			
+			if (ImGui::Checkbox("## Visibility", &s->bIsVisible))
+			{
+				if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(s))
+				{
+					if (prim->GetRenderObject())
+					{
+						prim->GetRenderObject()->bIsDirty = true;
+					}
+				}
+			}
+
+			ImGui::SameLine();
+			
 			ImGuiTreeNodeFlags nodeFlags = ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
 			if (editor->GetSelectedComponent() == s)
@@ -32,6 +47,8 @@ void EditorSceneManager::Draw()
 			{
 				editor->SelectComponent(s);
 			}
+
+			ImGui::PopID();
 		}
 		ImGui::TreePop();
 	}

@@ -48,6 +48,6 @@ void EditorPropertyPanel::Draw(USceneComponent* selectedComponent)
 
 void EditorPropertyPanel::RemoveSelected(USceneComponent* selectedComponent)
 {
-	GetWorld().RemoveSceneComponent(selectedComponent);
 	editor->SelectComponent(nullptr);
+	GetWorld().RemoveSceneComponent(selectedComponent);
 }
