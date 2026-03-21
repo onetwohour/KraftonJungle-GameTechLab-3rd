@@ -10,45 +10,58 @@
 GizmoTranslationControlStrategy::GizmoTranslationControlStrategy(UGizmoComponent* controller)
 {
 	Controller = controller;
-
-	RelativeMatrices.resize(3);
-	RelativeMatrices[0] = FMatrix::RotationYMatrix(90.0f) * FMatrix::TranslationMatrix(0.5f, 0.0f, 0.0f);
-	RelativeMatrices[1] = FMatrix::RotationXMatrix(-90.0f) * FMatrix::TranslationMatrix(0.0f, 0.5f, 0.0f);
-	RelativeMatrices[2] = FMatrix::TranslationMatrix(0.0f, 0.0f, 0.5f);
 }
 
 GizmoTranslationControlStrategy::~GizmoTranslationControlStrategy()
 {
 	SetDrawEnable(false);
-	delete GizmoX;
-	delete GizmoY;
-	delete GizmoZ;
+	for (FGizmoHandle* handle : Handles)
+	{
+		delete handle;
+	}
+}
+
+static FGizmoHandle* CreateHandle(FVector axisDirection, FVector planeNormal, GizmoControllerAxis axisType, FColor color, const FString& geometryName, const FMatrix& localMatrix)
+{
+	ResourceManager* resourceManager = ResourceManager::GetInstance();
+	FGizmoHandle* handle = new FGizmoHandle();
+	handle->AxisDirection = axisDirection;
+	handle->PlaneNormal = planeNormal;
+	handle->AxisType = axisType;
+	handle->Color = color;
+	handle->RenderObj = new RenderObject();
+	handle->RenderObj->Geometry = &resourceManager->GetGeometry(geometryName);
+	handle->RenderObj->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
+	handle->RenderObj->bDepthEnabled = false;
+	handle->RenderObj->bIsVisible = false;
+	handle->RenderObj->Color = color;
+	handle->RenderObj->ShowFlag = EShowFlag::Gizmo;
+	handle->LocalMatrix = localMatrix;
+	return handle;
 }
 
 void GizmoTranslationControlStrategy::CreateRenderObjects()
 {
 	ResourceManager* resourceManager = ResourceManager::GetInstance();
 
-	GizmoX = new RenderObject();
-	GizmoX->Geometry = &resourceManager->GetGeometry("GizmoTranslation");
-	GizmoX->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	GizmoX->bDepthEnabled = false;
-	GizmoX->Color = FColor(1.0f, 0.0f, 0.0f, 1.0f);
-	GizmoX->ShowFlag = EShowFlag::Gizmo;
+	Handles.resize(7);
 
-	GizmoY = new RenderObject();
-	GizmoY->Geometry = &resourceManager->GetGeometry("GizmoTranslation");
-	GizmoY->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	GizmoY->bDepthEnabled = false;
-	GizmoY->Color = FColor(0.0f, 1.0f, 0.0f, 1.0f);
-	GizmoY->ShowFlag = EShowFlag::Gizmo;
+	// Axis Handles
+	Handles[0] = CreateHandle(FVector::Forward(), FVector::Up(), GizmoControllerAxis::X, FColor::Red(), "GizmoTranslation", FMatrix::RotationYMatrix(90.0f) * FMatrix::TranslationMatrix(0.5f, 0.0f, 0.0f));
+	Handles[1] = CreateHandle(FVector::Right(), FVector::Up(), GizmoControllerAxis::Y, FColor::Green(), "GizmoTranslation", FMatrix::RotationXMatrix(-90.0f) * FMatrix::TranslationMatrix(0.0f, 0.5f, 0.0f));
+	Handles[2] = CreateHandle(FVector::Up(), FVector::Right(), GizmoControllerAxis::Z, FColor::Blue(), "GizmoTranslation", FMatrix::TranslationMatrix(0.0f, 0.0f, 0.5f));
 
-	GizmoZ = new RenderObject();
-	GizmoZ->Geometry = &resourceManager->GetGeometry("GizmoTranslation");
-	GizmoZ->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
-	GizmoZ->bDepthEnabled = false;
-	GizmoZ->Color = FColor(0.0f, 0.0f, 1.0f, 1.0f);
-	GizmoZ->ShowFlag = EShowFlag::Gizmo;
+	// Plane Handles
+	Handles[3] = CreateHandle(FVector(1.0f, 1.0f, 0.0f).Normalize(), FVector::Up(), GizmoControllerAxis::XY, FColor(1.0f, 1.0f, 1.0f, 1.0f), "GizmoTranslationSquare", FMatrix::EulerRotationMatrix(-90.0f, 0.0f, 0.0f));
+	Handles[4] = CreateHandle(FVector(1.0f, 0.0f, 1.0f).Normalize(), FVector::Right(), GizmoControllerAxis::XZ, FColor(1.0f, 0.0f, 1.0f, 1.0f), "GizmoTranslationSquare", FMatrix::IdentityMatrix());
+	Handles[5] = CreateHandle(FVector(0.0f, 1.0f, 1.0f).Normalize(), FVector::Forward(), GizmoControllerAxis::YZ, FColor(0.0f, 1.0f, 1.0f, 1.0f), "GizmoTranslationSquare", FMatrix::RotationZMatrix(90.0f));
+	
+	Handles[6] = CreateHandle(FVector(1.0f, 1.0f, 1.0f).Normalize(), FVector::Zero(), GizmoControllerAxis::XYZ, FColor(1.0f, 1.0f, 1.0f, 1.0f), "GizmoTranslationBox", FMatrix::IdentityMatrix());
+
+	for (size_t i = 0; i < Handles.size(); i++)
+	{
+		FLevel::GetInstance().RegisterRenderObject(Handles[i]->RenderObj);
+	}
 }
 
 void GizmoTranslationControlStrategy::Update()
@@ -57,73 +70,112 @@ void GizmoTranslationControlStrategy::Update()
 
 void GizmoTranslationControlStrategy::UpdateRenderObjects()
 {
-	GizmoX->World = RelativeMatrices[0] * Controller->GetRelativeMatrix();
-	GizmoX->Color = Controller->HoverAxis == GizmoControllerAxis::X ? FColor::Yellow() : FColor::Red();
-
-	GizmoY->World = RelativeMatrices[1] * Controller->GetRelativeMatrix();
-	GizmoY->Color = Controller->HoverAxis == GizmoControllerAxis::Y ? FColor::Yellow() : FColor::Green();
-
-	GizmoZ->World = RelativeMatrices[2] * Controller->GetRelativeMatrix();
-	GizmoZ->Color = Controller->HoverAxis == GizmoControllerAxis::Z ? FColor::Yellow() : FColor::Blue();
+	for (size_t i = 0; i < Handles.size(); i++)
+	{
+		Handles[i]->RenderObj->World = Handles[i]->LocalMatrix * Controller->GetRelativeMatrix();
+		Handles[i]->RenderObj->Color = (Controller->HoverAxis == static_cast<GizmoControllerAxis>(i + 1)) ? FColor::Yellow() : Handles[i]->Color;
+	}
 }
 
 void GizmoTranslationControlStrategy::BeginDrag(const Ray& ray)
 {
+	UCameraComponent* camera = UCameraComponent::GetMainCamera();
+	if (camera == nullptr) return;
+
 	InitialObjectLocation = Controller->GetAttachedComponent()->GetRelativeLocation();
 
-	FVector worldAxis;
-	switch (Controller->CurrentAxis)
-	{
-	case GizmoControllerAxis::X:
-		worldAxis = FVector::Forward();
-		break;
-	case GizmoControllerAxis::Y:
-		worldAxis = FVector::Right();
-		break;
-	case GizmoControllerAxis::Z:
-		worldAxis = FVector::Up();
-		break;
-	}
+	FGizmoHandle* currHandle = GetCurrHandle();
+	if (!currHandle) return;
 
-	FVector axisDir = worldAxis;
+	FVector axisDir = currHandle->AxisDirection;
 	if (Controller->bLocalSpace)
 	{
-		axisDir = Controller->GetRelativeMatrix().TransformVector(worldAxis).Normalize();
+		axisDir = Controller->GetRelativeMatrix().TransformVector(axisDir).Normalize();
 	}
 	FVector worldOrigin = Controller->GetRelativeMatrix().TransformPoint(FVector::Zero());
 
-	InitialWorldPos = worldOrigin;
-	InitialDragOffset = Controller->GetClosestPointOnAxis(ray, worldOrigin, axisDir);
+	if (currHandle->AxisType == GizmoControllerAxis::XYZ)
+	{
+		float t;
+		if (ray.IntersectsPlane(worldOrigin, camera->Direction, t))
+		{
+			FVector hitPoint = ray.Origin + ray.Direction * t;
+			InitialDragOffset = hitPoint;
+		}
+	}
+	else if (IsPlaneAxis(currHandle->AxisType))
+	{
+		FVector planeNormal = currHandle->PlaneNormal;
+		if (Controller->bLocalSpace)
+		{
+			planeNormal = Controller->GetRelativeMatrix().TransformVector(planeNormal).Normalize();
+		}
+		FVector worldOrigin = Controller->GetRelativeMatrix().TransformPoint(FVector(0, 0, 0));
+		float t;
+		if (ray.IntersectsPlane(worldOrigin, planeNormal, t))
+		{
+			InitialDragOffset = ray.Origin + ray.Direction * t;
+		}
+	}
+	else
+	{
+		InitialWorldPos = worldOrigin;
+		InitialDragOffset.x = Controller->GetClosestPointOnAxis(ray, worldOrigin, axisDir);
+	}
 }
 
 void GizmoTranslationControlStrategy::UpdateDrag(const Ray& ray)
 {
-	FVector worldAxis;
-	switch (Controller->CurrentAxis)
+	UCameraComponent* camera = UCameraComponent::GetMainCamera();
+	if (camera == nullptr) return;
+
+	FGizmoHandle* currHandle = GetCurrHandle();
+	if (!currHandle) return;
+
+	if (currHandle->AxisType == GizmoControllerAxis::XYZ)
 	{
-	case GizmoControllerAxis::X:
-		worldAxis = FVector::Forward();
-		break;
-	case GizmoControllerAxis::Y:
-		worldAxis = FVector::Right();
-		break;
-	case GizmoControllerAxis::Z:
-		worldAxis = FVector::Up();
-		break;
+		FVector worldOrigin = Controller->GetRelativeMatrix().TransformPoint(FVector(0, 0, 0));
+		float t;
+		if (ray.IntersectsPlane(worldOrigin, camera->Direction, t))
+		{
+			FVector hitPoint = ray.Origin + ray.Direction * t;
+			FVector delta = hitPoint - InitialDragOffset;
+			FVector newPos = InitialObjectLocation + delta;
+			Controller->GetAttachedComponent()->SetRelativeLocation(newPos);
+		}
 	}
-
-	FVector axisDir = worldAxis;
-	if (Controller->bLocalSpace)
+	else if (IsPlaneAxis(currHandle->AxisType))
 	{
-		axisDir = Controller->GetRelativeMatrix().TransformVector(worldAxis).Normalize();
+		FVector planeNormal = currHandle->PlaneNormal;
+		if (Controller->bLocalSpace)
+		{
+			planeNormal = Controller->GetRelativeMatrix().TransformVector(planeNormal).Normalize();
+		}
+		FVector worldOrigin = Controller->GetRelativeMatrix().TransformPoint(FVector(0, 0, 0));
+		float t;
+		if (ray.IntersectsPlane(worldOrigin, planeNormal, t))
+		{
+			FVector hitPoint = ray.Origin + ray.Direction * t;
+			FVector delta = hitPoint - InitialDragOffset;
+			FVector newPos = InitialObjectLocation + delta;
+			Controller->GetAttachedComponent()->SetRelativeLocation(newPos);
+		}
 	}
-	FVector worldOrigin = Controller->GetRelativeMatrix().TransformPoint(FVector(0, 0, 0));
+	else
+	{
+		FVector axisDir = currHandle->AxisDirection;
+		if (Controller->bLocalSpace)
+		{
+			axisDir = Controller->GetRelativeMatrix().TransformVector(axisDir).Normalize();
+		}
+		FVector worldOrigin = Controller->GetRelativeMatrix().TransformPoint(FVector(0, 0, 0));
 
-	float currentT = Controller->GetClosestPointOnAxis(ray, InitialWorldPos, axisDir);
-	float deltaT = currentT - InitialDragOffset;
+		float currentT = Controller->GetClosestPointOnAxis(ray, InitialWorldPos, axisDir);
+		float deltaT = currentT - InitialDragOffset.x;
 
-	FVector newPos = InitialObjectLocation + axisDir * deltaT;
-	Controller->GetAttachedComponent()->SetRelativeLocation(newPos);
+		FVector newPos = InitialObjectLocation + axisDir * deltaT;
+		Controller->GetAttachedComponent()->SetRelativeLocation(newPos);
+	}
 }
 
 void GizmoTranslationControlStrategy::EndDrag()
@@ -132,16 +184,25 @@ void GizmoTranslationControlStrategy::EndDrag()
 
 void GizmoTranslationControlStrategy::SetDrawEnable(bool bEnable)
 {
-	if (bEnable)
+	for (FGizmoHandle* handle : Handles)
 	{
-		FLevel::GetInstance().RegisterRenderObject(GizmoX);
-		FLevel::GetInstance().RegisterRenderObject(GizmoY);
-		FLevel::GetInstance().RegisterRenderObject(GizmoZ);
+		handle->RenderObj->bIsVisible = bEnable;
 	}
-	else
+}
+
+FGizmoHandle* GizmoTranslationControlStrategy::GetCurrHandle() const
+{
+	for (FGizmoHandle* handle : Handles)
 	{
-		FLevel::GetInstance().UnregisterRenderObject(GizmoX);
-		FLevel::GetInstance().UnregisterRenderObject(GizmoY);
-		FLevel::GetInstance().UnregisterRenderObject(GizmoZ);
+		if (handle->AxisType == Controller->CurrentAxis)
+		{
+			return handle;
+		}
 	}
+	return nullptr;
+}
+
+bool GizmoTranslationControlStrategy::IsPlaneAxis(GizmoControllerAxis type) const
+{
+	return type == GizmoControllerAxis::XY || type == GizmoControllerAxis::XZ || type == GizmoControllerAxis::YZ;
 }

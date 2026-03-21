@@ -64,6 +64,8 @@ void UGizmoComponent::Update(float deltaTime)
 		FVector CompPos = AttachedComponent->GetRelativeLocation();
 		float Dist = (CamPos - CompPos).Length();
 		Scale *= Dist;
+
+		if (Scale < 2.0f) Scale = 2.0f;
 	}
 	else
 	{
@@ -170,20 +172,20 @@ GizmoControllerAxis UGizmoComponent::TryPick(Ray& ray)
 		return GizmoControllerAxis::None;
 	}
 
-	TArray<FMatrix> relativeMatrices = CurrentStrategy->GetRelativeMatrices(); // x, y, z: length is 3
+	TArray<FGizmoHandle*> handles = CurrentStrategy->GetHandles();
 
 	ResourceManager* resourceManager = ResourceManager::GetInstance();
 
 	bool bHit = false;
 	float closestT = FLT_MAX;
 
-	for (int i = 0; i < 3; ++i)
+	for (size_t i = 0; i < handles.size(); ++i)
 	{
 		Ray localRay;
-		localRay.Direction = (relativeMatrices[i] * GetRelativeMatrix()).Inverse().TransformVector(ray.Direction).Normalize();
-		localRay.Origin = (relativeMatrices[i] * GetRelativeMatrix()).Inverse().TransformPoint(ray.Origin);
+		localRay.Direction = (handles[i]->LocalMatrix * GetRelativeMatrix()).Inverse().TransformVector(ray.Direction).Normalize();
+		localRay.Origin = (handles[i]->LocalMatrix * GetRelativeMatrix()).Inverse().TransformPoint(ray.Origin);
 
-		FGeometry& geometry = resourceManager->GetGeometry(CurrentStrategy->GetGeometryName());
+		FGeometry& geometry = *handles[i]->RenderObj->Geometry;
 
 		if (geometry.IndexCount > 0)
 		{
@@ -229,6 +231,10 @@ GizmoControllerAxis UGizmoComponent::TryPick(Ray& ray)
 			if (i == 0) return GizmoControllerAxis::X;
 			else if (i == 1) return GizmoControllerAxis::Y;
 			else if (i == 2) return GizmoControllerAxis::Z;
+			else if (i == 3) return GizmoControllerAxis::XY;
+			else if (i == 4) return GizmoControllerAxis::XZ;
+			else if (i == 5) return GizmoControllerAxis::YZ;
+			else if (i == 6) return GizmoControllerAxis::XYZ;
 		}
 	}
 	return GizmoControllerAxis::None;
