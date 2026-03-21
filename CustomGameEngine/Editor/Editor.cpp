@@ -46,6 +46,8 @@ bool Editor::Initialize(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* de
 	ImGui_ImplWin32_Init(hWnd);
 	ImGui_ImplDX11_Init(device, deviceContext);
 
+	io.Fonts->AddFontFromFileTTF("ChosunCentennial_ttf.ttf", 18.0f, NULL, io.Fonts->GetGlyphRangesKorean());
+
 	return true;
 }
 
