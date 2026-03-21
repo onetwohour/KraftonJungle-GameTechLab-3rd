@@ -22,6 +22,8 @@ public:
 
 	TComPtr<ID3D11RasterizerState> RasterizerState = nullptr;
 	TComPtr<ID3D11RasterizerState> RasterizerStateNoCull = nullptr;
+	TComPtr<ID3D11RasterizerState> RasterizerStateWireframe = nullptr;
+	TComPtr<ID3D11RasterizerState> RasterizerStateWireframeNoCull = nullptr;
 
 	TComPtr<ID3D11DepthStencilState> DepthStencilState = nullptr;
 	TComPtr<ID3D11DepthStencilState> DepthStencilStateNoWrite = nullptr;
@@ -91,6 +93,7 @@ public:
 	void Render();
 	void RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* PixelShader);
 	//void RenderLineBatch(class ULineBatchComponent* Batcher);
+	void SetViewMode(int InIndex) { ViewModeIndex = InIndex; }
 	FLevel drawLevel;
 
 public:
@@ -106,6 +109,8 @@ public:
 	uint32 GetShowFlags() const { return CurrentShowFlags; }
 
 private:
+	int ViewModeIndex;
+	
 	UCameraComponent* renderCamera = nullptr;
 	uint32 CurrentShowFlags = (uint32)EShowFlag::All;
 };

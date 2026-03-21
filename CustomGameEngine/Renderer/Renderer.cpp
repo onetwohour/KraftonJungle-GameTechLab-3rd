@@ -117,6 +117,8 @@ void URenderer::ReleaseFrameBuffer() {
 
 void URenderer::CreateRasterizerState() {
 	D3D11_RASTERIZER_DESC rasterizerdesc = {};
+	
+	// Solid Mode
 	rasterizerdesc.FillMode = D3D11_FILL_SOLID;
 
 	rasterizerdesc.CullMode = D3D11_CULL_BACK;
@@ -124,6 +126,15 @@ void URenderer::CreateRasterizerState() {
 
 	rasterizerdesc.CullMode = D3D11_CULL_NONE;
 	Device->CreateRasterizerState(&rasterizerdesc, RasterizerStateNoCull.GetAddressOf());
+
+	// Wireframe Mode
+	rasterizerdesc.FillMode = D3D11_FILL_WIREFRAME;
+
+	rasterizerdesc.CullMode = D3D11_CULL_BACK;
+	Device->CreateRasterizerState(&rasterizerdesc, RasterizerStateWireframe.GetAddressOf());
+
+	rasterizerdesc.CullMode = D3D11_CULL_NONE;
+	Device->CreateRasterizerState(&rasterizerdesc, RasterizerStateWireframeNoCull.GetAddressOf());
 }
 
 void URenderer::ReleaseRasterizerState() {
@@ -292,6 +303,15 @@ void URenderer::Render()
 		{
 			NoDepthRenderObjects.push_back(RenderObj);
 		}
+	}
+
+	if (ViewModeIndex == 1)
+	{
+		DeviceContext->RSSetState(RasterizerStateWireframe.Get());
+	}
+	else
+	{
+		DeviceContext->RSSetState(RasterizerState.Get());
 	}
 
 	for (RenderObject* RenderObj : NormalRenderObjects)
