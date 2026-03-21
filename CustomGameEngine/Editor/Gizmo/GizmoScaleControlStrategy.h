@@ -13,8 +13,10 @@ public:
 	~GizmoScaleControlStrategy() override;
 
 public:
+	virtual void CreateRenderObjects() override;
+
 	virtual void Update() override;
-	virtual void UpdateRenderObject() override;
+	virtual void UpdateRenderObjects() override;
 
 	virtual TArray<FMatrix> GetRelativeMatrices() override { return RelativeMatrices; }
 	virtual FString GetGeometryName() override { return "GizmoScale"; }

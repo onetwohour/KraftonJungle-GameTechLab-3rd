@@ -28,7 +28,7 @@ void UPicker::Pick(int ScreenX, int ScreenY, UScene* Scene)
 		GizmoControllerAxis selectedAxis = controller->TryPick(ray);
 		if (selectedAxis != GizmoControllerAxis::None)
 		{
-			controller->SetAxis(selectedAxis);
+			controller->CurrentAxis = selectedAxis;
 			controller->BeginDrag(ray);
 			return;
 		}

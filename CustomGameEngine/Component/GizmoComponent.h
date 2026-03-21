@@ -4,7 +4,7 @@
 #include "Editor/Gizmo/GizmoControlStrategy.h"
 #include "Math/Matrix.h"
 #include "Editor/Picker.h"
-#include "Component/SceneComponent.h"
+#include "Component/PrimitiveComponent.h"
 
 enum class GizmoControllerAxis
 {
@@ -24,16 +24,18 @@ enum class GizmoControllerType : int32
 
 class URenderer;
 
-class UGizmoComponent : public USceneComponent
+class UGizmoComponent : public UPrimitiveComponent
 {
-	DECLARE_RTTI(UGizmoComponent, USceneComponent)
+	DECLARE_RTTI(UGizmoComponent, UPrimitiveComponent)
 public:
 	UGizmoComponent();
 	virtual ~UGizmoComponent() override;
 
 public:
+	void OnComponentAdded() override;
 	void Update(float deltaTime) override;
-	void UpdateRenderObject();
+	void CreateRenderObjects() override;
+	void UpdateRenderObjects() override;
 
 	void BeginDrag(const Ray& ray);
 	void UpdateDrag(const Ray& ray);
@@ -43,13 +45,6 @@ public:
 	IGizmoControlStrategy* GetControlStrategy() const { return CurrentStrategy; }
 	void SetControlStrategy(GizmoControllerType type);
 
-	bool IsLocalSpace() const { return bLocalSpace; }
-	void SetLocalSpace(bool bLocal) { bLocalSpace = bLocal; }
-
-	GizmoControllerAxis GetHoverAxis() const { return HoverAxis; }
-	void SetHoverAxis(GizmoControllerAxis axis) { HoverAxis = axis; }
-	bool IsDragging() const { return bDragging; }
-
 	float GetClosestPointOnAxis(const Ray& ray, const FVector& axisOrigin, const FVector& axisDir);
 
 	GizmoControllerAxis TryPick(Ray& ray);
@@ -58,17 +53,11 @@ public:
 		AttachedComponent = comp;
 
 		if (comp)
-		{
 			SetDrawEnable(true);
-		}
 		else
-		{
 			SetDrawEnable(false);
-		}
 	}
 	USceneComponent* GetAttachedComponent() const { return AttachedComponent; }
-
-	void SetAxis(GizmoControllerAxis axis) { CurrentAxis = axis; }
 
 	void SetDrawEnable(bool bEnable)
 	{
@@ -77,14 +66,17 @@ public:
 		if (CurrentStrategy) CurrentStrategy->SetDrawEnable(bEnable);
 	}
 
+public:
+	GizmoControllerAxis HoverAxis = GizmoControllerAxis::None;
+	GizmoControllerAxis CurrentAxis = GizmoControllerAxis::None;
+
+	bool bLocalSpace = true;
+
 private:
 	USceneComponent* AttachedComponent = nullptr;
 
 	GizmoControllerType Type = GizmoControllerType::Translation;
-	bool bLocalSpace = true;
 
-	GizmoControllerAxis CurrentAxis = GizmoControllerAxis::None;
-	GizmoControllerAxis HoverAxis = GizmoControllerAxis::None;
 	bool bDragging = false;
 
 	IGizmoControlStrategy* CurrentStrategy = nullptr;

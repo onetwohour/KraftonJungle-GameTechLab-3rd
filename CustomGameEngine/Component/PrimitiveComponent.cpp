@@ -98,9 +98,10 @@ void UPrimitiveComponent::UpdateRenderObjects()
 {
 	for (auto& renderObj : RenderObjs)
 	{
-		if (renderObj != nullptr)
-			renderObj->bIsDirty = false;
+		if (renderObj == nullptr)
+			continue;
 
+		renderObj->bIsDirty = false;
 		renderObj->World = GetRelativeMatrix();
 		renderObj->bIsSelected = bIsSelected;
 	}
