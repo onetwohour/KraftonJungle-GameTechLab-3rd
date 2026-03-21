@@ -5,6 +5,7 @@
 #include "ResourceManager.h"
 #include "EngineStatics.h"
 #include "Viewport.h"
+#include "Editor/Editor.h"
 
 void URenderer::Create(HWND hWindow) {
 	CreateDeviceAndSwapChain(hWindow);
@@ -19,6 +20,8 @@ void URenderer::Create(HWND hWindow) {
 	CreateFontResources();
 
 	FViewport::OnResizeDelegate.AddRaw(this, &URenderer::OnResize);
+	Editor::OnEditorConfigLoaded.AddRaw(this, &URenderer::ApplyConfig);
+	Editor::OnEditorConfigSaveReady.AddRaw(this, &URenderer::GatherConfig);
 }
 
 void URenderer::CreateDeviceAndSwapChain(HWND hWindow) {
@@ -417,4 +420,14 @@ void URenderer::RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* 
 
 		GetWorld().DrawDebugLine(StartY, EndY, color, false, 0.0f, 0, 1.0f, EShowFlag::Grid);
 	}
+}
+
+void URenderer::ApplyConfig(const EditorConfig& config)
+{
+	gridSize = config.GridSize;
+}
+
+void URenderer::GatherConfig(EditorConfig& config)
+{
+	config.GridSize = gridSize;
 }

@@ -8,6 +8,7 @@
 #include "EngineTypes.h"
 #include "Math/Color.h"
 #include "DynamicFontAtlas.h"
+#include "Editor/EditorConfig.h"
 
 class URenderer {
 public:
@@ -108,6 +109,9 @@ public:
 
 	uint32* GetShowFlagsPtr() { return &CurrentShowFlags; }
 	uint32 GetShowFlags() const { return CurrentShowFlags; }
+
+	void ApplyConfig(const EditorConfig& config);
+	void GatherConfig(EditorConfig& config);
 
 	float gridSize = 10.0f;
 
