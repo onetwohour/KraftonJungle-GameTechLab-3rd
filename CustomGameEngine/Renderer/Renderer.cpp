@@ -242,12 +242,16 @@ void URenderer::CreateConstantBuffer() {
 
 	FGridConstantBuffer.Create(Device.Get(), sizeof(FGridConstant), 2);
 	FGridConstantBuffer.Bind(DeviceContext.Get());
+
+	SubUVConstantBuffer.Create(Device.Get(), sizeof(FSubUVConstant), 3);
+	SubUVConstantBuffer.Bind(DeviceContext.Get());
 }
 
 void URenderer::ReleaseConstantBuffer() {
 	FrameConstantBuffer.Release();
 	ObjectConstantBuffer.Release();
 	FGridConstantBuffer.Release();
+	SubUVConstantBuffer.Release();
 }
 
 void URenderer::SetRenderCamera(class UCameraComponent* camera)

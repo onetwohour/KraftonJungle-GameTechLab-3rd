@@ -165,10 +165,12 @@ bool EngineApp::Initialize(HINSTANCE hInstance)
 		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0,  D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,    0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 	};
+	ResourceManager::GetInstance()->Initialize(Renderer->Device.Get());
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderW0.hlsl", L"Shader/ShaderW0.hlsl", Renderer->Device.Get(), layout, 2);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderInfiniteGrid.hlsl", L"Shader/ShaderInfiniteGrid.hlsl", Renderer->Device.Get(), nullptr, 0);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderBatchGrid.hlsl", L"Shader/ShaderBatchGrid.hlsl", Renderer->Device.Get(), layout, 2);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderFont.hlsl", L"Shader/ShaderFont.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
+	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderSubUV.hlsl", L"Shader/ShaderSubUV.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
 	ResourceManager::GetInstance()->AddCubeMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddSphereMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddTriangleMesh(Renderer->Device.Get());
@@ -178,6 +180,7 @@ bool EngineApp::Initialize(HINSTANCE hInstance)
 	ResourceManager::GetInstance()->AddGizmoScaleMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddAxisMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddLineMesh(Renderer->Device.Get());
+	ResourceManager::GetInstance()->AddParticleSubUVMesh(Renderer->Device.Get());
 
 	InputManager::GetInstance().hWnd = HWnd;
 	// Init Camera

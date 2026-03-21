@@ -6,6 +6,7 @@
 #include "Component/TriangleComponent.h"
 #include "Component/PlaneComponent.h"
 #include "Component/TextBatchComponent.h"
+#include "Component/ParticleSubUVComponent.h"
 
 UPrimitiveComponent* PrimitiveFactory::AddPrimitive(EPrimitiveType type)
 {
@@ -21,6 +22,10 @@ UPrimitiveComponent* PrimitiveFactory::AddPrimitive(EPrimitiveType type)
 		return GetWorld().AddSceneComponent<UPlaneComp>();
 	case EPrimitiveType::Text:
 		return GetWorld().AddSceneComponent<UTextBatch>();
+	case EPrimitiveType::ParticleSubUV:
+		auto Obj = GetWorld().AddSceneComponent<UParticleSubUVComp>();
+		Obj->SetTexture(L"Explosion.PNG");
+		return Obj;
 	}
 	return nullptr;
 }

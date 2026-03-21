@@ -25,6 +25,8 @@ public:
 
 	~ResourceManager() {};
 
+	void Initialize(ID3D11Device* InDevice) { Device = InDevice; }
+
 	template<typename T>
 	void CreateGeometry(const FString& ResourceName, T* vertices, UINT byteWidth, ID3D11Device* Device, int offset, const TArray<FVector>& Verticies)
 	{
@@ -133,6 +135,7 @@ public:
 	void AddGizmoRotationMesh(ID3D11Device* Device);
 	void AddGizmoScaleMesh(ID3D11Device* Device);
 	void AddLineMesh(ID3D11Device* Device);
+	void AddParticleSubUVMesh(ID3D11Device* Device);
 
 	TArray<FVertexSimple> CreateCubeVertices();
 	TArray<uint32> CreateCubeIndices();
@@ -154,6 +157,9 @@ public:
 	{
 		return GeometryMap[ResourceName];
 	}
+
+	ID3D11ShaderResourceView* LoadTextureSRV(const wchar_t* path);
+
 	void Release()
 	{
 		GeometryMap.clear();
@@ -164,4 +170,5 @@ private:
 	TMap<FString, FGeometry> GeometryMap;
 	TMap<WFString, FMaterial> MaterialMap;
 	URenderer* Renderer = nullptr;
+	ID3D11Device* Device = nullptr;
 };
