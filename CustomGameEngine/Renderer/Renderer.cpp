@@ -64,7 +64,7 @@ void URenderer::CreateBlendState()
 
 	//rt.BlendEnable = TRUE;
 	// 불투명 상태에서의 블렌딩 설정
-	rt.BlendEnable = FALSE;
+	rt.BlendEnable = TRUE;
 	rt.RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
 	Device->CreateBlendState(&desc, BlendState.GetAddressOf());
 
@@ -291,7 +291,8 @@ void URenderer::Render()
 	GridConst.CameraPos[0] = CamPos.x;
 	GridConst.CameraPos[1] = CamPos.y;
 	GridConst.CameraPos[2] = CamPos.z;
-	GridConst.GridRadius = 1500.0f; // 페이드 아웃 반경 (원하는 대로 조절)
+	GridConst.GridRadius = 500.0f; // 페이드 아웃 반경 (원하는 대로 조절)
+	FGridConstantBuffer.Slot = 2;
 
 	FGridConstantBuffer.Update(DeviceContext.Get(), &GridConst, sizeof(FGridConstant));
 	FGridConstantBuffer.Bind(DeviceContext.Get()); // b2 레지스터에 바인딩
@@ -395,11 +396,11 @@ void URenderer::RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* 
 
 	float ActualRadius = halfLineCount * gridSize;
 
-	FGridConstant GridConst;
-	GridConst.CameraPos[0] = camPosition.x;
-	GridConst.CameraPos[1] = camPosition.y;
-	GridConst.CameraPos[2] = camPosition.z;
-	GridConst.GridRadius = ActualRadius;
+	//FGridConstant GridConst;
+	//GridConst.CameraPos[0] = camPosition.x;
+	//GridConst.CameraPos[1] = camPosition.y;
+	//GridConst.CameraPos[2] = camPosition.z;
+	//GridConst.GridRadius = ActualRadius;
 
 	FGridConstantBuffer.Update(DeviceContext.Get(), &GridConst, sizeof(FGridConstant));
 	FGridConstantBuffer.Bind(DeviceContext.Get());
@@ -407,7 +408,7 @@ void URenderer::RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* 
 	float snappedX = std::floor(camPosition.x / gridSize) * gridSize;
 	float snappedY = std::floor(camPosition.y / gridSize) * gridSize;
 
-	FColor color = FColor(0.5f, 0.5f, 0.5f, 0.5f);
+	FColor color = FColor(0.3f, 0.3f, 0.3f, 0.3f);
 
 	for (int i = -halfLineCount; i <= halfLineCount; ++i)
 	{

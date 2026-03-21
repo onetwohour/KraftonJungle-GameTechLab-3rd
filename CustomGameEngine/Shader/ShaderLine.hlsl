@@ -7,7 +7,7 @@ cbuffer FrameConstant : register(b0)
 cbuffer CameraBuffer : register(b2)
 {
     float3 CameraPos;
-    float FadeRadius; // C++에서 gridRadius와 동일하게 전달 (예: 500.0f)
+    float FadeRadius;
 };
 
 struct VS_INPUT
@@ -45,8 +45,8 @@ float4 mainPS(VS_OUTPUT input) : SV_Target
     // 페이드 효과를 더 부드럽게 만들기 위해 제곱
     alphaFade = pow(alphaFade, 2.0f);
     
-    if (alphaFade < 0.01f)
+    if (alphaFade < 0.1f)
         discard;
 
-    return float4(input.Color.rgb, input.Color.a * alphaFade);
+    return float4(input.Color.rgb, 0.0f);
 }

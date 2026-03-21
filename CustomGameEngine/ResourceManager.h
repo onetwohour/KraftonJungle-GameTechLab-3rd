@@ -104,11 +104,8 @@ public:
 		FMaterial& Mat = MaterialMap[VertexShaderName];
 	
 		ID3DBlob* vertexshaderCSO = nullptr;
-		D3DCompileFromFile(VertexShaderName.c_str(), nullptr, nullptr, "mainVS", "vs_5_0", 0,
-			0, &vertexshaderCSO, nullptr);
-		Device->CreateVertexShader(vertexshaderCSO->GetBufferPointer(),
-			vertexshaderCSO->GetBufferSize(), nullptr,
-			Mat.VertexShader.GetAddressOf());
+		D3DCompileFromFile(VertexShaderName.c_str(), nullptr, nullptr, "mainVS", "vs_5_0", 0, 0, &vertexshaderCSO, nullptr);
+		Device->CreateVertexShader(vertexshaderCSO->GetBufferPointer(), vertexshaderCSO->GetBufferSize(), nullptr, Mat.VertexShader.GetAddressOf());
 		if (layout != nullptr)
 			Device->CreateInputLayout(
 				layout, layoutCount, vertexshaderCSO->GetBufferPointer(),
