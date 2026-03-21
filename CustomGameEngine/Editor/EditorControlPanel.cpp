@@ -64,7 +64,7 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		frameMilliseconds);
 	ImGui::Separator();
 
-	if (ImGui::Combo("Primitive", (int*)&primitiveType, "Sphere\0Cube\0Triangle\0Plane\0"))
+	if (ImGui::Combo("Primitive", (int*)&primitiveType, "Sphere\0Cube\0Triangle\0Plane\0ParticleSubUV\0"))
 	{
 		// TODO: Change primitive type to spawn.
 	}

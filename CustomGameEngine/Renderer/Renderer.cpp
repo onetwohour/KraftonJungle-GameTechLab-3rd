@@ -256,12 +256,16 @@ void URenderer::CreateConstantBuffer() {
 
 	FGridConstantBuffer.Create(Device.Get(), sizeof(FGridConstant), 2);
 	FGridConstantBuffer.Bind(DeviceContext.Get());
+
+	SubUVConstantBuffer.Create(Device.Get(), sizeof(FSubUVConstant), 3);
+	SubUVConstantBuffer.Bind(DeviceContext.Get());
 }
 
 void URenderer::ReleaseConstantBuffer() {
 	FrameConstantBuffer.Release();
 	ObjectConstantBuffer.Release();
 	FGridConstantBuffer.Release();
+	SubUVConstantBuffer.Release();
 }
 
 void URenderer::SetRenderCamera(class UCameraComponent* camera)
@@ -296,6 +300,8 @@ void URenderer::Render()
 
 	for (RenderObject* RenderObj : FLevel::GetInstance().RenderObjects)
 	{
+		if (!RenderObj->bIsVisible) continue;
+		
 		if (!RenderObj->bDepthEnabled)
 		{
 			NoDepthRenderObjects.push_back(RenderObj);
@@ -349,7 +355,7 @@ void URenderer::Render()
 	// Gizmos and other non-depth objects: Depth Test OFF, Blending ON
 	DeviceContext->OMSetDepthStencilState(DepthStencilStateNoDepth.Get(), 0);
 	DeviceContext->RSSetState(RasterizerStateNoCull.Get());
-	DeviceContext->OMSetBlendState(BlendState.Get(), blendFactor, 0xffffffff);
+	//DeviceContext->OMSetBlendState(BlendState.Get(), blendFactor, 0xffffffff);
 
 	for (RenderObject* RenderObj : NoDepthRenderObjects)
 	{

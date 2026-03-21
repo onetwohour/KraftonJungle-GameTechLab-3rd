@@ -63,7 +63,7 @@ UScene* UWorld::NewScene()
 
 	UScene* newScene = Cast<UScene>(FObjectFactory::ConstructObject(UScene::GetClass()));
 	SetActiveScene(newScene);
-	UEngineStatics::NextUUID = 0;
+	//UEngineStatics::NextUUID = 0;
 
 	UE_LOG("Created new scene\n");
 	return GetActiveScene();

@@ -7,6 +7,7 @@
 TextRenderObject::TextRenderObject()
 {
     PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+    ShowFlag = EShowFlag::Debug;
 }
 
 TextRenderObject::~TextRenderObject()

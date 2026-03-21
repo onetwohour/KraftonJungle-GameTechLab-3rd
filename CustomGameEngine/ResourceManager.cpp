@@ -2,7 +2,7 @@
 #include "VertexSimple.h"
 #include "Sphere.h"
 #include "Triangle.h"
-
+#include "DirectXTex.h"
 
 void ResourceManager::AddCubeMesh(ID3D11Device* Device)
 {
@@ -213,6 +213,25 @@ void ResourceManager::AddGizmoScaleMesh(ID3D11Device* Device)
 void ResourceManager::AddLineMesh(ID3D11Device* Device)
 {
 	CreateGeometryLine<FVertexSimple>(Device);
+}
+
+void ResourceManager::AddParticleSubUVMesh(ID3D11Device* Device)
+{
+	TArray<FVertexTex> planeVertices =
+	{
+		{ -0.5f, -0.5f, 0.0f,  0.0f, 1.0f },  // UV (0,1)
+		{  0.5f, -0.5f, 0.0f,  1.0f, 1.0f },  // UV (1,1)
+		{  0.5f,  0.5f, 0.0f,  1.0f, 0.0f },  // UV (1,0)
+		{ -0.5f,  0.5f, 0.0f,  0.0f, 0.0f },  // UV (0,0)
+	};
+
+	TArray<uint32> planeIndices =
+	{
+		0, 1, 2, // 첫 번째 삼각형 (뒤왼 -> 앞왼 -> 앞오)
+		0, 2, 3  // 두 번째 삼각형 (뒤왼 -> 앞오 -> 뒤오)
+	};
+
+	CreateGeometry(Device, "ParticleSubUV", planeVertices, planeIndices);
 }
 
 TArray<FVertexSimple> ResourceManager::CreateCubeVertices()
@@ -443,4 +462,67 @@ TArray<uint32> ResourceManager::CreateConeIndices(int sliceCount)
 		coneIndices.push_back(baseIndex + 2); // 다음 밑면 점
 	}
 	return coneIndices;
+}
+
+ID3D11ShaderResourceView* ResourceManager::CreateFallbackSRV()
+{
+	D3D11_TEXTURE2D_DESC TexDesc = {};
+	TexDesc.Width = 1;
+	TexDesc.Height = 1;
+	TexDesc.MipLevels = 1;
+	TexDesc.ArraySize = 1;
+	TexDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+	TexDesc.SampleDesc.Count = 1;
+	TexDesc.Usage = D3D11_USAGE_IMMUTABLE;
+	TexDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+
+	uint32_t pixel = 0x00000000;
+	D3D11_SUBRESOURCE_DATA InitData = {};
+	InitData.pSysMem = &pixel;
+	InitData.SysMemPitch = sizeof(uint32_t);
+
+	ID3D11Texture2D* Tex = nullptr;
+	if (FAILED(Device->CreateTexture2D(&TexDesc, &InitData, &Tex)))
+		return nullptr;
+
+	ID3D11ShaderResourceView* FallbackSRV = nullptr;
+	Device->CreateShaderResourceView(Tex, nullptr, &FallbackSRV);
+	Tex->Release();
+	return FallbackSRV;
+}
+
+ID3D11ShaderResourceView* ResourceManager::LoadTextureSRV(const wchar_t* path)
+{
+	if (!path || path[0] == L'\0')
+		return nullptr;
+
+	DirectX::TexMetadata Metadata;
+	DirectX::ScratchImage Image;
+	ID3D11ShaderResourceView* SRV = nullptr;
+
+	HRESULT hr;
+	if (std::wcsstr(path, L".dds") || std::wcsstr(path, L".DDS"))
+	{
+		hr = DirectX::LoadFromDDSFile(path, DirectX::DDS_FLAGS_NONE, &Metadata, Image);
+	}
+	else
+	{
+		hr = DirectX::LoadFromWICFile(path, DirectX::WIC_FLAGS_NONE, &Metadata, Image);
+	}
+
+	if (FAILED(hr))
+	{
+		UE_LOG("Fail to load image (HRESULT: %08X): %ls", hr, path);
+		return CreateFallbackSRV();
+	}
+
+	hr = DirectX::CreateShaderResourceView(Device, Image.GetImages(), Image.GetImageCount(), Metadata, &SRV);
+
+	if (FAILED(hr))
+	{
+		UE_LOG("Fail to create SRV for: %ls", path);
+		return CreateFallbackSRV();
+	}
+
+	return SRV;
 }

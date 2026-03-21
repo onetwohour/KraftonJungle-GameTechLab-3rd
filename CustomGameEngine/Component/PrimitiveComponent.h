@@ -14,8 +14,9 @@ enum class EPrimitiveType
 	Cube,
 	Triangle,
 	Plane,
+	ParticleSubUV,
 	Axis,
-	Text
+	Text,
 };
 
 class UPrimitiveComponent : public USceneComponent
