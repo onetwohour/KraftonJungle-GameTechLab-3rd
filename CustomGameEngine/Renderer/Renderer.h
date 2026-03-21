@@ -8,7 +8,8 @@
 #include "EngineTypes.h"
 #include "Math/Color.h"
 #include "DynamicFontAtlas.h"
-#include "Editor/EditorConfig.h"
+
+struct EditorConfig;
 
 class URenderer {
 public:

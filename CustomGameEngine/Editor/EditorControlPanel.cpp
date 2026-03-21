@@ -140,7 +140,14 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 
 	if (ImGui::CollapsingHeader("Grid Setting", ImGuiTreeNodeFlags_DefaultOpen))
 	{
+		float gridSize = editor->GetRenderer()->gridSize;
+
 		ImGui::DragFloat("Grid Size", &editor->GetRenderer()->gridSize, 0.1f, 5.0f, 50.0f);
+
+		if (gridSize != editor->GetRenderer()->gridSize)
+		{
+			editor->SaveEditorConfig();
+		}
 	}
 
 	ImGui::End();
