@@ -27,7 +27,7 @@ UParticleSubUVComp::~UParticleSubUVComp()
 void UParticleSubUVComp::SetTexture(const wchar_t* path)
 {
     TexturePath = path ? path : L"";
-    if (RenderObjs[0] && RenderObjs[0]->SubUV)
+    if (!RenderObjs.empty() && RenderObjs[0] && RenderObjs[0]->SubUV)
         RenderObjs[0]->SubUV->SRV = ResourceManager::GetInstance()->LoadTextureSRV(TexturePath.c_str());
 }
 
