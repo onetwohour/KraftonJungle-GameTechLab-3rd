@@ -64,7 +64,7 @@ void URenderer::CreateBlendState()
 
 	//rt.BlendEnable = TRUE;
 	// 불투명 상태에서의 블렌딩 설정
-	rt.BlendEnable = TRUE;
+	rt.BlendEnable = FALSE;
 	rt.RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
 	Device->CreateBlendState(&desc, BlendState.GetAddressOf());
 
@@ -291,7 +291,7 @@ void URenderer::Render()
 	GridConst.CameraPos[0] = CamPos.x;
 	GridConst.CameraPos[1] = CamPos.y;
 	GridConst.CameraPos[2] = CamPos.z;
-	GridConst.GridRadius = 500.0f; // 페이드 아웃 반경 (원하는 대로 조절)
+	GridConst.GridRadius = GridRadius; // 페이드 아웃 반경 (원하는 대로 조절)
 
 	FGridConstantBuffer.Update(DeviceContext.Get(), &GridConst, sizeof(FGridConstant));
 
@@ -386,11 +386,10 @@ void URenderer::RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* 
 
 	FVector camPosition = camera->GetRelativeLocation();
 
-	float GridRadius = 1000.0f;
-
+	float gridRadius = GridRadius;
 	if(gridSize <= 5.0f) gridSize = 5.0f;
 
-	int halfLineCount = static_cast<int>(GridRadius / gridSize);
+	int halfLineCount = static_cast<int>(gridRadius / gridSize);
 
 	float ActualRadius = halfLineCount * gridSize;
 
