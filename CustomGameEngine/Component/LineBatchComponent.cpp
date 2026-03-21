@@ -15,6 +15,11 @@ ULineBatchComponent::ULineBatchComponent()
 
 ULineBatchComponent::~ULineBatchComponent()
 {
+	for (RenderObject* Obj : RenderObjs)
+	{
+		delete Obj;
+	}
+	RenderObjs.clear(); // 포인터를 지웠으니 벡터도 비워줍니다.
 }
 
 void ULineBatchComponent::Update(float DeltaTime)
