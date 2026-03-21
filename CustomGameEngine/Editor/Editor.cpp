@@ -12,6 +12,7 @@
 #include "Component/PrimitiveComponent.h"
 #include "SerializeHelper.h"
 #include "World.h"
+#include "Renderer/Renderer.h"
 #include "ImGui/imgui.h"
 #include "ImGui/imgui_impl_dx11.h"
 #include "ImGui/imgui_impl_win32.h"
@@ -106,9 +107,10 @@ void Editor::SelectComponent(USceneComponent* component)
 		
 		if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(SelectedComponent))
 		{
-			if (prim->GetRenderObject())
+			TArray<RenderObject*> renderObjs = prim->GetRenderObjects();
+			for (auto& renderObj : renderObjs)
 			{
-				prim->GetRenderObject()->bIsDirty = true;
+				renderObj->bIsDirty = true;
 			}
 		}
 		
@@ -121,9 +123,10 @@ void Editor::SelectComponent(USceneComponent* component)
 
 		if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(component))
 		{
-			if (prim->GetRenderObject())
+			TArray<RenderObject*> renderObjs = prim->GetRenderObjects();
+			for (auto& renderObj : renderObjs)
 			{
-				prim->GetRenderObject()->bIsDirty = true;
+				renderObj->bIsDirty = true;
 			}
 		}
 
@@ -168,5 +171,7 @@ void Editor::CreateNewEditorConfig()
 	EditorConfig config;
 	config.CameraMoveSpeed = UCameraComponent::GetMainCamera()->MoveSpeed;
 	config.CameraRotationSpeed = UCameraComponent::GetMainCamera()->RotateSensitivity;
+	config.GridSize = GetRenderer()->gridSize;
+
 	SerializeHelper::SaveAsJson(&config, L"editor.ini");
 }

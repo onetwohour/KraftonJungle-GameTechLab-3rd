@@ -22,23 +22,22 @@ void ULineBatchComponent::Update(float DeltaTime)
 	MarkRenderStateDirty();
 }
 
-RenderObject* ULineBatchComponent::CreateRenderObject()
+void ULineBatchComponent::CreateRenderObjects()
 {
 	ResourceManager* RM = ResourceManager::GetInstance();
 
-	RenderObj = new LineRenderObject();
-	RenderObj->Geometry = VResource;
-	RenderObj->Material = &RM->GetMaterial(L"Shader/ShaderBatchGrid.hlsl");
-	RenderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_LINELIST;
+	RenderObject* renderObj = new LineRenderObject();
+	renderObj->Geometry = VResource;
+	renderObj->Material = &RM->GetMaterial(L"Shader/ShaderBatchGrid.hlsl");
+	renderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_LINELIST;
+	renderObj->ShowFlag = EShowFlag::All;
 
-	RenderObj->ShowFlag = EShowFlag::All;
-
-	return RenderObj;
+	RenderObjs.push_back(renderObj);
 }
 
-void ULineBatchComponent::UpdateRenderObject()
+void ULineBatchComponent::UpdateRenderObjects()
 {
-	LineRenderObject* LineRO = static_cast<LineRenderObject*>(RenderObj);
+	LineRenderObject* LineRO = static_cast<LineRenderObject*>(RenderObjs[0]);
 	LineRO->LineVertices.clear();
 
 	uint32 CurrentShowFlags = GetWorld().GetRenderer()->GetShowFlags();
@@ -57,9 +56,7 @@ void ULineBatchComponent::UpdateRenderObject()
 
 void ULineBatchComponent::DrawLine(const FVector& Start, const FVector& End, const FColor& Color, uint8_t DepthPriority, float Thickness, float LifeTime, EShowFlag Type)
 {
-	// 구조체를 생성하여 배열에 추가 (언리얼의 BatchedLines.Add() 역할)
 	BatchedLines.emplace_back(Start, End, Color, Thickness, LifeTime, DepthPriority, Type);
-	//UE_LOG("[System] Line data added to LineBatchComponent. (Total: %d)", BatchedLines.size());
 }
 
 REGISTER_CLASS(ULineBatchComponent)

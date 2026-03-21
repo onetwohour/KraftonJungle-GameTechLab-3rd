@@ -1,4 +1,6 @@
 ﻿#include "Picker.h"
+#include "World.h"
+#include "Renderer/Renderer.h"
 #include "Component/CameraComponent.h"
 #include "Component/PrimitiveComponent.h"
 #include "Component/GizmoComponent.h"
@@ -8,6 +10,7 @@
 #include "Scene.h"
 #include "Math/Vector4.h"
 #include "Logger.h"
+
 #include <algorithm>
 
 UPicker::UPicker()
@@ -21,14 +24,19 @@ UPicker::~UPicker()
 void UPicker::Pick(int ScreenX, int ScreenY, UScene* Scene)
 {
 	Ray ray = CameraPtr->ScreenPointToRay(ScreenX, ScreenY);
+	URenderer* Renderer = GetWorld().GetRenderer();
+	uint32 ShowFlags = Renderer->GetShowFlags();
 
 	UGizmoComponent* controller = Gizmo::GetInstance().GetController();
-	if (controller)
+
+	bool bIsGizmoVisible = (ShowFlags & (uint32)EShowFlag::Gizmo);
+
+	if (controller && bIsGizmoVisible)
 	{
 		GizmoControllerAxis selectedAxis = controller->TryPick(ray);
 		if (selectedAxis != GizmoControllerAxis::None)
 		{
-			controller->SetAxis(selectedAxis);
+			controller->CurrentAxis = selectedAxis;
 			controller->BeginDrag(ray);
 			return;
 		}
@@ -39,7 +47,10 @@ void UPicker::Pick(int ScreenX, int ScreenY, UScene* Scene)
 	for (USceneComponent* sc : Scene->SceneComponents)
 	{
 		UPrimitiveComponent* Comp = Cast<UPrimitiveComponent>(sc);
-		if (Comp == nullptr || !(Comp->Pickable))
+		if (Comp == nullptr || !(Comp->Pickable) || !(Comp->bIsVisible))
+			continue;
+
+		if (!(ShowFlags & (uint32)EShowFlag::StaticMesh))
 			continue;
 
 		float Distance = 0.f;

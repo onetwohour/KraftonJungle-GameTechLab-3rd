@@ -18,17 +18,8 @@ void UAxisComp::Update(float DeltaTime)
 {
 }
 
-RenderObject* UAxisComp::CreateRenderObject()
+void UAxisComp::CreateRenderObjects()
 {
-	RenderObj = UPrimitiveComponent::CreateRenderObject();
-
-	if (RenderObj == nullptr)
-		return nullptr;
-
-	RenderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_LINELIST;
-	Pickable = false;
-
-	return RenderObj;
 }
 
 REGISTER_CLASS(UAxisComp);

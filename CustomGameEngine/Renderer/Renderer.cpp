@@ -5,6 +5,7 @@
 #include "ResourceManager.h"
 #include "EngineStatics.h"
 #include "Viewport.h"
+#include "Editor/Editor.h"
 
 void URenderer::Create(HWND hWindow) {
 	CreateDeviceAndSwapChain(hWindow);
@@ -19,6 +20,8 @@ void URenderer::Create(HWND hWindow) {
 	CreateFontResources();
 
 	FViewport::OnResizeDelegate.AddRaw(this, &URenderer::OnResize);
+	Editor::OnEditorConfigLoaded.AddRaw(this, &URenderer::ApplyConfig);
+	Editor::OnEditorConfigSaveReady.AddRaw(this, &URenderer::GatherConfig);
 }
 
 void URenderer::CreateDeviceAndSwapChain(HWND hWindow) {
@@ -216,7 +219,6 @@ void URenderer::OnResize(int32 Width, int32 Height)
 {
 	if (!Device || !SwapChain) return;
 
-
 	DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
 	ReleaseFrameBuffer();
 
@@ -385,40 +387,52 @@ void URenderer::RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* 
 
 	FVector camPosition = camera->GetRelativeLocation();
 
-	float GridSize = 10.0f; // ImGui 붙여서 조절
-	int halfLineCount = 50;
-	float currentRadisu = halfLineCount * GridSize;
+	float GridRadius = 500.0f;
+
+	if(gridSize <= 5.0f) gridSize = 5.0f;
+
+	int halfLineCount = static_cast<int>(GridRadius / gridSize);
+
+	float ActualRadius = halfLineCount * gridSize;
 
 	FGridConstant GridConst;
 	GridConst.CameraPos[0] = camPosition.x;
 	GridConst.CameraPos[1] = camPosition.y;
 	GridConst.CameraPos[2] = camPosition.z;
-	GridConst.GridRadius = currentRadisu;
+	GridConst.GridRadius = ActualRadius;
 
 	FGridConstantBuffer.Update(DeviceContext.Get(), &GridConst, sizeof(FGridConstant));
 	FGridConstantBuffer.Bind(DeviceContext.Get());
 
-	float snappedX = std::floor(camPosition.x / GridSize) * GridSize;
-	float snappedY = std::floor(camPosition.y / GridSize) * GridSize;
+	float snappedX = std::floor(camPosition.x / gridSize) * gridSize;
+	float snappedY = std::floor(camPosition.y / gridSize) * gridSize;
+
+	FColor color = FColor(0.5f, 0.5f, 0.5f, 0.5f);
 
 	for (int i = -halfLineCount; i <= halfLineCount; ++i)
 	{
 		// 1. 가로선 (X축 평행선)
-		float currentY = snappedY + (i * GridSize);
-		FVector StartX(snappedX - GridConst.GridRadius, currentY, 0.0f);
-		FVector EndX(snappedX + GridConst.GridRadius, currentY, 0.0f);
+		float currentY = snappedY + (i * gridSize);
+		FVector StartX(snappedX - ActualRadius, currentY, 0.0f);
+		FVector EndX(snappedX + ActualRadius, currentY, 0.0f);
 
-		// 원점(Y=0)을 지나는 선은 빨간색, 나머지는 회색
-		FColor colorX = FColor(0.5f, 0.5f, 0.5f, 1.0f);
-		GetWorld().DrawDebugLine(StartX, EndX, colorX, false, 0.0f, 0, 1.0f, EShowFlag::Grid);
+		GetWorld().DrawDebugLine(StartX, EndX, color, false, 0.0f, 0, 1.0f, EShowFlag::Grid);
 
 		// 2. 세로선 (Y축 평행선)
-		float currentX = snappedX + (i * GridSize);
-		FVector StartY(currentX, snappedY - GridConst.GridRadius, 0.0f);
-		FVector EndY(currentX, snappedY + GridConst.GridRadius, 0.0f);
+		float currentX = snappedX + (i * gridSize);
+		FVector StartY(currentX, snappedY - ActualRadius, 0.0f);
+		FVector EndY(currentX, snappedY + ActualRadius, 0.0f);
 
-		// 원점(X=0)을 지나는 선은 초록색, 나머지는 회색
-		FColor colorY = FColor(0.5f, 0.5f, 0.5f, 1.0f);
-		GetWorld().DrawDebugLine(StartY, EndY, colorY, false, 0.0f, 0, 1.0f, EShowFlag::Grid);
+		GetWorld().DrawDebugLine(StartY, EndY, color, false, 0.0f, 0, 1.0f, EShowFlag::Grid);
 	}
+}
+
+void URenderer::ApplyConfig(const EditorConfig& config)
+{
+	gridSize = config.GridSize;
+}
+
+void URenderer::GatherConfig(EditorConfig& config)
+{
+	config.GridSize = gridSize;
 }

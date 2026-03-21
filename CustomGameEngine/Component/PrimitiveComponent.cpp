@@ -9,8 +9,11 @@ UPrimitiveComponent::UPrimitiveComponent()
 
 UPrimitiveComponent::~UPrimitiveComponent()
 {
-	if (RenderObj != nullptr)
-		delete RenderObj;
+	for (auto& renderObj : RenderObjs)
+	{
+		if (renderObj != nullptr)
+			delete renderObj;
+	}
 }
 
 EPrimitiveType UPrimitiveComponent::GetType()
@@ -49,13 +52,16 @@ void UPrimitiveComponent::SetRelativeQuaternion(FQuat newQuat)
 
 void UPrimitiveComponent::OnComponentAdded()
 {
-	auto RenderObj = CreateRenderObject();
-	if (RenderObj != nullptr)
-		FLevel::GetInstance().RegisterRenderObject(RenderObj);
+	CreateRenderObjects();
+	
+	for (auto& renderObj : RenderObjs)
+		FLevel::GetInstance().RegisterRenderObject(renderObj);
 }
 
 void UPrimitiveComponent::Update(float DeltaTime)
 {
+	if (!this->bIsVisible) return;
+	
 	TArray<FVector> corners = WorldBoundingBox.GetCorners();
 
 	GetWorld().DrawDebugLine(corners[0], corners[1], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
@@ -76,43 +82,66 @@ void UPrimitiveComponent::Update(float DeltaTime)
 	GetWorld().DrawDebugLine(corners[3], corners[7], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
 }
 
-RenderObject* UPrimitiveComponent::CreateRenderObject()
+void UPrimitiveComponent::CreateRenderObjects()
 {
 	if (VResource == nullptr)
-		return nullptr;
+		return;
 
-	RenderObj = new RenderObject();
+	RenderObject* renderObj = new RenderObject();
 	ResourceManager* RM = ResourceManager::GetInstance();
-	RenderObj->Geometry = this->VResource;
-	RenderObj->Material = &RM->GetMaterial(L"Shader/ShaderW0.hlsl");
-	UpdateRenderObject();
-	return RenderObj;
+	renderObj->Geometry = this->VResource;
+	renderObj->Material = &RM->GetMaterial(L"Shader/ShaderW0.hlsl");
+
+	RenderObjs.push_back(renderObj);
+	UpdateRenderObjects();
 }
 
-void UPrimitiveComponent::UpdateRenderObject()
+void UPrimitiveComponent::UpdateRenderObjects()
 {
-	RenderObj->World = GetRelativeMatrix();
-	RenderObj->bIsSelected = bIsSelected;
-	RenderObj->bIsVisible = this->bIsVisible;
+	for (auto& renderObj : RenderObjs)
+	{
+		if (renderObj == nullptr)
+			continue;
+
+		renderObj->bIsDirty = false;
+		renderObj->World = GetRelativeMatrix();
+		renderObj->bIsSelected = bIsSelected;
+		renderObj->bIsVisible = this->bIsVisible;
+	}
 
 	WorldBoundingBox = LocalBoundingBox.Transform(GetRelativeMatrix());
 }
 
-RenderObject* UPrimitiveComponent::GetRenderObject()
+const TArray<RenderObject*>& UPrimitiveComponent::GetRenderObjects()
 {
-	return RenderObj;
+	return RenderObjs;
 }
 
 void UPrimitiveComponent::MarkRenderStateDirty()
 {
-	if (RenderObj != nullptr)
-		RenderObj->bIsDirty = true;
+	for (auto& renderObj : RenderObjs)
+	{
+		if (renderObj != nullptr)
+			renderObj->bIsDirty = true;
+	}
+}
+
+void UPrimitiveComponent::MarkRenderStateDirty(int index)
+{
+	if (index >= 0 && index < RenderObjs.size() && RenderObjs[index] != nullptr)
+	{
+		RenderObjs[index]->bIsDirty = true;
+	}
 }
 
 void UPrimitiveComponent::ResolveRenderStateDirty()
 {
-	UpdateRenderObject();
-	RenderObj->bIsDirty = false;
+	UpdateRenderObjects();
+	for (auto& renderObj : RenderObjs)
+	{
+		if (renderObj != nullptr)
+			renderObj->bIsDirty = false;
+	}
 }
 
 json::JSON UPrimitiveComponent::Serialize()
@@ -159,7 +188,5 @@ void UPrimitiveComponent::Deserialize(json::JSON jsonObj)
 	else if (jsonObj["Type"].ToString() == "ParticleSubUV")
 		type = EPrimitiveType::ParticleSubUV;
 }
-
-
 
 REGISTER_CLASS(UPrimitiveComponent);

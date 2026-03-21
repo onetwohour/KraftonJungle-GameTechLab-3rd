@@ -27,10 +27,12 @@ void EditorSceneManager::Draw()
 			{
 				if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(s))
 				{
-					if (prim->GetRenderObject())
-					{
-						prim->GetRenderObject()->bIsDirty = true;
-					}
+					prim->MarkRenderStateDirty();
+				}
+
+				if (!s->bIsVisible && editor->GetSelectedComponent() == s)
+				{
+					editor->SelectComponent(nullptr);
 				}
 			}
 

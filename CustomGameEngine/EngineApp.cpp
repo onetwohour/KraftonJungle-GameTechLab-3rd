@@ -78,10 +78,12 @@ void EngineApp::EnsureUUIDTextBatch()
 	UUIDTextBatch->SetRelativeRotation(FRotator());
 	UUIDTextBatch->SetRelativeScale3D(FVector::One());
 
-	if (UUIDTextBatch->GetRenderObject())
+	RenderObject* renderObj = UUIDTextBatch->GetRenderObjects()[0];
+
+	if (renderObj)
 	{
-		UUIDTextBatch->GetRenderObject()->bDepthEnabled = false;
-		UUIDTextBatch->GetRenderObject()->Color = FColor(1.f, 1.f, 1.f, 1.f);
+		renderObj->bDepthEnabled = false;
+		renderObj->Color = FColor(1.f, 1.f, 1.f, 1.f);
 	}
 }
 
@@ -104,6 +106,9 @@ void EngineApp::UpdateUUIDTextBatch()
 			for (USceneComponent* s : list)
 			{
 				if (!s)
+					continue;
+
+				if (!s->bIsVisible)
 					continue;
 
 				UPrimitiveComponent* Primitive = Cast<UPrimitiveComponent>(s);

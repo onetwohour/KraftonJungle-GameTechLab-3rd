@@ -19,7 +19,7 @@ public:
 
 	virtual void Update(float DeltaTime) override;
 	void TickComponent(float DeltaTime);
-	virtual RenderObject* CreateRenderObject() override;
+	virtual void CreateRenderObjects() override;
 private:
 	std::wstring TexturePath;
 	FSubUV SubUVData;
