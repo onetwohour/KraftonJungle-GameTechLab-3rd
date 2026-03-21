@@ -2,6 +2,7 @@
 
 #include <windows.h>
 #include <d3d11.h>
+#include "MulticastDelegate.h"
 
 struct EditorControlPanel;
 struct EditorConsole;
@@ -13,6 +14,9 @@ class USceneComponent;
 class UCameraComponent;
 class URenderer;
 class EditorConfig;
+
+DECLARE_MULTICAST_DELEGATE(FOnEditorConfigLoaded, const EditorConfig&);
+DECLARE_MULTICAST_DELEGATE(FOnEditorConfigSaveReady, EditorConfig&);
 
 class Editor
 {
@@ -58,4 +62,8 @@ private:
 	USceneComponent* SelectedComponent = nullptr;
 
 	EditorConfig* Config = nullptr;
+
+public:
+	static FOnEditorConfigLoaded OnEditorConfigLoaded;
+	static FOnEditorConfigSaveReady OnEditorConfigSaveReady;
 };

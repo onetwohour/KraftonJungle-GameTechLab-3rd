@@ -117,7 +117,7 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 
 	if (moveSpeed != camera->MoveSpeed || rotateSensitivity != camera->RotateSensitivity)
 	{
-		EventManager::Invoke("EditorConfigChanged");
+		editor->SaveEditorConfig();
 	}
 
 	ImGui::Separator();
