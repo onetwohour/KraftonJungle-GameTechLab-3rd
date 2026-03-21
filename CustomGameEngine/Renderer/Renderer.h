@@ -33,6 +33,7 @@ public:
 	TComPtr<ID3D11SamplerState> FontSampler = nullptr;
 
 	TComPtr<ID3D11BlendState> BlendState = nullptr;
+	TComPtr<ID3D11BlendState> BlendStateAlpha = nullptr;
 
 	FLOAT ClearColor[4] = { 0.025f, 0.025f, 0.025f, 1.0f };
 	D3D11_VIEWPORT ViewportInfo;
@@ -57,7 +58,7 @@ public:
 	void Release();
 
 	void SwapBuffer();
-	void OnResize(UINT Width, UINT Height);
+	void OnResize(int32 Width, int32 Height);
 
 public:
 

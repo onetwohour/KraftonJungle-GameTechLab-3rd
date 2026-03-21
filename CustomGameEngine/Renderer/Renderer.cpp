@@ -4,9 +4,7 @@
 #include "World.h"
 #include "ResourceManager.h"
 #include "EngineStatics.h"
-
-//임시
-#include "World.h"
+#include "Viewport.h"
 
 void URenderer::Create(HWND hWindow) {
 	CreateDeviceAndSwapChain(hWindow);
@@ -19,6 +17,8 @@ void URenderer::Create(HWND hWindow) {
 
 	CreateConstantBuffer();
 	CreateFontResources();
+
+	FViewport::OnResizeDelegate.AddRaw(this, &URenderer::OnResize);
 }
 
 void URenderer::CreateDeviceAndSwapChain(HWND hWindow) {
@@ -59,19 +59,21 @@ void URenderer::CreateBlendState()
 
 	D3D11_RENDER_TARGET_BLEND_DESC& rt = desc.RenderTarget[0];
 
-	rt.BlendEnable = TRUE;
+	//rt.BlendEnable = TRUE;
+	// 불투명 상태에서의 블렌딩 설정
+	rt.BlendEnable = FALSE;
+	rt.RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+	Device->CreateBlendState(&desc, BlendState.GetAddressOf());
 
+	// 반투명 상태에서의 블렌딩 설정
+	rt.BlendEnable = TRUE;
 	rt.SrcBlend = D3D11_BLEND_SRC_ALPHA;
 	rt.DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
 	rt.BlendOp = D3D11_BLEND_OP_ADD;
-
 	rt.SrcBlendAlpha = D3D11_BLEND_ONE;
 	rt.DestBlendAlpha = D3D11_BLEND_ZERO;
 	rt.BlendOpAlpha = D3D11_BLEND_OP_ADD;
-
-	rt.RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
-
-	Device->CreateBlendState(&desc, BlendState.GetAddressOf());
+	Device->CreateBlendState(&desc, BlendStateAlpha.GetAddressOf());
 }
 
 void URenderer::ReleaseDeviceAndSwapChain() {
@@ -145,7 +147,6 @@ void URenderer::ReleaseRasterizerState() {
 void URenderer::CreateDepthStencilState() {
 	D3D11_DEPTH_STENCIL_DESC depthStencilDesc = {};
 	depthStencilDesc.DepthFunc = D3D11_COMPARISON_GREATER;
-	depthStencilDesc.DepthFunc = D3D11_COMPARISON_GREATER;
 	depthStencilDesc.StencilEnable = FALSE;
 
 	depthStencilDesc.DepthEnable = TRUE;
@@ -196,6 +197,8 @@ void URenderer::ReleaseFontResources()
 }
 
 void URenderer::Release() {
+	FViewport::OnResizeDelegate.RemoveRaw(this);
+
 	ReleaseFontResources();
 	ReleaseBlendState();
 	ReleaseDepthStencilState();
@@ -209,7 +212,7 @@ void URenderer::Release() {
 
 void URenderer::SwapBuffer() { SwapChain->Present(0, 0); }
 
-void URenderer::OnResize(UINT Width, UINT Height)
+void URenderer::OnResize(int32 Width, int32 Height)
 {
 	if (!Device || !SwapChain) return;
 
@@ -275,8 +278,7 @@ void URenderer::Render()
 	FFrameConstant FrameConst;
 	FrameConst.Projection = renderCamera->GetProjectionMatrix();
 	FrameConst.View = renderCamera->GetViewMatrix();
-	FrameConstantBuffer.Update(DeviceContext.Get(), &FrameConst, sizeof(FFrameConstant));
-	DeviceContext->OMSetDepthStencilState(DepthStencilState.Get(), 0);
+	FrameConstantBuffer.Update(DeviceContext.Get(), &FrameConst, sizeof(FFrameConstant)); 
 
 	FGridConstant GridConst;
 	FVector CamPos = renderCamera->GetRelativeLocation();
@@ -288,71 +290,79 @@ void URenderer::Render()
 	FGridConstantBuffer.Update(DeviceContext.Get(), &GridConst, sizeof(FGridConstant));
 	FGridConstantBuffer.Bind(DeviceContext.Get()); // b2 레지스터에 바인딩
 
-	TArray<RenderObject*> NormalRenderObjects;
-	TArray<RenderObject*> NoDepthRenderObjects;  
+	TArray<RenderObject*> OpaqueObjects;
+	TArray<RenderObject*> TransparentObjects;
+	TArray<RenderObject*> NoDepthRenderObjects;
 
-	FObjectConstant ObjectConst;
-	auto renderObjects = &FLevel::GetInstance().RenderObjects;
-	for (RenderObject* RenderObj : *renderObjects)
+	for (RenderObject* RenderObj : FLevel::GetInstance().RenderObjects)
 	{
-		if (RenderObj->bDepthEnabled)
-		{
-			NormalRenderObjects.push_back(RenderObj);
-		}
-		else
+		if (!RenderObj->bDepthEnabled)
 		{
 			NoDepthRenderObjects.push_back(RenderObj);
 		}
+		else if (RenderObj->bIsSelected)
+		{
+			TransparentObjects.push_back(RenderObj);
+		}
+		else
+		{
+			OpaqueObjects.push_back(RenderObj);
+		}
 	}
 
-	if (ViewModeIndex == 1)
-	{
-		DeviceContext->RSSetState(RasterizerStateWireframe.Get());
-	}
-	else
-	{
-		DeviceContext->RSSetState(RasterizerState.Get());
-	}
+	if (ViewModeIndex == 1) DeviceContext->RSSetState(RasterizerStateWireframe.Get());
+	else DeviceContext->RSSetState(RasterizerState.Get());
 
-	for (RenderObject* RenderObj : NormalRenderObjects)
+	FObjectConstant ObjectConst;
+	float blendFactor[4] = { 0, 0, 0, 0 };
+
+	// Opaque Objects Rendering: Depth Write ON, Blending OFF
+	DeviceContext->OMSetDepthStencilState(DepthStencilState.Get(), 0);
+	DeviceContext->OMSetBlendState(BlendState.Get(), blendFactor, 0xffffffff);
+
+	for (RenderObject* RenderObj : OpaqueObjects)
 	{
-		// Flag가 켜진 오브젝트만 렌더링하도록 검사
 		if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
-		
-		//Camera
+		ObjectConst.World = RenderObj->World;
+		ObjectConst.Color = RenderObj->Color;
+		ObjectConst.Color.a = 1.0f;
+		ObjectConst.bIsSelected = 0;
+		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
+		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
+	}
+
+	// Transparent Objects Rendering: Depth Write OFF, Blending ON
+	DeviceContext->OMSetDepthStencilState(DepthStencilStateNoWrite.Get(), 0);
+	DeviceContext->OMSetBlendState(BlendStateAlpha.Get(), blendFactor, 0xffffffff);
+
+	for (RenderObject* RenderObj : TransparentObjects)
+	{
+		if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
+		ObjectConst.World = RenderObj->World;
+		ObjectConst.Color = RenderObj->Color;
+		ObjectConst.Color.a = 0.5f; // 반투명도 설정
+		ObjectConst.bIsSelected = 1;
+		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
+		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
+	}
+
+	// Gizmos and other non-depth objects: Depth Test OFF, Blending ON
+	DeviceContext->OMSetDepthStencilState(DepthStencilStateNoDepth.Get(), 0);
+	DeviceContext->RSSetState(RasterizerStateNoCull.Get());
+	DeviceContext->OMSetBlendState(BlendState.Get(), blendFactor, 0xffffffff);
+
+	for (RenderObject* RenderObj : NoDepthRenderObjects)
+	{
+		if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
 		ObjectConst.World = RenderObj->World;
 		ObjectConst.Color = RenderObj->Color;
 		ObjectConst.bIsSelected = RenderObj->bIsSelected ? 1 : 0;
 		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
-
-		//GPU에 ConstantBuffer가 오브젝트마다 생기는 것을 방지하기 위해 ObjectConstantBuffer를 하나만 만들어서 매 오브젝트마다 업데이트해서 사용.
-		if (RenderObj->Render(DeviceContext.Get()));
-			UEngineStatics::TotalDrawCalls++;
+		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
 	}
 
-	if (!NoDepthRenderObjects.empty())
-	{
-		DeviceContext->ClearDepthStencilView(DepthStencilView.Get(), D3D11_CLEAR_DEPTH, 0.0f, 0);
-		DeviceContext->OMSetDepthStencilState(DepthStencilStateNoDepth.Get(), 0);
-		DeviceContext->RSSetState(RasterizerStateNoCull.Get());
+	DeviceContext->RSSetState(RasterizerState.Get());
 
-		for (RenderObject* RenderObj : NoDepthRenderObjects)
-		{
-			// Flag가 켜진 오브젝트만 렌더링하도록 검사
-			if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
-			
-			ObjectConst.World = RenderObj->World;
-			ObjectConst.Color = RenderObj->Color;
-			ObjectConst.bIsSelected = RenderObj->bIsSelected ? 1 : 0;
-			ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
-			
-			if (RenderObj->Render(DeviceContext.Get()))
-				UEngineStatics::TotalDrawCalls++;
-		}
-
-		DeviceContext->RSSetState(RasterizerState.Get());
-	}
-	
 	//RenderLineBatch(GetWorld().GetLineBatcher(false, 0));
 
 	// ClearRenderObjects();

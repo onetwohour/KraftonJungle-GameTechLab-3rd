@@ -160,9 +160,9 @@
     <ClInclude Include="Editor\Gizmo\GizmoTranslationControlStrategy.h" />
     <ClInclude Include="Editor\Picker.h" />
     <ClInclude Include="EngineApp.h" />
+    <ClInclude Include="MulticastDelegate.h" />
     <ClInclude Include="Renderer\LineRenderObject.h" />
     <ClInclude Include="Math\Color.h" />
-    <ClInclude Include="EventManager.h" />
     <ClInclude Include="fifo_map.hpp" />
     <ClInclude Include="Math\Matrix.h" />
     <ClInclude Include="Math\Quaternion.h" />
@@ -239,7 +239,6 @@
     <ClCompile Include="EngineApp.cpp" />
     <ClCompile Include="Renderer\LineRenderObject.cpp" />
     <ClCompile Include="Math\Color.cpp" />
-    <ClCompile Include="EventManager.cpp" />
     <ClCompile Include="Math\Matrix.cpp" />
     <ClCompile Include="Math\Quaternion.cpp" />
     <ClCompile Include="Math\Vector.cpp" />
@@ -270,6 +269,8 @@
     <ClCompile Include="TimerManager.cpp" />
     <ClCompile Include="EngineStatics.cpp" />
     <ClCompile Include="Object.cpp" />
+    <ClCompile Include="Viewport.cpp" />
+    <ClCompile Include="Viewport.h" />
     <ClCompile Include="World.cpp" />
   </ItemGroup>
   <ItemGroup>

@@ -41,6 +41,12 @@ void UPrimitiveComponent::SetRelativeScale3D(const FVector& newScale)
 	MarkRenderStateDirty();
 }
 
+void UPrimitiveComponent::SetRelativeQuaternion(FQuat newQuat)
+{
+	USceneComponent::SetRelativeQuaternion(newQuat);
+	MarkRenderStateDirty();
+}
+
 void UPrimitiveComponent::OnComponentAdded()
 {
 	auto RenderObj = CreateRenderObject();
@@ -50,6 +56,24 @@ void UPrimitiveComponent::OnComponentAdded()
 
 void UPrimitiveComponent::Update(float DeltaTime)
 {
+	TArray<FVector> corners = WorldBoundingBox.GetCorners();
+
+	GetWorld().DrawDebugLine(corners[0], corners[1], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
+	GetWorld().DrawDebugLine(corners[1], corners[3], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
+	GetWorld().DrawDebugLine(corners[3], corners[2], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
+	GetWorld().DrawDebugLine(corners[2], corners[0], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
+
+	// 2. 천장면 (Top)
+	GetWorld().DrawDebugLine(corners[4], corners[5], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
+	GetWorld().DrawDebugLine(corners[5], corners[7], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
+	GetWorld().DrawDebugLine(corners[7], corners[6], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
+	GetWorld().DrawDebugLine(corners[6], corners[4], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
+
+	// 3. 기둥 (Verticals)
+	GetWorld().DrawDebugLine(corners[0], corners[4], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
+	GetWorld().DrawDebugLine(corners[1], corners[5], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
+	GetWorld().DrawDebugLine(corners[2], corners[6], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
+	GetWorld().DrawDebugLine(corners[3], corners[7], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
 }
 
 RenderObject* UPrimitiveComponent::CreateRenderObject()
@@ -71,27 +95,6 @@ void UPrimitiveComponent::UpdateRenderObject()
 	RenderObj->bIsSelected = bIsSelected;
 
 	WorldBoundingBox = LocalBoundingBox.Transform(GetRelativeMatrix());
-
-	TArray<FVector> corners = WorldBoundingBox.GetCorners();
-
-	GetWorld().DrawDebugLine(corners[0], corners[1], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
-	GetWorld().DrawDebugLine(corners[1], corners[3], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
-	GetWorld().DrawDebugLine(corners[3], corners[2], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
-	GetWorld().DrawDebugLine(corners[2], corners[0], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
-
-	// 2. 천장면 (Top)
-	GetWorld().DrawDebugLine(corners[4], corners[5], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
-	GetWorld().DrawDebugLine(corners[5], corners[7], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
-	GetWorld().DrawDebugLine(corners[7], corners[6], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
-	GetWorld().DrawDebugLine(corners[6], corners[4], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
-
-	// 3. 기둥 (Verticals)
-	GetWorld().DrawDebugLine(corners[0], corners[4], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
-	GetWorld().DrawDebugLine(corners[1], corners[5], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
-	GetWorld().DrawDebugLine(corners[2], corners[6], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
-	GetWorld().DrawDebugLine(corners[3], corners[7], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
-
-	UE_LOG("Updated Render Object for Primitive Component with UUID = %d\n", UUID);
 }
 
 RenderObject* UPrimitiveComponent::GetRenderObject()

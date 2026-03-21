@@ -8,6 +8,8 @@
 #include "World.h"
 #include "TimerManager.h"
 #include "Logger.h"
+#include "Viewport.h"
+#include "Editor/Editor.h"
 #include <algorithm>
 
 UCameraComponent* UCameraComponent::mainCamera = nullptr;
@@ -17,11 +19,19 @@ UCameraComponent::UCameraComponent() : io(ImGui::GetIO())
 	if (mainCamera != nullptr)
 		UE_LOG("2 or more camera exist at the same time!\n");
 	mainCamera = this;
+
+	FViewport::OnResizeDelegate.AddRaw(this, &UCameraComponent::OnResize);
+	Editor::OnEditorConfigLoaded.AddRaw(this, &UCameraComponent::ApplyConfig);
+	Editor::OnEditorConfigSaveReady.AddRaw(this, &UCameraComponent::GatherConfig);
 }
 
 UCameraComponent::~UCameraComponent() {
 	if (mainCamera == this)
 		mainCamera = nullptr;
+
+	FViewport::OnResizeDelegate.RemoveRaw(this);
+	Editor::OnEditorConfigLoaded.RemoveRaw(this);
+	Editor::OnEditorConfigSaveReady.RemoveRaw(this);
 }
 
 UCameraComponent* UCameraComponent::GetMainCamera()
@@ -97,12 +107,6 @@ void UCameraComponent::OnResize(int NewWidth, int NewHeight) {
 	ScreenHeight = static_cast<float>(NewHeight);
 	AspectRatio = static_cast<float>(NewWidth) / static_cast<float>(NewHeight);
 }
-
-//void UCamera::ChangePerpective(EProjectionType NewType)
-//{
-//	ProjectionType = NewType;
-//	bIsDirty = true;
-//}
 
 void UCameraComponent::Update(float deltaTime) {
 	HandleCameraMove(deltaTime);
@@ -183,6 +187,18 @@ Ray UCameraComponent::ScreenPointToRay(int x, int y)
 	FVector NearWorld = FVector(NearWorld4.x, NearWorld4.y, NearWorld4.z);
 	FVector FarWorld = FVector(FarWorld4.x, FarWorld4.y, FarWorld4.z);
 	return Ray(NearWorld, FarWorld - NearWorld);
+}
+
+void UCameraComponent::ApplyConfig(const EditorConfig& config)
+{
+	MoveSpeed = config.CameraMoveSpeed;
+	RotateSensitivity = config.CameraRotationSpeed;
+}
+
+void UCameraComponent::GatherConfig(EditorConfig& config)
+{
+	config.CameraMoveSpeed = MoveSpeed;
+	config.CameraRotationSpeed = RotateSensitivity;
 }
 
 REGISTER_CLASS(UCameraComponent);
