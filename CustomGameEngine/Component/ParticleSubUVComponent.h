@@ -6,7 +6,7 @@ class UParticleSubUVComp : public UPrimitiveComponent
 {
 	DECLARE_RTTI(UParticleSubUVComp, UPrimitiveComponent)
 public:
-	UParticleSubUVComp();
+	UParticleSubUVComp(const wchar_t* InTexture = nullptr);
 	virtual ~UParticleSubUVComp() override;
 
 	int32 Columns = 6;

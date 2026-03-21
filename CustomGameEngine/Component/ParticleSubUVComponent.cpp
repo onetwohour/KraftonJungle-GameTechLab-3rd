@@ -4,7 +4,7 @@
 #include "World.h"
 #include "Renderer/Renderer.h"
 
-UParticleSubUVComp::UParticleSubUVComp()
+UParticleSubUVComp::UParticleSubUVComp(const wchar_t* InTexture)
 {
 	type = EPrimitiveType::ParticleSubUV;
 	ResourceManager* RM = ResourceManager::GetInstance();
@@ -12,10 +12,16 @@ UParticleSubUVComp::UParticleSubUVComp()
 
 	LocalBoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
 	Name = FName("ParticleSubUV");
+    SetTexture(InTexture);
 }
 
 UParticleSubUVComp::~UParticleSubUVComp()
 {
+    if (RenderObj != nullptr)
+    {
+        delete RenderObj;
+        RenderObj = nullptr;
+    }
 }
 
 void UParticleSubUVComp::SetTexture(const wchar_t* path)
@@ -47,8 +53,7 @@ RenderObject* UParticleSubUVComp::CreateRenderObject()
         return nullptr;
 
     ResourceManager* RM = ResourceManager::GetInstance();
-
-    RenderObject* RenderObj = new RenderObject();
+    RenderObj = new RenderObject();
     RenderObj->Material = &RM->GetMaterial(L"Shader/ShaderSubUV.hlsl");
     RenderObj->Geometry = VResource;
     RenderObj->World = GetRelativeMatrix();
@@ -56,8 +61,7 @@ RenderObject* UParticleSubUVComp::CreateRenderObject()
 
     SubUVData.CB = &Renderer->SubUVConstantBuffer;
     SubUVData.Sampler = Renderer->FontSampler.Get();
-    //if (TexturePath)
-    SubUVData.SRV = ResourceManager::GetInstance()->LoadTextureSRV(L"Explosion.PNG");
+    SubUVData.SRV = ResourceManager::GetInstance()->LoadTextureSRV(TexturePath);
     RenderObj->SubUV = &SubUVData;
 
     return RenderObj;

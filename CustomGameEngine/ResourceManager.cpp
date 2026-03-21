@@ -466,6 +466,9 @@ TArray<uint32> ResourceManager::CreateConeIndices(int sliceCount)
 
 ID3D11ShaderResourceView* ResourceManager::LoadTextureSRV(const wchar_t* path)
 {
+	if (!path || path[0] == L'\0')
+		return nullptr;
+
 	DirectX::TexMetadata Metadata;
 	DirectX::ScratchImage Image;
 	ID3D11ShaderResourceView* SRV = nullptr;
