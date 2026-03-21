@@ -70,34 +70,36 @@ void TextRenderObject::AppendText(const FTextEntry& Entry, const FVector& Right,
 
     TArray<uint32> codepoints = DecodeUTF8(Entry.Text);
 
-    float TotalWidth = 0.0f;
+    TArray<float> TotalWidth = { 0.0f };
     for (uint32 cp : codepoints)
     {
         if (cp == '\n')
-            break;
+            TotalWidth.push_back(0.0f);
 
         auto It = GlyphMap.Regions.find(cp);
         if (It == GlyphMap.Regions.end())
         {
-            TotalWidth += LineHeight * 0.5f;
+            TotalWidth[TotalWidth.size() - 1] += LineHeight * 0.5f;
             continue;
         }
 
         const FAtlasRegion& Region = It->second;
-        TotalWidth += Region.advanceX * PixelToWorldX;
+        TotalWidth[TotalWidth.size() - 1] += Region.advanceX * PixelToWorldX;
     }
 
-    const FVector BaseOrigin = Entry.Position - LocalRight * (TotalWidth * 0.5f);
+    const FVector BaseOrigin = Entry.Position;
 
     float CursorX = 0.0f;
     float CursorY = 0.0f;
+    uint32 LineNum = 0;
 
     for (uint32 cp : codepoints)
     {
         if (cp == '\n')
         {
             CursorX = 0.0f;
-            CursorY -= LineHeight;
+            CursorY += LineHeight;
+            ++LineNum;
             continue;
         }
 
@@ -127,7 +129,8 @@ void TextRenderObject::AppendText(const FTextEntry& Entry, const FVector& Right,
             const FVector Center =
                 BaseOrigin
                 + LocalRight * (CursorX + BearingX + GlyphWidth * 0.5f)
-                + LocalUp * (CursorY - BearingY - GlyphHeight * 0.5f);
+                + LocalUp * (CursorY - BearingY - GlyphHeight * 0.5f)
+                - LocalRight * (TotalWidth[LineNum] * 0.5f);;
 
             AppendGlyphQuad(Center, GlyphWidth, GlyphHeight, U0, V0, U1, V1, LocalRight, LocalUp);
 
