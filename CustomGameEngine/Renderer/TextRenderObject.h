@@ -41,9 +41,13 @@ private:
     ID3D11DeviceContext* DeviceContext = nullptr;
 
     TArray<FVertexFont> Vertices;
+    TArray<uint32> Indices;
     TComPtr<ID3D11Buffer> DynamicVertexBuffer;
+    TComPtr<ID3D11Buffer> DynamicIndexBuffer;
+    UINT IndexCount = 0;
     UINT VertexCount = 0;
 	FDynamicFontAtlas* FontAtlas = nullptr;
-
-    static constexpr UINT MaxVertices = 65536;
+    
+    static constexpr UINT MaxQuads = 16384;
+    static constexpr UINT MaxVertices = MaxQuads * 4;
 };
