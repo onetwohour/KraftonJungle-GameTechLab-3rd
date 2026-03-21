@@ -244,11 +244,21 @@ void EngineApp::Run()
 
 		TimerManager::GetInstance().Tick();
 		InputManager::GetInstance().Update();
+
 		float TempDelta = globalTimer->GetDeltaTime();
 
 		ImGuiIO& io = ImGui::GetIO();
 
 		FVector Mouse = InputManager::GetInstance().MousePos;
+		
+		if (InputManager::GetInstance().IsKeyDown('1'))
+		{
+			Renderer->SetViewMode(0);
+		}
+		if (InputManager::GetInstance().IsKeyDown('2'))
+		{
+			Renderer->SetViewMode(1);
+		}
 		if (!io.WantCaptureMouse && InputManager::GetInstance().IsKeyDown(VK_LBUTTON))
 		{
 			Picker->Pick(Mouse.x, Mouse.y, GetWorld().GetActiveScene());
