@@ -137,6 +137,9 @@ json::JSON UPrimitiveComponent::Serialize()
 	case EPrimitiveType::Text:
 		jsonObj["Type"] = "Text";
 		break;
+	case EPrimitiveType::ParticleSubUV:
+		jsonObj["Type"] = "ParticleSubUV";
+		break;
 	}
 	return jsonObj;
 }
@@ -155,6 +158,8 @@ void UPrimitiveComponent::Deserialize(json::JSON jsonObj)
 		type = EPrimitiveType::Plane;
 	else if (jsonObj["Type"].ToString() == "Text")
 		type = EPrimitiveType::Text;
+	else if (jsonObj["Type"].ToString() == "ParticleSubUV")
+		type = EPrimitiveType::ParticleSubUV;
 }
 
 

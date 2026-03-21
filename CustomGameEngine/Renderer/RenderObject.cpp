@@ -1,6 +1,7 @@
 ﻿#include "RenderObject.h"
 #include "Geometry.h"
 #include "Material.h"
+#include "SubUV.h"
 
 bool RenderObject::Render(ID3D11DeviceContext* Context)
 {
@@ -8,6 +9,8 @@ bool RenderObject::Render(ID3D11DeviceContext* Context)
 
 	Material->BindShaders(Context);
 	Geometry->BindBuffers(Context);
+
+	if (SubUV) SubUV->Bind(Context);
 
 	Context->IASetPrimitiveTopology(PrimitiveTopology);
 	

@@ -83,10 +83,16 @@ public:
 		float CameraPos[3];
 		float GridRadius;
 	};
+	struct FSubUVConstant
+	{
+		float UVOffset[2];
+		float UVScale[2];
+	};
 
 	FConstantBuffer FrameConstantBuffer; //View Proj
 	FConstantBuffer ObjectConstantBuffer; //World
 	FConstantBuffer FGridConstantBuffer;
+	FConstantBuffer SubUVConstantBuffer;
 
 
 public:

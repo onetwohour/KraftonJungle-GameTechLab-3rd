@@ -7,6 +7,7 @@
 
 struct FMaterial;
 struct FGeometry;
+struct FSubUV;
 
 struct RenderObject
 {
@@ -23,6 +24,7 @@ public:
 	EShowFlag ShowFlag = EShowFlag::StaticMesh;
 
 	//Texture
+	FSubUV* SubUV = nullptr;
 
 	bool bIsSelected = false;
 	bool bDepthEnabled = true;

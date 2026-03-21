@@ -1,8 +1,14 @@
-#pragma once
+Ôªø#pragma once
 
-// ¡§¡° ±∏¡∂√º º±æ
+// Ï†ïÏ†ê Íµ¨Ï°∞Ï≤¥ ÏÑ†Ïñ∏
 struct FVertexSimple
 {
     float x, y, z;    // Position
     float r, g, b, a; // Color
+};
+
+struct FVertexTex
+{
+    float x, y, z;
+    float u, v;
 };
