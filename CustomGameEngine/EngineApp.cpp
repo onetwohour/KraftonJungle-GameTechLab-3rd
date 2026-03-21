@@ -101,8 +101,12 @@ void EngineApp::UpdateUUIDTextBatch()
 		return;
 
 	const bool bShowUUID = EditorInst->GetConfig()->bShowUUID;
+	const bool bShowText = EditorInst->GetConfig()->bShowText;
 
-	if (!bShowUUID)
+	static bool bPrevShowUUID = bShowUUID;
+	static bool bPrevShowText = bShowText;
+
+	if (!bShowUUID && !bShowText)
 	{
 		if (bWasShowingUUID)
 		{
@@ -111,6 +115,8 @@ void EngineApp::UpdateUUIDTextBatch()
 			bWasShowingUUID = false;
 		}
 		UUIDTextBatch->PrepareForRender();
+		bPrevShowUUID = bShowUUID;
+		bPrevShowText = bShowText;
 		return;
 	}
 
@@ -120,12 +126,9 @@ void EngineApp::UpdateUUIDTextBatch()
 	{
 		for (USceneComponent* s : activeScene->SceneComponents)
 		{
-			if (!s || s == UUIDTextBatch)
-				continue;
-
+			if (!s || s == UUIDTextBatch) continue;
 			UPrimitiveComponent* Primitive = Cast<UPrimitiveComponent>(s);
-			if (!Primitive)
-				continue;
+			if (!Primitive) continue;
 
 			const FBoundingBox Bbox = Primitive->GetBoundingBox();
 			FVector Position = Primitive->GetRelativeLocation();
@@ -135,15 +138,17 @@ void EngineApp::UpdateUUIDTextBatch()
 			snap.UUID      = s->UUID;
 			snap.Position  = Position;
 			snap.bIsVisible = s->bIsVisible;
-			snap.Text      = Primitive->GetText().empty()
-				? FString("UUID:") + std::to_string(s->UUID)
-				: Primitive->GetText();
+			snap.Text = Primitive->GetText();
 			NewSnapshot.push_back(snap);
 		}
 	}
 
 	// 이전 스냅샷과 비교
-	bool bDirty = !bWasShowingUUID || NewSnapshot.size() != UUIDSnapshot.size();
+	bool bDirty = !bWasShowingUUID ||
+		NewSnapshot.size() != UUIDSnapshot.size() ||
+		bShowUUID != bPrevShowUUID ||
+		bShowText != bPrevShowText;
+	
 	if (!bDirty)
 	{
 		for (size_t i = 0; i < NewSnapshot.size(); ++i)
@@ -166,24 +171,38 @@ void EngineApp::UpdateUUIDTextBatch()
 	if (bDirty)
 	{
 		UUIDTextBatch->Clear();
-		for (const FUUIDSnapshot& snap : NewSnapshot)
+		for (const FUUIDSnapshot& Snap : NewSnapshot)
 		{
-			if (!snap.bIsVisible)
-				continue;
+			if (!Snap.bIsVisible) continue;
 
-			FVector pos = snap.Position;
-			pos.z += 1.0f;
+			FString DisplayString = "";
 
-			UUIDTextBatch->Submit(
-				snap.Text,
-				FColor(1.f, 1.f, 1.f, 1.f),
-				0.8f,
-				pos,
-				FRotator(),
-				FVector::One());
+			if (bShowText && !Snap.Text.empty())
+				DisplayString = Snap.Text;
+
+			if (bShowUUID)
+			{
+				if (!DisplayString.empty()) DisplayString += "\n";
+				DisplayString += "UUID: " + std::to_string(Snap.UUID);
+			}
+
+			if (!DisplayString.empty())
+			{
+				UUIDTextBatch->Submit(
+					DisplayString,
+					FColor(1.f, 1.f, 1.f, 1.f),
+					0.8f,
+					Snap.Position + FVector(0, 0, 1.5f),
+					FRotator(),
+					FVector::One()
+				);
+			}
 		}
 		UUIDSnapshot = NewSnapshot;
 		bWasShowingUUID = true;
+
+		bPrevShowUUID = bShowUUID;
+		bPrevShowText = bShowText;
 	}
 
 	UUIDTextBatch->PrepareForRender();
@@ -312,27 +331,23 @@ void EngineApp::Run()
 		
 		if (!io.WantCaptureKeyboard)
 		{
-			if (InputManager::GetInstance().IsKeyDown('1'))
-			{
-				Renderer->SetViewMode(0);
-			}
-			if (InputManager::GetInstance().IsKeyDown('2'))
-			{
-				Renderer->SetViewMode(1);
-			}
-		}
+			if (InputManager::GetInstance().IsKeyDown('1')) Renderer->SetViewMode(0);
+			if (InputManager::GetInstance().IsKeyDown('2')) Renderer->SetViewMode(1);
 
-		if (!InputManager::GetInstance().IsKeyHold(VK_RBUTTON))
-		{
-			UGizmoComponent* GizmoController = Gizmo::GetInstance().GetController();
-			if (GizmoController)
+			if (!InputManager::GetInstance().IsKeyHold(VK_RBUTTON))
 			{
-				if (InputManager::GetInstance().IsKeyDown('W'))
-					GizmoController->SetControlStrategy(GizmoControllerType::Translation);
-				else if (InputManager::GetInstance().IsKeyDown('E'))
-					GizmoController->SetControlStrategy(GizmoControllerType::Rotation);
-				else if (InputManager::GetInstance().IsKeyDown('R'))
-					GizmoController->SetControlStrategy(GizmoControllerType::Scale);
+				UGizmoComponent* GizmoController = Gizmo::GetInstance().GetController();
+				if (GizmoController)
+				{
+					if (InputManager::GetInstance().IsKeyDown('W')) GizmoController->SetControlStrategy(GizmoControllerType::Translation);
+					else if (InputManager::GetInstance().IsKeyDown('E')) GizmoController->SetControlStrategy(GizmoControllerType::Rotation);
+					else if (InputManager::GetInstance().IsKeyDown('R')) GizmoController->SetControlStrategy(GizmoControllerType::Scale);
+					else if (InputManager::GetInstance().IsKeyDown(VK_SPACE))
+					{
+						GizmoControllerType NextType = static_cast<GizmoControllerType>((static_cast<int32>(GizmoController->GetControlStrategyType()) + 1) % static_cast<int32>(GizmoControllerType::End));
+						GizmoController->SetControlStrategy(NextType);
+					}
+				}
 			}
 		}
 

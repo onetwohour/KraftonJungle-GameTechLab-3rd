@@ -42,8 +42,8 @@ void UTextBatch::Submit(const FString& Text, const FColor& Color, float Height, 
     entry.Rotation = Rotation;
     entry.Color = Color;
     entry.Height = Height;
-    Entries.push_back(entry);
 
+    Entries.push_back(entry);
     bEntriesDirty = true;
 }
 
