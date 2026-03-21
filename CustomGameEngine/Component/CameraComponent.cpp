@@ -144,7 +144,7 @@ void UCameraComponent::HandleCameraMove(float deltaTime)
 
 			if (io.MouseWheel != 0)
 			{
-				MoveSpeed += io.MouseWheel * (MoveSpeed * 0.2f);
+				MoveSpeed += io.MouseWheel * (MoveSpeed * 0.1f);
 				MoveSpeed = (std::max)(0.1f, MoveSpeed);
 			}
 		}
@@ -170,7 +170,7 @@ void UCameraComponent::HandleCameraMove(float deltaTime)
 			FVector HorizontalForward = FVector(Direction.x, Direction.y, 0.0f).Normalize();
 
 			// 마우스를 위로 밀면(-y) 앞으로, 아래로 당기면(+y) 뒤로 이동합니다.
-			float WalkDistance = -InputManager::GetInstance().MouseDelta.y * MoveSpeed * 0.02f;
+			float WalkDistance = -InputManager::GetInstance().MouseDelta.y * MoveSpeed * 0.01f;
 
 			FVector Position = GetRelativeLocation();
 			Position = Position + (HorizontalForward * WalkDistance);

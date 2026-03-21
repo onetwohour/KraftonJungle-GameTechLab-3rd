@@ -41,17 +41,17 @@ void EditorToolbar::Draw()
 	}
 
 
-	if (ImGui::Button("Translate"))
+	if (ImGui::Button("Translate (W)"))
 	{
 		Gizmo::GetInstance().GetController()->SetControlStrategy(GizmoControllerType::Translation);
 	}
 	ImGui::SameLine();
-	if (ImGui::Button("Rotate"))
+	if (ImGui::Button("Rotate (E)"))
 	{
 		Gizmo::GetInstance().GetController()->SetControlStrategy(GizmoControllerType::Rotation);
 	}
 	ImGui::SameLine();
-	if (ImGui::Button("Scale"))
+	if (ImGui::Button("Scale (R)"))
 	{
 		Gizmo::GetInstance().GetController()->SetControlStrategy(GizmoControllerType::Scale);
 	}
