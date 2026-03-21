@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "GizmoControlStrategy.h"
+#include "GizmoHandle.h"
 #include "Math/Vector.h"
 
 class UGizmoComponent;
@@ -18,7 +19,7 @@ public:
 	virtual void Update() override;
 	virtual void UpdateRenderObjects() override;
 
-	virtual TArray<FMatrix> GetRelativeMatrices() override { return RelativeMatrices; }
+	virtual TArray<FGizmoHandle*> GetHandles() override { return TArray<FGizmoHandle*>(); }
 	virtual FString GetGeometryName() override { return "GizmoScale"; }
 
 	virtual void BeginDrag(const Ray& ray) override;

@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "GizmoControlStrategy.h"
+#include "GizmoHandle.h"
 #include "Math/Vector.h"
 #include "Math/Matrix.h"
 
@@ -19,7 +20,7 @@ public:
 	virtual void Update() override;
 	virtual void UpdateRenderObjects() override;
 
-	virtual TArray<FMatrix> GetRelativeMatrices() override { return RelativeMatrices; }
+	virtual TArray<FGizmoHandle*> GetHandles() override { return Handles; }
 	virtual FString GetGeometryName() override { return "GizmoTranslation"; }
 
 	virtual void BeginDrag(const Ray& ray) override;
@@ -29,16 +30,18 @@ public:
 	virtual void SetDrawEnable(bool bEnable) override;
 
 private:
+	FGizmoHandle* GetCurrHandle() const;
+	bool IsPlaneAxis(GizmoControllerAxis type) const;
+
+private:
 	UGizmoComponent* Controller;
 
 	TArray<FMatrix> RelativeMatrices;
 
 	FVector InitialObjectLocation;
 	FVector InitialWorldPos;
-	float InitialDragOffset = 0.0f;
+	FVector InitialDragOffset;
 
-	RenderObject* GizmoX;
-	RenderObject* GizmoY;
-	RenderObject* GizmoZ;
+	TArray<FGizmoHandle*> Handles;
 };
 

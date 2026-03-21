@@ -92,48 +92,135 @@ void ResourceManager::AddAxisMesh(ID3D11Device* Device)
 
 void ResourceManager::AddGizmoTranslationMesh(ID3D11Device* Device)
 {
-	TArray<FVertexSimple> vertices;
-	TArray<uint32> indices;
-
-	TArray<FVertexSimple> cylinderVertices = CreateCylinderVertices();
-	TArray<uint32> cylinderIndices = CreateCylinderIndices();
-
-	FMatrix cylinderScale = FMatrix::ScaleMatrix(0.05f, 0.05f, 1.0f);
-	FMatrix cylinderMatrix = cylinderScale;
-
-	for (FVertexSimple& v : cylinderVertices)
 	{
-		float px = v.x;
-		float py = v.y;
-		float pz = v.z;
+		TArray<FVertexSimple> vertices;
+		TArray<uint32> indices;
 
-		v.x = px * cylinderMatrix[0][0] + py * cylinderMatrix[1][0] + pz * cylinderMatrix[2][0] + 1.0f * cylinderMatrix[3][0];
-		v.y = px * cylinderMatrix[0][1] + py * cylinderMatrix[1][1] + pz * cylinderMatrix[2][1] + 1.0f * cylinderMatrix[3][1];
-		v.z = px * cylinderMatrix[0][2] + py * cylinderMatrix[1][2] + pz * cylinderMatrix[2][2] + 1.0f * cylinderMatrix[3][2];
+		TArray<FVertexSimple> cylinderVertices = CreateCylinderVertices();
+		TArray<uint32> cylinderIndices = CreateCylinderIndices();
+
+		FMatrix cylinderScale = FMatrix::ScaleMatrix(0.05f, 0.05f, 1.0f);
+		FMatrix cylinderMatrix = cylinderScale;
+
+		for (FVertexSimple& v : cylinderVertices)
+		{
+			float px = v.x;
+			float py = v.y;
+			float pz = v.z;
+
+			v.x = px * cylinderMatrix[0][0] + py * cylinderMatrix[1][0] + pz * cylinderMatrix[2][0] + 1.0f * cylinderMatrix[3][0];
+			v.y = px * cylinderMatrix[0][1] + py * cylinderMatrix[1][1] + pz * cylinderMatrix[2][1] + 1.0f * cylinderMatrix[3][1];
+			v.z = px * cylinderMatrix[0][2] + py * cylinderMatrix[1][2] + pz * cylinderMatrix[2][2] + 1.0f * cylinderMatrix[3][2];
+		}
+		vertices.insert(vertices.end(), cylinderVertices.begin(), cylinderVertices.end());
+		indices.insert(indices.end(), cylinderIndices.begin(), cylinderIndices.end());
+
+		uint32 indexOffset = static_cast<uint32>(vertices.size());
+
+		TArray<FVertexSimple> coneVertices = CreateConeVertices();
+		TArray<uint32> coneIndices = CreateConeIndices();
+		FMatrix coneTransform = FMatrix::TranslationMatrix(0.0f, 0.0f, 0.5f);
+		FMatrix coneScale = FMatrix::ScaleMatrix(0.2f, 0.2f, 0.2f);
+		FMatrix coneMatrix = coneScale * coneTransform;
+
+		for (FVertexSimple& v : coneVertices)
+		{
+			float px = v.x;
+			float py = v.y;
+			float pz = v.z;
+
+			v.x = px * coneMatrix[0][0] + py * coneMatrix[1][0] + pz * coneMatrix[2][0] + 1.0f * coneMatrix[3][0];
+			v.y = px * coneMatrix[0][1] + py * coneMatrix[1][1] + pz * coneMatrix[2][1] + 1.0f * coneMatrix[3][1];
+			v.z = px * coneMatrix[0][2] + py * coneMatrix[1][2] + pz * coneMatrix[2][2] + 1.0f * coneMatrix[3][2];
+		}
+		for (uint32& index : coneIndices)
+		{
+			index += indexOffset; // 인덱스 오프셋 적용
+		}
+
+		vertices.insert(vertices.end(), coneVertices.begin(), coneVertices.end());
+		indices.insert(indices.end(), coneIndices.begin(), coneIndices.end());
+
+		CreateGeometry(Device, "GizmoTranslation", vertices, indices);
 	}
-	vertices.insert(vertices.end(), cylinderVertices.begin(), cylinderVertices.end());
-	indices.insert(indices.end(), cylinderIndices.begin(), cylinderIndices.end());
-
-	TArray<FVertexSimple> coneVertices = CreateConeVertices();
-	TArray<uint32> coneIndices = CreateConeIndices();
-	FMatrix coneTransform = FMatrix::TranslationMatrix(0.0f, 0.0f, 0.5f);
-	FMatrix coneScale = FMatrix::ScaleMatrix(0.2f, 0.2f, 0.2f);
-	FMatrix coneMatrix = coneScale * coneTransform;
-
-	for (FVertexSimple& v : coneVertices)
 	{
-		float px = v.x;
-		float py = v.y;
-		float pz = v.z;
+		TArray<FVertexSimple> vertices;
+		TArray<uint32> indices;
+		uint32 indexOffset;
 
-		v.x = px * coneMatrix[0][0] + py * coneMatrix[1][0] + pz * coneMatrix[2][0] + 1.0f * coneMatrix[3][0];
-		v.y = px * coneMatrix[0][1] + py * coneMatrix[1][1] + pz * coneMatrix[2][1] + 1.0f * coneMatrix[3][1];
-		v.z = px * coneMatrix[0][2] + py * coneMatrix[1][2] + pz * coneMatrix[2][2] + 1.0f * coneMatrix[3][2];
+		{
+			TArray<FVertexSimple> cylinderVertices = CreateCylinderVertices();
+			TArray<uint32> cylinderIndices = CreateCylinderIndices();
+
+			FMatrix cylinderScale = FMatrix::ScaleMatrix(0.05f, 0.05f, 0.3f);
+			FMatrix cylinderRotation = FMatrix::RotationYMatrix(90.0f);
+			FMatrix cylinderTranslation = FMatrix::TranslationMatrix(0.15f, 0.0f, 0.3f);
+			FMatrix cylinderMatrix = cylinderScale * cylinderRotation * cylinderTranslation;
+
+			for (FVertexSimple& v : cylinderVertices)
+			{
+				float px = v.x;
+				float py = v.y;
+				float pz = v.z;
+
+				v.x = px * cylinderMatrix[0][0] + py * cylinderMatrix[1][0] + pz * cylinderMatrix[2][0] + 1.0f * cylinderMatrix[3][0];
+				v.y = px * cylinderMatrix[0][1] + py * cylinderMatrix[1][1] + pz * cylinderMatrix[2][1] + 1.0f * cylinderMatrix[3][1];
+				v.z = px * cylinderMatrix[0][2] + py * cylinderMatrix[1][2] + pz * cylinderMatrix[2][2] + 1.0f * cylinderMatrix[3][2];
+			}
+			vertices.insert(vertices.end(), cylinderVertices.begin(), cylinderVertices.end());
+			indices.insert(indices.end(), cylinderIndices.begin(), cylinderIndices.end());
+
+			indexOffset = static_cast<uint32>(vertices.size());
+		}
+		{
+			TArray<FVertexSimple> cylinderVertices = CreateCylinderVertices();
+			TArray<uint32> cylinderIndices = CreateCylinderIndices();
+
+			FMatrix cylinderScale = FMatrix::ScaleMatrix(0.05f, 0.05f, 0.3f);
+			FMatrix cylinderTranslation = FMatrix::TranslationMatrix(0.3f, 0.0f, 0.15f);
+			FMatrix cylinderMatrix = cylinderScale * cylinderTranslation;
+
+			for (FVertexSimple& v : cylinderVertices)
+			{
+				float px = v.x;
+				float py = v.y;
+				float pz = v.z;
+
+				v.x = px * cylinderMatrix[0][0] + py * cylinderMatrix[1][0] + pz * cylinderMatrix[2][0] + 1.0f * cylinderMatrix[3][0];
+				v.y = px * cylinderMatrix[0][1] + py * cylinderMatrix[1][1] + pz * cylinderMatrix[2][1] + 1.0f * cylinderMatrix[3][1];
+				v.z = px * cylinderMatrix[0][2] + py * cylinderMatrix[1][2] + pz * cylinderMatrix[2][2] + 1.0f * cylinderMatrix[3][2];
+			}
+			for (uint32& index : cylinderIndices)
+			{
+				index += indexOffset; // 인덱스 오프셋 적용
+			}
+
+			vertices.insert(vertices.end(), cylinderVertices.begin(), cylinderVertices.end());
+			indices.insert(indices.end(), cylinderIndices.begin(), cylinderIndices.end());
+		}
+
+		CreateGeometry(Device, "GizmoTranslationSquare", vertices, indices);
 	}
-	vertices.insert(vertices.end(), coneVertices.begin(), coneVertices.end());
-	indices.insert(indices.end(), coneIndices.begin(), coneIndices.end());
+	{
+		TArray<FVertexSimple> cubeVertices = CreateCubeVertices();
+		TArray<uint32> cubeIndices = CreateCubeIndices();
 
-	CreateGeometry(Device, "GizmoTranslation", vertices, indices);
+		FMatrix cubeScale = FMatrix::ScaleMatrix(0.1f, 0.1f, 0.1f);
+		FMatrix cylinderMatrix = cubeScale;
+
+		for (FVertexSimple& v : cubeVertices)
+		{
+			float px = v.x;
+			float py = v.y;
+			float pz = v.z;
+
+			v.x = px * cylinderMatrix[0][0] + py * cylinderMatrix[1][0] + pz * cylinderMatrix[2][0] + 1.0f * cylinderMatrix[3][0];
+			v.y = px * cylinderMatrix[0][1] + py * cylinderMatrix[1][1] + pz * cylinderMatrix[2][1] + 1.0f * cylinderMatrix[3][1];
+			v.z = px * cylinderMatrix[0][2] + py * cylinderMatrix[1][2] + pz * cylinderMatrix[2][2] + 1.0f * cylinderMatrix[3][2];
+		}
+
+		CreateGeometry(Device, "GizmoTranslationBox", cubeVertices, cubeIndices);
+	}
 }
 
 void ResourceManager::AddGizmoRotationMesh(ID3D11Device* Device)

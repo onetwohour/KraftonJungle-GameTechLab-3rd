@@ -12,6 +12,10 @@ enum class GizmoControllerAxis
 	X,
 	Y,
 	Z,
+	XY,
+	XZ,
+	YZ,
+	XYZ
 };
 
 enum class GizmoControllerType : int32
