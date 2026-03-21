@@ -39,7 +39,7 @@ void UPicker::Pick(int ScreenX, int ScreenY, UScene* Scene)
 	for (USceneComponent* sc : Scene->SceneComponents)
 	{
 		UPrimitiveComponent* Comp = Cast<UPrimitiveComponent>(sc);
-		if (Comp == nullptr || !(Comp->Pickable))
+		if (Comp == nullptr || !(Comp->Pickable) || !(Comp->bIsVisible))
 			continue;
 
 		float Distance = 0.f;

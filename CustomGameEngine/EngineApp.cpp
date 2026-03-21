@@ -106,6 +106,9 @@ void EngineApp::UpdateUUIDTextBatch()
 				if (!s)
 					continue;
 
+				if (!s->bIsVisible)
+					continue;
+
 				UPrimitiveComponent* Primitive = Cast<UPrimitiveComponent>(s);
 
 				if (s == UUIDTextBatch || !Primitive)
