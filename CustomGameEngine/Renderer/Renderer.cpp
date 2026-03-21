@@ -292,10 +292,8 @@ void URenderer::Render()
 	GridConst.CameraPos[1] = CamPos.y;
 	GridConst.CameraPos[2] = CamPos.z;
 	GridConst.GridRadius = 500.0f; // 페이드 아웃 반경 (원하는 대로 조절)
-	FGridConstantBuffer.Slot = 2;
 
 	FGridConstantBuffer.Update(DeviceContext.Get(), &GridConst, sizeof(FGridConstant));
-	FGridConstantBuffer.Bind(DeviceContext.Get()); // b2 레지스터에 바인딩
 
 	TArray<RenderObject*> OpaqueObjects;
 	TArray<RenderObject*> TransparentObjects;
@@ -327,7 +325,7 @@ void URenderer::Render()
 
 	// Opaque Objects Rendering: Depth Write ON, Blending OFF
 	DeviceContext->OMSetDepthStencilState(DepthStencilState.Get(), 0);
-	DeviceContext->OMSetBlendState(BlendState.Get(), blendFactor, 0xffffffff);
+	DeviceContext->OMSetBlendState(BlendStateAlpha.Get(), blendFactor, 0xffffffff); // HACK: line rendering을 위해 블렌드 스테이트는 켜둔 상태로 유지
 
 	for (RenderObject* RenderObj : OpaqueObjects)
 	{
@@ -388,22 +386,13 @@ void URenderer::RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* 
 
 	FVector camPosition = camera->GetRelativeLocation();
 
-	float GridRadius = 500.0f;
+	float GridRadius = 1000.0f;
 
 	if(gridSize <= 5.0f) gridSize = 5.0f;
 
 	int halfLineCount = static_cast<int>(GridRadius / gridSize);
 
 	float ActualRadius = halfLineCount * gridSize;
-
-	//FGridConstant GridConst;
-	//GridConst.CameraPos[0] = camPosition.x;
-	//GridConst.CameraPos[1] = camPosition.y;
-	//GridConst.CameraPos[2] = camPosition.z;
-	//GridConst.GridRadius = ActualRadius;
-
-	FGridConstantBuffer.Update(DeviceContext.Get(), &GridConst, sizeof(FGridConstant));
-	FGridConstantBuffer.Bind(DeviceContext.Get());
 
 	float snappedX = std::floor(camPosition.x / gridSize) * gridSize;
 	float snappedY = std::floor(camPosition.y / gridSize) * gridSize;
