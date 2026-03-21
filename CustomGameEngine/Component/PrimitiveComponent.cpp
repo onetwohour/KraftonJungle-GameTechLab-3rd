@@ -50,6 +50,26 @@ void UPrimitiveComponent::OnComponentAdded()
 
 void UPrimitiveComponent::Update(float DeltaTime)
 {
+}
+
+RenderObject* UPrimitiveComponent::CreateRenderObject()
+{
+	if (VResource == nullptr)
+		return nullptr;
+
+	RenderObj = new RenderObject();
+	ResourceManager* RM = ResourceManager::GetInstance();
+	RenderObj->Geometry = this->VResource;
+	RenderObj->Material = &RM->GetMaterial(L"Shader/ShaderW0.hlsl");
+	UpdateRenderObject();
+	return RenderObj;
+}
+
+void UPrimitiveComponent::UpdateRenderObject()
+{
+	RenderObj->World = GetRelativeMatrix();
+	RenderObj->bIsSelected = bIsSelected;
+
 	WorldBoundingBox = LocalBoundingBox.Transform(GetRelativeMatrix());
 
 	TArray<FVector> corners = WorldBoundingBox.GetCorners();
@@ -71,25 +91,7 @@ void UPrimitiveComponent::Update(float DeltaTime)
 	GetWorld().DrawDebugLine(corners[2], corners[6], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
 	GetWorld().DrawDebugLine(corners[3], corners[7], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f);
 
-}
-
-RenderObject* UPrimitiveComponent::CreateRenderObject()
-{
-	if (VResource == nullptr)
-		return nullptr;
-
-	RenderObj = new RenderObject();
-	ResourceManager* RM = ResourceManager::GetInstance();
-	RenderObj->Geometry = this->VResource;
-	RenderObj->Material = &RM->GetMaterial(L"Shader/ShaderW0.hlsl");
-	UpdateRenderObject();
-	return RenderObj;
-}
-
-void UPrimitiveComponent::UpdateRenderObject()
-{
-	RenderObj->World = GetRelativeMatrix();
-	RenderObj->bIsSelected = bIsSelected;
+	UE_LOG("Updated Render Object for Primitive Component with UUID = %d\n", UUID);
 }
 
 RenderObject* UPrimitiveComponent::GetRenderObject()

@@ -75,7 +75,7 @@ void UWorld::SaveScene(FString sceneName)
 
 	activeScene->NextUUID = UEngineStatics::NextUUID;
 
-	WFString wSceneName(sceneName.begin(), sceneName.end());
+	FWString wSceneName(sceneName.begin(), sceneName.end());
 
 	OPENFILENAME ofn;
 	wchar_t szFile[260] = { 0 };
@@ -100,7 +100,7 @@ void UWorld::SaveScene(FString sceneName)
 
 	if (GetSaveFileName(&ofn) == TRUE)
 	{
-		WFString filePath = ofn.lpstrFile;
+		FWString filePath = ofn.lpstrFile;
 		SerializeHelper::SaveAsJson(activeScene, filePath);
 	}
 
@@ -109,7 +109,7 @@ void UWorld::SaveScene(FString sceneName)
 
 UScene* UWorld::LoadScene()
 {
-	WFString sceneName;
+	FWString sceneName;
 
 	OPENFILENAME ofn;
 	wchar_t szFile[260] = { 0 };
