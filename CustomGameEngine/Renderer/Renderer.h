@@ -9,6 +9,8 @@
 #include "Math/Color.h"
 #include "DynamicFontAtlas.h"
 
+struct EditorConfig;
+
 class URenderer {
 public:
 	TComPtr<ID3D11Device> Device = nullptr;
@@ -115,6 +117,11 @@ public:
 
 	uint32* GetShowFlagsPtr() { return &CurrentShowFlags; }
 	uint32 GetShowFlags() const { return CurrentShowFlags; }
+
+	void ApplyConfig(const EditorConfig& config);
+	void GatherConfig(EditorConfig& config);
+
+	float gridSize = 10.0f;
 
 private:
 	int ViewModeIndex;
