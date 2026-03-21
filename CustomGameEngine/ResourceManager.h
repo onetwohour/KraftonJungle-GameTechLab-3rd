@@ -167,6 +167,7 @@ public:
 	}
 private:
 	ResourceManager() {};
+	ID3D11ShaderResourceView* CreateFallbackSRV();
 	TMap<FString, FGeometry> GeometryMap;
 	TMap<FWString, FMaterial> MaterialMap;
 	URenderer* Renderer = nullptr;

@@ -3,6 +3,7 @@
 #include "ImGui/imgui.h"
 #include "Component/PrimitiveComponent.h"	
 #include "Component/SceneComponent.h"
+#include "Component/ParticleSubUVComponent.h"
 #include "World.h"
 
 EditorPropertyPanel::EditorPropertyPanel(Editor* parent) : editor(parent)
@@ -34,6 +35,21 @@ void EditorPropertyPanel::Draw(USceneComponent* selectedComponent)
 			if (ImGui::InputText((const char*)u8"Text", Buffer, sizeof(Buffer)))
 			{
 				primitive->SetText(Buffer);
+			}
+		}
+
+		if (selectedComponent->IsA(UParticleSubUVComp::GetClass()))
+		{
+			UParticleSubUVComp* Particle = Cast<UParticleSubUVComp>(selectedComponent);
+			const wchar_t* Path = Particle->GetTexturePath();
+			char Buffer[1000] = {};size_t convertedChars = 0;
+			wcstombs_s(&convertedChars, Buffer, sizeof(Buffer), Path, _TRUNCATE);
+			if (ImGui::InputText((const char*)u8"Image Path:", Buffer, sizeof(Buffer), ImGuiInputTextFlags_EnterReturnsTrue))
+			{
+				wchar_t WBuffer[1000] = {};
+				mbstowcs_s(&convertedChars, WBuffer, sizeof(WBuffer) / sizeof(wchar_t), Buffer, _TRUNCATE);
+				if (GetFileAttributesW(WBuffer) != INVALID_FILE_ATTRIBUTES)
+					Particle->SetTexture(WBuffer);
 			}
 		}
 

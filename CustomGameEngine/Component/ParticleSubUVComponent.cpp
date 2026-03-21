@@ -26,9 +26,9 @@ UParticleSubUVComp::~UParticleSubUVComp()
 
 void UParticleSubUVComp::SetTexture(const wchar_t* path)
 {
-    TexturePath = path;
+    TexturePath = path ? path : L"";
     if (RenderObj && RenderObj->SubUV)
-        RenderObj->SubUV->SRV = ResourceManager::GetInstance()->LoadTextureSRV(path);
+        RenderObj->SubUV->SRV = ResourceManager::GetInstance()->LoadTextureSRV(TexturePath.c_str());
 }
 
 void UParticleSubUVComp::Update(float DeltaTime)
@@ -61,7 +61,7 @@ RenderObject* UParticleSubUVComp::CreateRenderObject()
 
     SubUVData.CB = &Renderer->SubUVConstantBuffer;
     SubUVData.Sampler = Renderer->FontSampler.Get();
-    SubUVData.SRV = ResourceManager::GetInstance()->LoadTextureSRV(TexturePath);
+    SubUVData.SRV = ResourceManager::GetInstance()->LoadTextureSRV(TexturePath.c_str());
     RenderObj->SubUV = &SubUVData;
 
     return RenderObj;
