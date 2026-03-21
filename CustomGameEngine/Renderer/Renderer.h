@@ -121,7 +121,9 @@ public:
 	void ApplyConfig(const EditorConfig& config);
 	void GatherConfig(EditorConfig& config);
 
+	float GridRadius = 500.0f;
 	float gridSize = 10.0f;
+
 
 private:
 	int ViewModeIndex;
