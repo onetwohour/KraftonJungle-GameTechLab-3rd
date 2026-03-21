@@ -250,13 +250,16 @@ void EngineApp::Run()
 
 		FVector Mouse = InputManager::GetInstance().MousePos;
 		
-		if (InputManager::GetInstance().IsKeyDown('1'))
+		if (!io.WantCaptureKeyboard)
 		{
-			Renderer->SetViewMode(0);
-		}
-		if (InputManager::GetInstance().IsKeyDown('2'))
-		{
-			Renderer->SetViewMode(1);
+			if (InputManager::GetInstance().IsKeyDown('1'))
+			{
+				Renderer->SetViewMode(0);
+			}
+			if (InputManager::GetInstance().IsKeyDown('2'))
+			{
+				Renderer->SetViewMode(1);
+			}
 		}
 		if (!io.WantCaptureMouse && InputManager::GetInstance().IsKeyDown(VK_LBUTTON))
 		{

@@ -27,8 +27,19 @@ UParticleSubUVComp::~UParticleSubUVComp()
 void UParticleSubUVComp::SetTexture(const wchar_t* path)
 {
     TexturePath = path ? path : L"";
+    ElapsedTime = 0.0f;
+    CurrentFrame = 0;
+
+    ID3D11ShaderResourceView* NewSRV = ResourceManager::GetInstance()->LoadTextureSRV(TexturePath.c_str());
+
     if (RenderObj && RenderObj->SubUV)
-        RenderObj->SubUV->SRV = ResourceManager::GetInstance()->LoadTextureSRV(TexturePath.c_str());
+    {
+        ID3D11ShaderResourceView* OldSRV = RenderObj->SubUV->SRV;
+        RenderObj->SubUV->SRV = NewSRV;
+
+        if (OldSRV)
+            OldSRV->Release();
+    }
 }
 
 void UParticleSubUVComp::Update(float DeltaTime)
@@ -57,7 +68,6 @@ RenderObject* UParticleSubUVComp::CreateRenderObject()
     RenderObj->Material = &RM->GetMaterial(L"Shader/ShaderSubUV.hlsl");
     RenderObj->Geometry = VResource;
     RenderObj->World = GetRelativeMatrix();
-    RenderObj->bDepthEnabled = false;
 
     SubUVData.CB = &Renderer->SubUVConstantBuffer;
     SubUVData.Sampler = Renderer->FontSampler.Get();

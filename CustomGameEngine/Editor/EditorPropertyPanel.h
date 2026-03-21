@@ -12,6 +12,10 @@ struct EditorPropertyPanel
 	void RemoveSelected(USceneComponent* selectedComponent);
 
 private:
-	Editor* editor;
+	Editor* editor = nullptr;
+
+	USceneComponent* CachedComponent = nullptr;
+	char TextBuffer[1000] = {};
+	char ImagePathBuffer[1000] = {};
 };
 

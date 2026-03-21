@@ -355,7 +355,7 @@ void URenderer::Render()
 	// Gizmos and other non-depth objects: Depth Test OFF, Blending ON
 	DeviceContext->OMSetDepthStencilState(DepthStencilStateNoDepth.Get(), 0);
 	DeviceContext->RSSetState(RasterizerStateNoCull.Get());
-	//DeviceContext->OMSetBlendState(BlendState.Get(), blendFactor, 0xffffffff);
+	DeviceContext->OMSetBlendState(BlendState.Get(), blendFactor, 0xffffffff);
 
 	for (RenderObject* RenderObj : NoDepthRenderObjects)
 	{
