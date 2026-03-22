@@ -230,33 +230,7 @@ bool EngineApp::Initialize(HINSTANCE hInstance)
 	EditorInst->Initialize(HWnd, Renderer->Device.Get(), Renderer->DeviceContext.Get());
 
 	// Init ResoureManager
-	D3D11_INPUT_ELEMENT_DESC layout[] = {
-	{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0,
-	 D3D11_INPUT_PER_VERTEX_DATA, 0},
-	{"COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12,
-	 D3D11_INPUT_PER_VERTEX_DATA, 0},
-	};
-	D3D11_INPUT_ELEMENT_DESC FontLayout[] =
-	{
-		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0,  D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,    0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-	};
-	ResourceManager::GetInstance()->Initialize(Renderer->Device.Get());
-	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderW0.hlsl", L"Shader/ShaderW0.hlsl", Renderer->Device.Get(), layout, 2);
-	//ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderInfiniteGrid.hlsl", L"Shader/ShaderInfiniteGrid.hlsl", Renderer->Device.Get(), nullptr, 0);
-	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderLine.hlsl", L"Shader/ShaderLine.hlsl", Renderer->Device.Get(), layout, 2);
-	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderFont.hlsl", L"Shader/ShaderFont.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
-	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderSubUV.hlsl", L"Shader/ShaderSubUV.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
-	ResourceManager::GetInstance()->AddCubeMesh(Renderer->Device.Get());
-	ResourceManager::GetInstance()->AddSphereMesh(Renderer->Device.Get());
-	ResourceManager::GetInstance()->AddTriangleMesh(Renderer->Device.Get());
-	ResourceManager::GetInstance()->AddPlaneMesh(Renderer->Device.Get());
-	ResourceManager::GetInstance()->AddGizmoTranslationMesh(Renderer->Device.Get());
-	ResourceManager::GetInstance()->AddGizmoRotationMesh(Renderer->Device.Get());
-	ResourceManager::GetInstance()->AddGizmoScaleMesh(Renderer->Device.Get());
-	ResourceManager::GetInstance()->AddAxisMesh(Renderer->Device.Get());
-	ResourceManager::GetInstance()->AddLineMesh(Renderer->Device.Get());
-	ResourceManager::GetInstance()->AddParticleSubUVMesh(Renderer->Device.Get());
+	CreateDefaultResources();
 
 	InputManager::GetInstance().hWnd = HWnd;
 	// Init Camera
@@ -268,12 +242,6 @@ bool EngineApp::Initialize(HINSTANCE hInstance)
 	EditorInst->SetRenderer(Renderer);
 	
 	Gizmo::GetInstance().CreateGizmoController();
-
-	RECT Rect;
-	if (GetClientRect(HWnd, &Rect))
-	{
-		ProcessOnResizeCallback(Rect.right - Rect.left, Rect.bottom - Rect.top);
-	}
 
 	//Init Picker
 	Picker = Cast<UPicker>(FObjectFactory::ConstructObject(UPicker::GetClass()));
@@ -301,6 +269,9 @@ void EngineApp::Run()
 {
 	Timer* globalTimer = TimerManager::GetInstance().GetGlobalTimer();
 	globalTimer->Reset();
+
+	ResourceManager* RM = ResourceManager::GetInstance();
+	FMaterial& gridMaterial = RM->GetMaterial(L"Shader/ShaderInfiniteGrid.hlsl");
 
 	bool bIsExit = false;
 	while (bIsExit == false)
@@ -344,9 +315,7 @@ void EngineApp::Run()
 
 		Renderer->Prepare();
 
-		ResourceManager* RM = ResourceManager::GetInstance();
-		Renderer->RenderGrid(RM->GetMaterial(L"Shader/ShaderInfiniteGrid.hlsl").VertexShader.Get(), RM->GetMaterial(L"Shader/ShaderInfiniteGrid.hlsl").PixelShader.Get());
-
+		Renderer->RenderGrid(gridMaterial.VertexShader.Get(), gridMaterial.PixelShader.Get()); // TODO: Component화 할지 말지 고민
 
 		Renderer->Render();
 		EditorInst->DrawUI();
@@ -397,11 +366,31 @@ void EngineApp::ReleaseEngineWindow()
 	}
 }
 
-void EngineApp::ProcessOnResizeCallback(int width, int height)
+void EngineApp::CreateDefaultResources()
 {
-	for (auto& callback : OnResizeCallback)
+	D3D11_INPUT_ELEMENT_DESC defaultLayout[] = {
+		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+	};
+	D3D11_INPUT_ELEMENT_DESC FontLayout[] =
 	{
-		callback(width, height);
-	}
-}
+		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0,  D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,    0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+	};
 
+	ResourceManager::GetInstance()->Initialize(Renderer->Device.Get());
+	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderW0.hlsl", L"Shader/ShaderW0.hlsl", Renderer->Device.Get(), defaultLayout, 2);
+	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderLine.hlsl", L"Shader/ShaderLine.hlsl", Renderer->Device.Get(), defaultLayout, 2);
+	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderFont.hlsl", L"Shader/ShaderFont.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
+	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderSubUV.hlsl", L"Shader/ShaderSubUV.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
+	ResourceManager::GetInstance()->AddCubeMesh(Renderer->Device.Get());
+	ResourceManager::GetInstance()->AddSphereMesh(Renderer->Device.Get());
+	ResourceManager::GetInstance()->AddTriangleMesh(Renderer->Device.Get());
+	ResourceManager::GetInstance()->AddPlaneMesh(Renderer->Device.Get());
+	ResourceManager::GetInstance()->AddGizmoTranslationMesh(Renderer->Device.Get());
+	ResourceManager::GetInstance()->AddGizmoRotationMesh(Renderer->Device.Get());
+	ResourceManager::GetInstance()->AddGizmoScaleMesh(Renderer->Device.Get());
+	ResourceManager::GetInstance()->AddAxisMesh(Renderer->Device.Get());
+	ResourceManager::GetInstance()->AddLineMesh(Renderer->Device.Get());
+	ResourceManager::GetInstance()->AddParticleSubUVMesh(Renderer->Device.Get());
+}
