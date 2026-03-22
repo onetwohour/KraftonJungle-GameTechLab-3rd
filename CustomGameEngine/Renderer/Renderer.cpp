@@ -353,9 +353,10 @@ void URenderer::Render()
 		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
 	}
 
-	// Gizmos and other non-depth objects: Depth Test OFF, Blending ON
-	DeviceContext->OMSetDepthStencilState(DepthStencilStateNoDepth.Get(), 0);
-	DeviceContext->RSSetState(RasterizerStateNoCull.Get());
+	// Just clear depth for no-depth objects, keep blending state same as transparent objects for line rendering
+	// For depth test in gizmo, we just clear depth view.
+	DeviceContext->OMSetDepthStencilState(DepthStencilState.Get(), 0);
+	DeviceContext->ClearDepthStencilView(DepthStencilView.Get(), D3D11_CLEAR_DEPTH, 0.0f, 0);
 	DeviceContext->OMSetBlendState(BlendState.Get(), blendFactor, 0xffffffff);
 
 	for (RenderObject* RenderObj : NoDepthRenderObjects)
@@ -369,11 +370,6 @@ void URenderer::Render()
 	}
 
 	DeviceContext->RSSetState(RasterizerState.Get());
-
-	//RenderLineBatch(GetWorld().GetLineBatcher(false, 0));
-
-	// ClearRenderObjects();
-	// RenderObjects.clear();
 }
 
 void URenderer::RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* PixelShader)
