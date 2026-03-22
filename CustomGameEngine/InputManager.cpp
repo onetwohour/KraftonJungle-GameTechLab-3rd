@@ -1,4 +1,5 @@
 ﻿#include "InputManager.h"
+#include "ImGui/imgui.h"
 
 InputManager::InputManager() {
 	for (int i = 0; i < 256; ++i) {
@@ -24,6 +25,12 @@ void InputManager::Update()
 }
 
 void InputManager::UpdateKeyState() {
+	ImGuiIO& io = ImGui::GetIO();
+	if (io.WantCaptureMouse || io.WantCaptureKeyboard)
+	{
+		return;
+	}
+
 	for (int i = 0; i < 256; ++i) {
 		PrevState[i] = CurrentState[i];
 		CurrentState[i] = (GetAsyncKeyState(i) & 0x8000) != 0;

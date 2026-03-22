@@ -325,33 +325,12 @@ void EngineApp::Run()
 
 		float TempDelta = globalTimer->GetDeltaTime();
 
-		ImGuiIO& io = ImGui::GetIO();
-
 		FVector Mouse = InputManager::GetInstance().MousePos;
 		
-		if (!io.WantCaptureKeyboard)
-		{
-			if (InputManager::GetInstance().IsKeyDown('1')) Renderer->SetViewMode(0);
-			if (InputManager::GetInstance().IsKeyDown('2')) Renderer->SetViewMode(1);
+		if (InputManager::GetInstance().IsKeyDown('1')) Renderer->SetViewMode(0);
+		if (InputManager::GetInstance().IsKeyDown('2')) Renderer->SetViewMode(1);
 
-			if (!InputManager::GetInstance().IsKeyHold(VK_RBUTTON))
-			{
-				UGizmoComponent* GizmoController = Gizmo::GetInstance().GetController();
-				if (GizmoController)
-				{
-					if (InputManager::GetInstance().IsKeyDown('W')) GizmoController->SetControlStrategy(GizmoControllerType::Translation);
-					else if (InputManager::GetInstance().IsKeyDown('E')) GizmoController->SetControlStrategy(GizmoControllerType::Rotation);
-					else if (InputManager::GetInstance().IsKeyDown('R')) GizmoController->SetControlStrategy(GizmoControllerType::Scale);
-					else if (InputManager::GetInstance().IsKeyDown(VK_SPACE))
-					{
-						GizmoControllerType NextType = static_cast<GizmoControllerType>((static_cast<int32>(GizmoController->GetControlStrategyType()) + 1) % static_cast<int32>(GizmoControllerType::End));
-						GizmoController->SetControlStrategy(NextType);
-					}
-				}
-			}
-		}
-
-		if (!io.WantCaptureMouse && InputManager::GetInstance().IsKeyDown(VK_LBUTTON))
+		if (InputManager::GetInstance().IsKeyDown(VK_LBUTTON))
 		{
 			Picker->Pick(Mouse.x, Mouse.y, GetWorld().GetActiveScene());
 		}
