@@ -198,6 +198,9 @@ bool EngineApp::Initialize(HINSTANCE hInstance)
 
 	EditorInst->LoadConfig();
 
+	EditorInst->GetConfig()->bShowText = true;
+	EditorInst->GetConfig()->bShowUUID = false;
+
 	FViewport::OnResizeDelegate.Broadcast(Viewport->Width, Viewport->Height);
 
 	return true;

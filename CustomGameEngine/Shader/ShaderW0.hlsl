@@ -72,7 +72,7 @@ float4 mainPS(PS_INPUT Input) : SV_TARGET
     {
         float3 LightDir = normalize(float3(1, 1, 1));
         float3 Normal = normalize(Input.Normal);
-        float Diff = max(dot(Normal, LightDir), 0.3f);
+        float Diff = max(dot(Normal, LightDir), 0.1f);
         
         FinalColor.rgb = (Input.Color.rgb * Color.rgb) * Diff; // Diff는 빛의 세기   
         FinalColor.a = Input.Color.a * Color.a;
