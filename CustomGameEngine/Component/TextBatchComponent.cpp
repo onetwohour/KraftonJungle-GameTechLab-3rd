@@ -10,21 +10,6 @@
 
 REGISTER_CLASS(UTextBatch)
 
-namespace
-{
-    static bool NearlyEqualFloat(float A, float B, float Epsilon = 0.0001f)
-    {
-        return std::fabs(A - B) <= Epsilon;
-    }
-
-    static bool NearlyEqualVector(const FVector& A, const FVector& B, float Epsilon = 0.0001f)
-    {
-        return NearlyEqualFloat(A.x, B.x, Epsilon) &&
-            NearlyEqualFloat(A.y, B.y, Epsilon) &&
-            NearlyEqualFloat(A.z, B.z, Epsilon);
-    }
-}
-
 UTextBatch::UTextBatch()
 {
     type = EPrimitiveType::Text;
@@ -63,15 +48,16 @@ void UTextBatch::CreateRenderObjects()
         return;
 
     ResourceManager* RM = ResourceManager::GetInstance();
+    TextRenderObject* textRenderObj = new TextRenderObject();
+	textRenderObj->Geometry = &RM->GetGeometry("TextBatch");
+	textRenderObj->Material = &RM->GetMaterial(L"Shader/ShaderFont.hlsl");
+	textRenderObj->FontAtlas = &RM->GetFontAtlas(L"ChosunCentennial_ttf.ttf");
+    textRenderObj->ShowFlag = EShowFlag::StaticMesh;
+	textRenderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+    textRenderObj->bDepthEnabled = false;
+    textRenderObj->Color = FColor::White();
 
-    TextRenderObject* TextObj = new TextRenderObject();
-    TextObj->Initialize(
-        Renderer->Device.Get(),
-        Renderer->DeviceContext.Get(),
-        &RM->GetMaterial(L"Shader/ShaderFont.hlsl"),
-        &Renderer->FontAtlas);
-
-    RenderObjs.push_back(TextObj);
+    RenderObjs.push_back(textRenderObj);
 
     bEntriesDirty = true;
     bHasCachedCameraBasis = false;
@@ -109,7 +95,7 @@ void UTextBatch::PrepareForRender()
     {
         for (const FTextEntry& Entry : Entries)
         {
-            Renderer->FontAtlas.EnsureTextUTF8(Entry.Text);
+            TextObj->FontAtlas->EnsureTextUTF8(Entry.Text);
         }
     }
 
