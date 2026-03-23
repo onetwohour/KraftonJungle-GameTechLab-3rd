@@ -269,8 +269,9 @@ void EngineApp::Run()
 	Timer* globalTimer = TimerManager::GetInstance().GetGlobalTimer();
 	globalTimer->Reset();
 
-	ResourceManager* RM = ResourceManager::GetInstance();
-	FMaterial& gridMaterial = RM->GetMaterial(L"Shader/ShaderInfiniteGrid.hlsl");
+	// Renderer.cpp의 Create 함수로 옮김
+	//ResourceManager* RM = ResourceManager::GetInstance();
+	//FMaterial& gridMaterial = RM->GetMaterial(L"Shader/ShaderInfiniteGrid.hlsl");
 
 	bool bIsExit = false;
 	while (bIsExit == false)
@@ -313,8 +314,6 @@ void EngineApp::Run()
 		UpdateUUIDTextBatch();
 
 		Renderer->Prepare();
-
-		Renderer->RenderGrid(gridMaterial.VertexShader.Get(), gridMaterial.PixelShader.Get()); // TODO: Component화 할지 말지 고민
 
 		Renderer->Render();
 		EditorInst->DrawUI();
@@ -379,6 +378,7 @@ void EngineApp::CreateDefaultResources()
 
 	ResourceManager::GetInstance()->Initialize(Renderer->Device.Get());
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderW0.hlsl", L"Shader/ShaderW0.hlsl", Renderer->Device.Get(), defaultLayout, 2);
+	ResourceManager::GetInstance()->CreateMaterial(L"Shader/Grid.hlsl", L"Shader/Grid.hlsl", Renderer->Device.Get(), nullptr, 0);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderLine.hlsl", L"Shader/ShaderLine.hlsl", Renderer->Device.Get(), defaultLayout, 2);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderFont.hlsl", L"Shader/ShaderFont.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderSubUV.hlsl", L"Shader/ShaderSubUV.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
