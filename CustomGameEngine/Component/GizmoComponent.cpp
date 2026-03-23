@@ -25,6 +25,18 @@ UGizmoComponent::~UGizmoComponent()
 	delete TranslationStrategy;
 }
 
+void UGizmoComponent::SetRelativeLocation(const FVector& newLocation)
+{
+	USceneComponent::SetRelativeLocation(newLocation);
+	MarkRenderStateDirty();
+}
+
+void UGizmoComponent::SetRelativeScale3D(const FVector& newScale)
+{
+	USceneComponent::SetRelativeScale3D(newScale);
+	MarkRenderStateDirty();
+}
+
 void UGizmoComponent::OnComponentAdded()
 {
 	CreateRenderObjects();

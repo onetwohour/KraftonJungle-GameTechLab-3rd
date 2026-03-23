@@ -40,6 +40,8 @@ public:
 	void Update(float deltaTime) override;
 	void CreateRenderObjects() override;
 	void UpdateRenderObjects() override;
+	void SetRelativeLocation(const FVector& newLocation) override;
+	void SetRelativeScale3D(const FVector& newScale) override;
 
 	void BeginDrag(const Ray& ray);
 	void UpdateDrag(const Ray& ray);
