@@ -34,4 +34,7 @@ struct FName
 
 	FString ToString() const;
 	const char* ToCStr() const;
+
+private:
+	FString CachedString;
 };
