@@ -377,11 +377,12 @@ void EngineApp::CreateDefaultResources()
 		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,    0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 	};
 
-	ResourceManager::GetInstance()->Initialize(Renderer->Device.Get());
+	ResourceManager::GetInstance()->Initialize(Renderer);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderW0.hlsl", L"Shader/ShaderW0.hlsl", Renderer->Device.Get(), defaultLayout, 2);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderLine.hlsl", L"Shader/ShaderLine.hlsl", Renderer->Device.Get(), defaultLayout, 2);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderFont.hlsl", L"Shader/ShaderFont.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderSubUV.hlsl", L"Shader/ShaderSubUV.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
+	ResourceManager::GetInstance()->CreateFontAtlas(L"ChosunCentennial_ttf.ttf", Renderer->Device.Get(), Renderer->DeviceContext.Get());
 	ResourceManager::GetInstance()->AddCubeMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddSphereMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddTriangleMesh(Renderer->Device.Get());
@@ -390,5 +391,6 @@ void EngineApp::CreateDefaultResources()
 	ResourceManager::GetInstance()->AddGizmoRotationMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddGizmoScaleMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddLineMesh(Renderer->Device.Get());
+	ResourceManager::GetInstance()->AddTextBatchMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddParticleSubUVMesh(Renderer->Device.Get());
 }

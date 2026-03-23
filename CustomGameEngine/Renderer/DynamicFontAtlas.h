@@ -4,12 +4,11 @@
 #include <d3d11.h>
 #include "ImGui/imstb_truetype.h"
 
-class FDynamicFontAtlas
+struct FDynamicFontAtlas
 {
-public:
     bool Initialize(
         ID3D11Device* device,
-        ID3D11DeviceContext* context,
+		ID3D11DeviceContext* context,
         const wchar_t* ttfPath,
         float pixelHeight,
         int atlasWidth = 1024,
@@ -18,23 +17,19 @@ public:
     bool EnsureGlyph(uint32 codepoint);
     void EnsureTextUTF8(const FString& text);
 
-
     const FGlyphMap& GetGlyphMap() const { return GlyphMap; }
     ID3D11ShaderResourceView* GetSRV() const { return AtlasSRV.Get(); }
-    ID3D11SamplerState* GetSampler() const { return Sampler.Get(); }
+    ID3D11SamplerState* GetSampler() const { return Sampler; }
 
-private:
     bool RasterizeGlyph(uint32 codepoint, FAtlasRegion& outRegion, TArray<uint8_t>& outBitmap, int& outW, int& outH);
     bool AllocateRect(int w, int h, int& outX, int& outY);
     void UploadRect(int x, int y, int w, int h);
 
-private:
-    ID3D11Device* Device = nullptr;
-    ID3D11DeviceContext* Context = nullptr;
+	ID3D11DeviceContext* Context = nullptr;
 
     TComPtr<ID3D11Texture2D> AtlasTexture;
     TComPtr<ID3D11ShaderResourceView> AtlasSRV;
-    TComPtr<ID3D11SamplerState> Sampler;
+	ID3D11SamplerState* Sampler = nullptr; // Sampler는 여러 종류를 만들어 놓고 사용하기 때문에 포인터로 관리
 
     FGlyphMap GlyphMap;
 

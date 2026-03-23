@@ -32,7 +32,7 @@ public:
 	TComPtr<ID3D11DepthStencilState> DepthStencilStateNoDepth = nullptr;
 
 	TComPtr<ID3D11ShaderResourceView> FontAtlasSRV = nullptr;
-	TComPtr<ID3D11SamplerState> FontSampler = nullptr;
+	TComPtr<ID3D11SamplerState> SamplerState = nullptr;
 
 	TComPtr<ID3D11BlendState> BlendState = nullptr;
 	TComPtr<ID3D11BlendState> BlendStateAlpha = nullptr;
@@ -48,7 +48,7 @@ public:
 	void CreateDepthStencilState();
 	void CreateBlendState();
 	void CreateConstantBuffer();
-	void CreateFontResources();
+	void CreateSamplerState();
 
 	void ReleaseDeviceAndSwapChain();
 	void ReleaseFrameBuffer();
@@ -56,7 +56,7 @@ public:
 	void ReleaseDepthStencilState();
 	void ReleaseBlendState();
 	void ReleaseConstantBuffer();
-	void ReleaseFontResources();
+	void ReleaseSamplerState();
 	void Release();
 
 	void SwapBuffer();
