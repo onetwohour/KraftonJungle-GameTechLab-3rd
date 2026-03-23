@@ -41,4 +41,7 @@ private:
 	float SnapStep = 15.0f;
 
 	TArray<FGizmoHandle*> Handles;
+
+	TArray<USceneComponent*> DragTargets;
+	TArray<FQuat> InitialTargetQuaternions;
 };

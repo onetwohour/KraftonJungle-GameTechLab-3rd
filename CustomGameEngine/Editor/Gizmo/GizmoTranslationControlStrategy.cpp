@@ -1,8 +1,9 @@
-﻿#include "GizmoTranslationControlStrategy.h"
+#include "GizmoTranslationControlStrategy.h"
 #include "ResourceManager.h"
 #include "Object.h"
 #include "Component/GizmoComponent.h"
 #include "Component/SceneComponent.h"
+#include "Component/CameraComponent.h"
 #include "Renderer/Renderer.h"
 #include "Renderer/RenderObject.h"
 #include "Logger.h"
@@ -46,12 +47,10 @@ void GizmoTranslationControlStrategy::CreateRenderObjects()
 
 	Handles.resize(7);
 
-	// Axis Handles
 	Handles[0] = CreateHandle(FVector::Forward(), FVector::Up(), GizmoControllerAxis::X, FColor::Red(), "GizmoTranslation", FMatrix::RotationYMatrix(90.0f) * FMatrix::TranslationMatrix(0.5f, 0.0f, 0.0f));
 	Handles[1] = CreateHandle(FVector::Right(), FVector::Up(), GizmoControllerAxis::Y, FColor::Green(), "GizmoTranslation", FMatrix::RotationXMatrix(-90.0f) * FMatrix::TranslationMatrix(0.0f, 0.5f, 0.0f));
 	Handles[2] = CreateHandle(FVector::Up(), FVector::Right(), GizmoControllerAxis::Z, FColor::Blue(), "GizmoTranslation", FMatrix::TranslationMatrix(0.0f, 0.0f, 0.5f));
 
-	// Plane Handles
 	Handles[3] = CreateHandle(FVector(1.0f, 1.0f, 0.0f).Normalize(), FVector::Up(), GizmoControllerAxis::XY, FColor(1.0f, 1.0f, 1.0f, 1.0f), "GizmoTranslationSquare", FMatrix::EulerRotationMatrix(-90.0f, 0.0f, 0.0f));
 	Handles[4] = CreateHandle(FVector(1.0f, 0.0f, 1.0f).Normalize(), FVector::Right(), GizmoControllerAxis::XZ, FColor(1.0f, 0.0f, 1.0f, 1.0f), "GizmoTranslationSquare", FMatrix::IdentityMatrix());
 	Handles[5] = CreateHandle(FVector(0.0f, 1.0f, 1.0f).Normalize(), FVector::Forward(), GizmoControllerAxis::YZ, FColor(0.0f, 1.0f, 1.0f, 1.0f), "GizmoTranslationSquare", FMatrix::RotationZMatrix(90.0f));
@@ -83,6 +82,17 @@ void GizmoTranslationControlStrategy::BeginDrag(const Ray& ray)
 	if (camera == nullptr) return;
 
 	InitialObjectLocation = Controller->GetAttachedComponent()->GetRelativeLocation();
+	DragTargets = Controller->GetAttachedComponents();
+	if (DragTargets.empty() && Controller->GetAttachedComponent())
+	{
+		DragTargets.push_back(Controller->GetAttachedComponent());
+	}
+
+	InitialTargetLocations.clear();
+	for (USceneComponent* target : DragTargets)
+	{
+		InitialTargetLocations.push_back(target->GetRelativeLocation());
+	}
 
 	FGizmoHandle* currHandle = GetCurrHandle();
 	if (!currHandle) return;
@@ -124,6 +134,19 @@ void GizmoTranslationControlStrategy::BeginDrag(const Ray& ray)
 	}
 }
 
+void GizmoTranslationControlStrategy::ApplyTranslationDelta(const FVector& delta)
+{
+	if (DragTargets.size() != InitialTargetLocations.size())
+	{
+		return;
+	}
+
+	for (size_t i = 0; i < DragTargets.size(); ++i)
+	{
+		DragTargets[i]->SetRelativeLocation(InitialTargetLocations[i] + delta);
+	}
+}
+
 void GizmoTranslationControlStrategy::UpdateDrag(const Ray& ray)
 {
 	UCameraComponent* camera = UCameraComponent::GetMainCamera();
@@ -140,8 +163,7 @@ void GizmoTranslationControlStrategy::UpdateDrag(const Ray& ray)
 		{
 			FVector hitPoint = ray.Origin + ray.Direction * t;
 			FVector delta = hitPoint - InitialDragOffset;
-			FVector newPos = InitialObjectLocation + delta;
-			Controller->GetAttachedComponent()->SetRelativeLocation(newPos);
+			ApplyTranslationDelta(delta);
 		}
 	}
 	else if (IsPlaneAxis(currHandle->AxisType))
@@ -157,8 +179,7 @@ void GizmoTranslationControlStrategy::UpdateDrag(const Ray& ray)
 		{
 			FVector hitPoint = ray.Origin + ray.Direction * t;
 			FVector delta = hitPoint - InitialDragOffset;
-			FVector newPos = InitialObjectLocation + delta;
-			Controller->GetAttachedComponent()->SetRelativeLocation(newPos);
+			ApplyTranslationDelta(delta);
 		}
 	}
 	else
@@ -168,18 +189,17 @@ void GizmoTranslationControlStrategy::UpdateDrag(const Ray& ray)
 		{
 			axisDir = Controller->GetRelativeMatrix().TransformVector(axisDir).Normalize();
 		}
-		FVector worldOrigin = Controller->GetRelativeMatrix().TransformPoint(FVector(0, 0, 0));
 
 		float currentT = Controller->GetClosestPointOnAxis(ray, InitialWorldPos, axisDir);
 		float deltaT = currentT - InitialDragOffset.x;
-
-		FVector newPos = InitialObjectLocation + axisDir * deltaT;
-		Controller->GetAttachedComponent()->SetRelativeLocation(newPos);
+		ApplyTranslationDelta(axisDir * deltaT);
 	}
 }
 
 void GizmoTranslationControlStrategy::EndDrag()
 {
+	DragTargets.clear();
+	InitialTargetLocations.clear();
 }
 
 void GizmoTranslationControlStrategy::SetDrawEnable(bool bEnable)

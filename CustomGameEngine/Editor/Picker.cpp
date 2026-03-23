@@ -1,4 +1,4 @@
-﻿#include "Picker.h"
+#include "Picker.h"
 #include "World.h"
 #include "Renderer/Renderer.h"
 #include "Component/CameraComponent.h"
@@ -10,6 +10,7 @@
 #include "Scene.h"
 #include "Math/Vector4.h"
 #include "Logger.h"
+#include "InputManager.h"
 
 #include <algorithm>
 
@@ -42,6 +43,10 @@ void UPicker::Pick(int ScreenX, int ScreenY, UScene* Scene)
 		}
 	}
 
+	const bool bCtrlDown = InputManager::GetInstance().CurrentState[VK_CONTROL];
+	const bool bShiftDown = InputManager::GetInstance().CurrentState[VK_SHIFT];
+	const bool bMultiSelect = bCtrlDown || bShiftDown;
+
 	TArray<TPair<float, USceneComponent*>> RayHits;
 
 	for (USceneComponent* sc : Scene->SceneComponents)
@@ -62,22 +67,39 @@ void UPicker::Pick(int ScreenX, int ScreenY, UScene* Scene)
 
 	if (!RayHits.empty())
 	{
-		// RayHits 안에 이미 선택된 오브젝트가 있다면 거리순으로 정렬해 그 다음 것을 선택
 		std::sort(RayHits.begin(), RayHits.end());
-		int nextIndex = 0;
-		for (int i = 0; i < RayHits.size(); ++i) {
-			if (RayHits[i].second == EditorPtr->GetSelectedComponent()) {
-				nextIndex = (i + 1) % RayHits.size();
-				break;
-			}
+
+		if (bCtrlDown)
+		{
+			EditorPtr->SelectComponent(RayHits.front().second, true, false);
 		}
-		EditorPtr->SelectComponent(RayHits[nextIndex].second);
-		Scene->IsCompSelected = true;
+		else if (bShiftDown)
+		{
+			EditorPtr->SelectComponent(RayHits.front().second, false, true);
+		}
+		else
+		{
+			int nextIndex = 0;
+			for (int i = 0; i < static_cast<int>(RayHits.size()); ++i)
+			{
+				if (RayHits[i].second == EditorPtr->GetSelectedComponent())
+				{
+					nextIndex = (i + 1) % static_cast<int>(RayHits.size());
+					break;
+				}
+			}
+			EditorPtr->SelectComponent(RayHits[nextIndex].second);
+		}
+
+		Scene->IsCompSelected = EditorPtr->HasSelection();
 	}
 	else
 	{
-		EditorPtr->SelectComponent(nullptr);
-		Scene->IsCompSelected = false;
+		if (!bMultiSelect)
+		{
+			EditorPtr->SelectComponent(nullptr);
+		}
+		Scene->IsCompSelected = EditorPtr->HasSelection();
 	}
 }
 

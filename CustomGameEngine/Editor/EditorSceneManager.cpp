@@ -4,6 +4,7 @@
 #include "Component/CameraComponent.h"
 #include "Logger.h"
 #include "Editor/Editor.h"
+#include <algorithm>
 
 EditorSceneManager::EditorSceneManager(Editor* editor)
 {
@@ -17,6 +18,10 @@ EditorSceneManager::~EditorSceneManager()
 void EditorSceneManager::Draw()
 {
 	ImGui::Begin("Scene Manager");
+
+	ImGuiIO& io = ImGui::GetIO();
+	const bool bCtrlDown = io.KeyCtrl;
+	const bool bShiftDown = io.KeyShift;
 
 	if (ImGui::TreeNodeEx("Primitives", ImGuiTreeNodeFlags_DefaultOpen))
 	{
@@ -32,9 +37,9 @@ void EditorSceneManager::Draw()
 					prim->MarkRenderStateDirty();
 				}
 
-				if (!s->bIsVisible && editor->GetSelectedComponent() == s)
+				if (!s->bIsVisible && editor->IsComponentSelected(s))
 				{
-					editor->SelectComponent(nullptr);
+					editor->RemoveSelection(s);
 				}
 			}
 
@@ -42,14 +47,39 @@ void EditorSceneManager::Draw()
 			
 			ImGuiTreeNodeFlags nodeFlags = ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
-			if (editor->GetSelectedComponent() == s)
+			if (editor->IsComponentSelected(s))
 				nodeFlags |= ImGuiTreeNodeFlags_Selected;
 
 			bool isOpen = ImGui::TreeNodeEx((void*)s, nodeFlags, "%s", s->Name.ToString().c_str());
+			(void)isOpen;
 
 			if (ImGui::IsItemClicked())
 			{
-				editor->SelectComponent(s);
+				if (bShiftDown && AnchorComponent)
+				{
+					auto& components = GetWorld().GetActiveScene()->SceneComponents;
+					int anchorIdx = -1, targetIdx = -1;
+					for (int i = 0; i < (int)components.size(); ++i)
+					{
+						if (components[i] == AnchorComponent) anchorIdx = i;
+						if (components[i] == s) targetIdx = i;
+					}
+					if (anchorIdx != -1 && targetIdx != -1)
+					{
+						editor->ClearSelection();
+						int lo = (std::min)(anchorIdx, targetIdx);
+						int hi = (std::max)(anchorIdx, targetIdx);
+						for (int i = lo; i <= hi; ++i)
+						{
+							editor->AddSelection(components[i], i == targetIdx);
+						}
+					}
+				}
+				else
+				{
+					editor->SelectComponent(s, bCtrlDown, false);
+					AnchorComponent = s;
+				}
 			}
 
 			if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))

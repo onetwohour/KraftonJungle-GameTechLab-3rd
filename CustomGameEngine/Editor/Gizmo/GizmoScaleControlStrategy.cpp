@@ -1,5 +1,6 @@
-﻿#include "GizmoScaleControlStrategy.h"
+#include "GizmoScaleControlStrategy.h"
 #include "Component/GizmoComponent.h"
+#include "Component/SceneComponent.h"
 #include "ResourceManager.h"
 #include "Object.h"
 #include "Renderer/Renderer.h"
@@ -47,12 +48,10 @@ void GizmoScaleControlStrategy::CreateRenderObjects()
 
 	Handles.resize(7);
 
-	// Axis Handles
 	Handles[0] = CreateHandle(FVector::Forward(), FVector::Up(), GizmoControllerAxis::X, FColor::Red(), "GizmoScale", FMatrix::RotationYMatrix(90.0f) * FMatrix::TranslationMatrix(0.5f, 0.0f, 0.0f));
 	Handles[1] = CreateHandle(FVector::Right(), FVector::Up(), GizmoControllerAxis::Y, FColor::Green(), "GizmoScale", FMatrix::RotationXMatrix(-90.0f) * FMatrix::TranslationMatrix(0.0f, 0.5f, 0.0f));
 	Handles[2] = CreateHandle(FVector::Up(), FVector::Right(), GizmoControllerAxis::Z, FColor::Blue(), "GizmoScale", FMatrix::TranslationMatrix(0.0f, 0.0f, 0.5f));
 
-	// Plane Handles
 	Handles[3] = CreateHandle(FVector(1.0f, 1.0f, 0.0f).Normalize(), FVector::Up(), GizmoControllerAxis::XY, FColor(1.0f, 1.0f, 1.0f, 1.0f), "GizmoScaleLine", FMatrix::EulerRotationMatrix(-90.0f, 0.0f, 0.0f));
 	Handles[4] = CreateHandle(FVector(1.0f, 0.0f, 1.0f).Normalize(), FVector::Right(), GizmoControllerAxis::XZ, FColor(1.0f, 0.0f, 1.0f, 1.0f), "GizmoScaleLine", FMatrix::IdentityMatrix());
 	Handles[5] = CreateHandle(FVector(0.0f, 1.0f, 1.0f).Normalize(), FVector::Forward(), GizmoControllerAxis::YZ, FColor(0.0f, 1.0f, 1.0f, 1.0f), "GizmoScaleLine", FMatrix::RotationZMatrix(90.0f));
@@ -81,6 +80,17 @@ void GizmoScaleControlStrategy::UpdateRenderObjects()
 void GizmoScaleControlStrategy::BeginDrag(const Ray& ray)
 {
 	InitialObjectScale = Controller->GetAttachedComponent()->GetRelativeScale3D();
+	DragTargets = Controller->GetAttachedComponents();
+	if (DragTargets.empty() && Controller->GetAttachedComponent())
+	{
+		DragTargets.push_back(Controller->GetAttachedComponent());
+	}
+
+	InitialTargetScales.clear();
+	for (USceneComponent* target : DragTargets)
+	{
+		InitialTargetScales.push_back(target->GetRelativeScale3D());
+	}
 
 	FGizmoHandle* currHandle = GetCurrHandle();
 	if (!currHandle) return;
@@ -104,6 +114,19 @@ void GizmoScaleControlStrategy::BeginDrag(const Ray& ray)
 	}
 }
 
+void GizmoScaleControlStrategy::ApplyScaleDelta(const FVector& deltaScale)
+{
+	if (DragTargets.size() != InitialTargetScales.size())
+	{
+		return;
+	}
+
+	for (size_t i = 0; i < DragTargets.size(); ++i)
+	{
+		DragTargets[i]->SetRelativeScale3D(InitialTargetScales[i] + deltaScale);
+	}
+}
+
 void GizmoScaleControlStrategy::UpdateDrag(const Ray& ray)
 {
 	FGizmoHandle* currHandle = GetCurrHandle();
@@ -112,11 +135,9 @@ void GizmoScaleControlStrategy::UpdateDrag(const Ray& ray)
 	FVector axisDir = Controller->GetRelativeMatrix().TransformVector(currHandle->AxisDirection).Normalize();
 	FVector worldOrigin = Controller->GetRelativeMatrix().TransformPoint(FVector::Zero());
 
-	float currentT;
-	float deltaT;
+	float deltaT = 0.0f;
 	if (currHandle->AxisType == GizmoControllerAxis::XYZ)
 	{
-		FVector worldOrigin = Controller->GetRelativeMatrix().TransformPoint(FVector(0, 0, 0));
 		float t;
 		if (ray.IntersectsPlane(worldOrigin, Controller->GetRelativeMatrix().TransformVector(FVector::Up()).Normalize(), t))
 		{
@@ -127,7 +148,7 @@ void GizmoScaleControlStrategy::UpdateDrag(const Ray& ray)
 	}
 	else
 	{
-		currentT = Controller->GetClosestPointOnAxis(ray, InitialWorldPos, axisDir);
+		float currentT = Controller->GetClosestPointOnAxis(ray, InitialWorldPos, axisDir);
 		deltaT = currentT - InitialDragOffset.x;
 	}
 
@@ -161,13 +182,17 @@ void GizmoScaleControlStrategy::UpdateDrag(const Ray& ray)
 		newScale.y += deltaT;
 		newScale.z += deltaT;
 		break;
+	default:
+		break;
 	}
 	
-	Controller->GetAttachedComponent()->SetRelativeScale3D(newScale);
+	ApplyScaleDelta(newScale - InitialObjectScale);
 }
 
 void GizmoScaleControlStrategy::EndDrag()
 {
+	DragTargets.clear();
+	InitialTargetScales.clear();
 }
 
 void GizmoScaleControlStrategy::SetDrawEnable(bool bEnable)

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "GizmoControlStrategy.h"
 #include "GizmoHandle.h"
@@ -7,6 +7,7 @@
 
 class UGizmoComponent;
 struct RenderObject;
+class USceneComponent;
 
 class GizmoTranslationControlStrategy : public IGizmoControlStrategy
 {
@@ -31,6 +32,7 @@ public:
 private:
 	FGizmoHandle* GetCurrHandle() const;
 	bool IsPlaneAxis(GizmoControllerAxis type) const;
+	void ApplyTranslationDelta(const FVector& delta);
 
 private:
 	UGizmoComponent* Controller;
@@ -38,7 +40,8 @@ private:
 	FVector InitialObjectLocation;
 	FVector InitialWorldPos;
 	FVector InitialDragOffset;
+	TArray<USceneComponent*> DragTargets;
+	TArray<FVector> InitialTargetLocations;
 
 	TArray<FGizmoHandle*> Handles;
 };
-

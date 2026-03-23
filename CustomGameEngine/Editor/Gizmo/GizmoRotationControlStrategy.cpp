@@ -133,6 +133,18 @@ void GizmoRotationControlStrategy::BeginDrag(const Ray& ray)
 	GetCursorPos(&InitialCursorPos);
 	ShowCursor(false);
 
+	DragTargets = Controller->GetAttachedComponents();
+	if (DragTargets.empty() && Controller->GetAttachedComponent())
+	{
+		DragTargets.push_back(Controller->GetAttachedComponent());
+	}
+
+	InitialTargetQuaternions.clear();
+	for (USceneComponent* target : DragTargets)
+	{
+		InitialTargetQuaternions.push_back(target->GetRelativeQuaternion());
+	}
+
 	SetDrawEnable(false);
 }
 
@@ -173,7 +185,6 @@ void GizmoRotationControlStrategy::UpdateDrag(const Ray& ray)
 
 	if (deltaX == 0 && deltaY == 0) return;
 
-	FQuat currQuat = InitialObjectQuaternion;
 	FQuat deltaQuat;
 
 	float sensitivity = 0.01f;
@@ -193,16 +204,19 @@ void GizmoRotationControlStrategy::UpdateDrag(const Ray& ray)
 
 	deltaQuat = FQuat::FromAxisAngle(worldAxis, applyAngle);
 
-	if (Controller->bLocalSpace)
+	for (size_t i = 0; i < DragTargets.size(); ++i)
 	{
-		currQuat = currQuat * deltaQuat;
+		FQuat targetQuat = InitialTargetQuaternions[i];
+		if (Controller->bLocalSpace)
+		{
+			targetQuat = targetQuat * deltaQuat;
+		}
+		else
+		{
+			targetQuat = deltaQuat * targetQuat;
+		}
+		DragTargets[i]->SetRelativeQuaternion(targetQuat);
 	}
-	else
-	{
-		currQuat = deltaQuat * currQuat;
-	}
-
-	Controller->GetAttachedComponent()->SetRelativeQuaternion(currQuat);
 
 	SetCursorPos(InitialCursorPos.x, InitialCursorPos.y);
 }
