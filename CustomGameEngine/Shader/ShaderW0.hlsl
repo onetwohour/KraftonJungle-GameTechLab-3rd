@@ -70,7 +70,7 @@ float4 mainPS(PS_INPUT Input) : SV_TARGET
     // Lit Mode 시각화
     else
     {
-        float3 LightDir = normalize(float3(1, 1, -1));
+        float3 LightDir = normalize(float3(1, 1, 1));
         float3 Normal = normalize(Input.Normal);
         float Diff = max(dot(Normal, LightDir), 0.3f);
         
