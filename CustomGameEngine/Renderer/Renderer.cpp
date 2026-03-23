@@ -17,7 +17,7 @@ void URenderer::Create(HWND hWindow) {
 	CreateBlendState();
 
 	CreateConstantBuffer();
-	CreateFontResources();
+	CreateSamplerState();
 
 	FViewport::OnResizeDelegate.AddRaw(this, &URenderer::OnResize);
 	Editor::OnEditorConfigLoaded.AddRaw(this, &URenderer::ApplyConfig);
@@ -175,34 +175,10 @@ void URenderer::ReleaseBlendState()
 	BlendState.Reset();
 }
 
-void URenderer::CreateFontResources()
-{
-	bool ok = FontAtlas.Initialize(
-		Device.Get(),
-		DeviceContext.Get(),
-		L"ChosunCentennial_ttf.ttf",
-		32.0f,
-		1024,
-		1024);
-
-	if (!ok)
-	{
-		__debugbreak();
-	}
-	FontAtlasSRV = FontAtlas.GetSRV();
-	FontSampler = FontAtlas.GetSampler();
-}
-
-void URenderer::ReleaseFontResources()
-{
-	FontAtlasSRV.Reset();
-	FontSampler.Reset();
-}
-
 void URenderer::Release() {
 	FViewport::OnResizeDelegate.RemoveRaw(this);
 
-	ReleaseFontResources();
+	ReleaseSamplerState();
 	ReleaseBlendState();
 	ReleaseDepthStencilState();
 	DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
@@ -268,6 +244,26 @@ void URenderer::ReleaseConstantBuffer() {
 	ObjectConstantBuffer.Release();
 	FGridConstantBuffer.Release();
 	SubUVConstantBuffer.Release();
+}
+
+void URenderer::CreateSamplerState()
+{
+	D3D11_SAMPLER_DESC samplerDesc = {};
+	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
+
+	Device->CreateSamplerState(&samplerDesc, SamplerState.GetAddressOf());
+}
+
+void URenderer::ReleaseSamplerState()
+{
+	if (SamplerState)
+	{
+		SamplerState.Reset();
+	}
 }
 
 void URenderer::SetRenderCamera(class UCameraComponent* camera)

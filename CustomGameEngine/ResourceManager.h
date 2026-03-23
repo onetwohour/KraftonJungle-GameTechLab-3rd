@@ -3,6 +3,8 @@
 #include "EngineTypes.h"
 #include "Renderer/Geometry.h"
 #include "Renderer/Material.h"
+#include "Renderer/DynamicFontAtlas.h"
+#include "Renderer/Renderer.h"
 #include "Math/MathHelper.h"
 #include "Math/Matrix.h"
 #include "Math/Vector.h"
@@ -25,7 +27,7 @@ public:
 
 	~ResourceManager() {};
 
-	void Initialize(ID3D11Device* InDevice) { Device = InDevice; }
+	void Initialize(URenderer* InRenderer) { Renderer = InRenderer; Device = Renderer->Device.Get(); }
 
 	template<typename T>
 	void CreateGeometry(const FString& ResourceName, T* vertices, UINT byteWidth, ID3D11Device* Device, int offset, const TArray<FVector>& Verticies)
@@ -83,23 +85,31 @@ public:
 	}
 
 	template <typename T>
-	void CreateGeometryLine(ID3D11Device* device)
+	void CreateBatchGeometry(ID3D11Device* device, const FString& geoName, uint32 vbSize, uint32 ibSize)
 	{
-		FGeometry& Geometry = GeometryMap["Line"];
+		FGeometry& Geometry = GeometryMap[geoName];
 
 		D3D11_BUFFER_DESC vertexbufferdesc = {};
-		vertexbufferdesc.ByteWidth = sizeof(T) * 1000;
+		vertexbufferdesc.ByteWidth = sizeof(T) * vbSize;
 		vertexbufferdesc.Usage = D3D11_USAGE_DYNAMIC;
 		vertexbufferdesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
 		vertexbufferdesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 
 		device->CreateBuffer(&vertexbufferdesc, nullptr, Geometry.VertexBuffer.GetAddressOf());
 
+		D3D11_BUFFER_DESC indexbufferdesc = {};
+		indexbufferdesc.ByteWidth = sizeof(uint32) * ibSize;
+		indexbufferdesc.Usage = D3D11_USAGE_DYNAMIC;
+		indexbufferdesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+		indexbufferdesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+		device->CreateBuffer(&indexbufferdesc, nullptr, Geometry.IndexBuffer.GetAddressOf());
+
 		Geometry.VertexStride = sizeof(T);
 		Geometry.Offset = 0;
 	}
 
-	void CreateMaterial(FWString VertexShaderName, FWString PixelShaderName, ID3D11Device* Device, D3D11_INPUT_ELEMENT_DESC* layout, UINT layoutCount)
+	void CreateMaterial(const FWString& VertexShaderName, const FWString& PixelShaderName, ID3D11Device* Device, D3D11_INPUT_ELEMENT_DESC* layout, UINT layoutCount)
 	{
 		FMaterial& Mat = MaterialMap[VertexShaderName];
 	
@@ -123,15 +133,35 @@ public:
 		vertexshaderCSO->Release();
 	}
 
+	void CreateFontAtlas(const FWString& FontPath, ID3D11Device* Device, ID3D11DeviceContext* DeviceContext)
+	{
+		FDynamicFontAtlas& fontAtlas = FontAtlasMap[FontPath];
+
+		bool ok = fontAtlas.Initialize(
+			Device,
+			DeviceContext,
+			FontPath.c_str(),
+			32.0f,
+			1024,
+			1024);
+
+		if (!ok)
+		{
+			__debugbreak();
+		}
+		
+		fontAtlas.Sampler = Renderer->SamplerState.Get();
+	}
+
 	void AddCubeMesh(ID3D11Device* Device);
 	void AddSphereMesh(ID3D11Device* Device);
 	void AddTriangleMesh(ID3D11Device* Device);
 	void AddPlaneMesh(ID3D11Device* Device);
-	void AddAxisMesh(ID3D11Device* Device);
 	void AddGizmoTranslationMesh(ID3D11Device* Device);
 	void AddGizmoRotationMesh(ID3D11Device* Device);
 	void AddGizmoScaleMesh(ID3D11Device* Device);
 	void AddLineMesh(ID3D11Device* Device);
+	void AddTextBatchMesh(ID3D11Device* Device);
 	void AddParticleSubUVMesh(ID3D11Device* Device);
 
 	TArray<FVertexSimple> CreateCubeVertices();
@@ -154,6 +184,10 @@ public:
 	{
 		return GeometryMap[ResourceName];
 	}
+	FDynamicFontAtlas& GetFontAtlas(const FWString& ResourceName)
+	{
+		return FontAtlasMap[ResourceName];
+	}
 
 	TComPtr<ID3D11ShaderResourceView> LoadTextureSRV(const wchar_t* path);
 
@@ -168,6 +202,8 @@ private:
 	ID3D11ShaderResourceView* CreateFallbackSRV();
 	TMap<FString, FGeometry> GeometryMap;
 	TMap<FWString, FMaterial> MaterialMap;
+	TMap<FWString, FDynamicFontAtlas> FontAtlasMap;
+
 	URenderer* Renderer = nullptr;
 	ID3D11Device* Device = nullptr;
 };
