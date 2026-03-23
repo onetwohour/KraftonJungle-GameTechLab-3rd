@@ -23,7 +23,6 @@ public:
 private:
 	std::wstring TexturePath;
 	FSubUV SubUVData;
-	int32 CurrentFrame = 0;
 	float ElapsedTime = 0.0f;
 };
 
