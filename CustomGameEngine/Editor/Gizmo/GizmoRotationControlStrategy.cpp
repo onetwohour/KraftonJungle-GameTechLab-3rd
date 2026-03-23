@@ -61,15 +61,14 @@ void GizmoRotationControlStrategy::Update()
 	UCameraComponent* camera = UCameraComponent::GetMainCamera();
 	if (camera == nullptr) return;
 
-	const FVector Origin = Controller->GetRelativeLocation();
 	const FVector OScale = Controller->GetAttachedComponent()->GetRelativeScale3D();
-	auto MakeTransform = [](const FVector& Origin, const FVector& U, const FVector& V, const FVector& N, const FVector& Scale) -> FMatrix
+	auto MakeTransform = [](const FVector& U, const FVector& V, const FVector& N) -> FMatrix
 		{
 			return FMatrix(
 				U.x, U.y, U.z, 0.0f,
 				V.x, V.y, V.z, 0.0f,
 				N.x, N.y, N.z, 0.0f,
-				Origin.x, Origin.y, Origin.z, 1.0f
+				0.0f, 0.0f, 0.0f, 1.0f
 			);
 		};
 
@@ -81,9 +80,9 @@ void GizmoRotationControlStrategy::Update()
 
 	if (!camera->IsOrthographic)
 	{
-		FVector cameraPos = UCameraComponent::GetMainCamera()->GetRelativeLocation();
+		FVector cameraPos = camera->GetRelativeLocation();
 		FVector localCameraPos = Controller->GetRelativeMatrix().Inverse().TransformPoint(cameraPos);
-		DirToCamera = localCameraPos - Controller->GetRelativeLocation();
+		DirToCamera = localCameraPos.Normalize();
 	}
 	else
 	{
@@ -100,21 +99,21 @@ void GizmoRotationControlStrategy::Update()
 		FVector V = Z * Sz;
 		FVector N = U.Cross(V).Normalize();
 
-		Handles[0]->LocalMatrix = MakeTransform(Origin, U, V, N, OScale);
+		Handles[0]->LocalMatrix = MakeTransform(U, V, N);
 	}
 
 	{
 		FVector U = Z * Sz;
 		FVector V = X * Sx;
 		FVector N = U.Cross(V).Normalize();
-		Handles[1]->LocalMatrix = MakeTransform(Origin, U, V, N, OScale);
+		Handles[1]->LocalMatrix = MakeTransform(U, V, N);
 	}
 
 	{
 		FVector U = X * Sx;
 		FVector V = Y * Sy;
 		FVector N = U.Cross(V).Normalize();
-		Handles[2]->LocalMatrix = MakeTransform(Origin, U, V, N, OScale);
+		Handles[2]->LocalMatrix = MakeTransform(U, V, N);
 	}
 }
 

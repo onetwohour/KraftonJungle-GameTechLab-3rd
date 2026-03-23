@@ -46,13 +46,19 @@ void USceneComponent::DrawProperties()
 
 	ImGui::Text(Name.ToString().c_str());
 
-	ImGui::DragFloat3("Location", &RelativeLocation.x);
+	if (ImGui::DragFloat3("Location", &RelativeLocation.x))
+	{
+		SetRelativeLocation(RelativeLocation);
+	}
 	if (ImGui::DragFloat3("Rotation", &eulerRotation.Roll))
 	{
 		SetRelativeRotation(eulerRotation);
 		UpdateQuaternionFromRotation();
 	}
-	ImGui::DragFloat3("Scale", &RelativeScale3D.x);
+	if (ImGui::DragFloat3("Scale", &RelativeScale3D.x))
+	{
+		SetRelativeScale3D(RelativeScale3D);
+	}
 }
 
 bool USceneComponent::IsSelected() const
