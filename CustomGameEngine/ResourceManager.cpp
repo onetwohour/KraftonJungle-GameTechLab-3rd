@@ -403,11 +403,11 @@ TArray<FVertexSimple> ResourceManager::CreateCubeVertices()
 	v.push_back({ -0.5f, -0.5f,  0.5f,  1,1,1,1,  0, 0, 1 }); // 18: Back-Left-Top
 	v.push_back({ -0.5f,  0.5f,  0.5f,  1,1,1,1,  0, 0, 1 }); // 19: Back-Right-Top
 
-	// 6. -Z 면 (하단) - 법선: (0, 0, -1)
-	v.push_back({ 0.5f,  0.5f, -0.5f,  1,1,1,1,  0, 0,-1 }); // 20
-	v.push_back({ 0.5f, -0.5f, -0.5f,  1,1,1,1,  0, 0,-1 }); // 21
-	v.push_back({ -0.5f, -0.5f, -0.5f,  1,1,1,1,  0, 0,-1 }); // 22
-	v.push_back({ -0.5f,  0.5f, -0.5f,  1,1,1,1,  0, 0,-1 }); // 23
+	// 6. -Z 면 (하단) - 정점 순서를 재정렬하여 방향성을 맞춥니다.
+	v.push_back({ -0.5f, -0.5f, -0.5f,  1,1,1,1,  0, 0, -1 }); // 20: Back-Left-Bottom
+	v.push_back({ 0.5f, -0.5f, -0.5f,  1,1,1,1,  0, 0, -1 }); // 21: Front-Left-Bottom
+	v.push_back({ 0.5f,  0.5f, -0.5f,  1,1,1,1,  0, 0, -1 }); // 22: Front-Right-Bottom
+	v.push_back({ -0.5f,  0.5f, -0.5f,  1,1,1,1,  0, 0, -1 }); // 23: Back-Right-Bottom
 
 	return v;
 }
