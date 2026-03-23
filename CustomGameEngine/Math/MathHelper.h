@@ -8,6 +8,8 @@ public:
 	static constexpr float PI = 3.14159265358979323846f;
 	static constexpr float Epsilon = 1e-6f;
 
+	static float Abs(float value) { return std::fabs(value); }
+
 	static float Clamp(float value, float min, float max)
 	{
 		if (value < min) return min;

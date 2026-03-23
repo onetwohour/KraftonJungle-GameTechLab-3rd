@@ -67,13 +67,14 @@ FString FNamePool::GetName(int32 index) const
 	return FString();
 }
 
-FString FNamePool::GetDisplayName(int32 index) const
+const FString& FNamePool::GetDisplayName(int32 index) const
 {
+	static const FString empty;
 	if (index >= 0 && index < static_cast<int32>(DisplayNameTable.size()))
 	{
 		return DisplayNameTable[index];
 	}
-	return FString();
+	return empty;
 }
 
 FName::FName(const char* pStr)
@@ -103,8 +104,9 @@ bool FName::operator==(const FName& other) const
 
 FString FName::ToString() const
 {
-	FString name = FNamePool::Get().GetDisplayName(DisplayIndex);
+	const FString& name = FNamePool::Get().GetDisplayName(DisplayIndex);
 
 	if (Number == 1) return name;
-	return FString(name + "_" + std::to_string(Number));
+	return name + "_" + std::to_string(Number);
 }
+

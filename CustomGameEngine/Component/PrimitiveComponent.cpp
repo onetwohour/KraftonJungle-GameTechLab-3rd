@@ -30,6 +30,7 @@ void UPrimitiveComponent::SetRelativeLocation(const FVector& newLocation)
 {
 	USceneComponent::SetRelativeLocation(newLocation);
 	MarkRenderStateDirty();
+	GetWorld().bTextLabelDirty = true;
 }
 
 void UPrimitiveComponent::SetRelativeRotation(const FRotator& newRotation)
@@ -42,12 +43,19 @@ void UPrimitiveComponent::SetRelativeScale3D(const FVector& newScale)
 {
 	USceneComponent::SetRelativeScale3D(newScale);
 	MarkRenderStateDirty();
+	GetWorld().bTextLabelDirty = true;
 }
 
 void UPrimitiveComponent::SetRelativeQuaternion(FQuat newQuat)
 {
 	USceneComponent::SetRelativeQuaternion(newQuat);
 	MarkRenderStateDirty();
+}
+
+void UPrimitiveComponent::SetText(const FString& InText)
+{
+	Text = InText;
+	GetWorld().bTextLabelDirty = true;
 }
 
 void UPrimitiveComponent::OnComponentAdded()

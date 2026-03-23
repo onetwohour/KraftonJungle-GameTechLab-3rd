@@ -17,7 +17,7 @@ struct FNamePool
 	int32 GetOrAdd(const FString& str, int32& outDisplayIndex);
 	int32 MakeNumber(int32 index) const;
 	FString GetName(int32 index) const;
-	FString GetDisplayName(int32 index) const;
+	const FString& GetDisplayName(int32 index) const;
 };
 
 struct FName

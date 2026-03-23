@@ -1,5 +1,6 @@
 ﻿#include "ResourceManager.h"
 #include "VertexSimple.h"
+#include "VertexFont.h"
 #include "Sphere.h"
 #include "Triangle.h"
 #include "DirectXTex.h"
@@ -342,7 +343,12 @@ void ResourceManager::AddGizmoScaleMesh(ID3D11Device* Device)
 
 void ResourceManager::AddLineMesh(ID3D11Device* Device)
 {
-	CreateGeometryLine<FVertexSimple>(Device);
+	CreateBatchGeometry<FVertexSimple>(Device, "Line", 1000, 1000); // TODO: 적절한 값 넣기
+}
+
+void ResourceManager::AddTextBatchMesh(ID3D11Device* Device)
+{
+	CreateBatchGeometry<FVertexFont>(Device, "TextBatch", 16384 * 4, 16384 * 6);
 }
 
 void ResourceManager::AddParticleSubUVMesh(ID3D11Device* Device)

@@ -24,9 +24,10 @@ static bool LoadBinaryFile(const wchar_t* path, TArray<unsigned char>& outData)
 	return true;
 }
 
+// FDynamicFontAtlas에서 직접 생성을 담당해야 할지 고민해보기
 bool FDynamicFontAtlas::Initialize(
     ID3D11Device* device,
-    ID3D11DeviceContext* context,
+	ID3D11DeviceContext* context,
     const wchar_t* ttfPath,
     float pixelHeight,
     int atlasWidth,
@@ -38,6 +39,8 @@ bool FDynamicFontAtlas::Initialize(
 
     if (!device || !context || !ttfPath)
         return false;
+
+	Context = context;
 
     if (!LoadBinaryFile(ttfPath, FontFileData))
         return false;
@@ -67,8 +70,6 @@ bool FDynamicFontAtlas::Initialize(
 	GlyphMap.Descent = descent * Scale;
 	GlyphMap.LineGap = lineGap * Scale;
 
-    Device = device;
-    Context = context;
     AtlasWidth = atlasWidth;
     AtlasHeight = atlasHeight;
 
@@ -88,7 +89,7 @@ bool FDynamicFontAtlas::Initialize(
     initData.pSysMem = AtlasPixels.data();
     initData.SysMemPitch = AtlasWidth;
 
-    HRESULT hr = Device->CreateTexture2D(&desc, &initData, AtlasTexture.GetAddressOf());
+    HRESULT hr = device->CreateTexture2D(&desc, &initData, AtlasTexture.GetAddressOf());
     if (FAILED(hr))
         return false;
 
@@ -97,18 +98,7 @@ bool FDynamicFontAtlas::Initialize(
     srvDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
     srvDesc.Texture2D.MipLevels = 1;
 
-    hr = Device->CreateShaderResourceView(AtlasTexture.Get(), &srvDesc, AtlasSRV.GetAddressOf());
-    if (FAILED(hr))
-        return false;
-
-    D3D11_SAMPLER_DESC samplerDesc = {};
-    samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-    samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
-    samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
-    samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
-    samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-
-    hr = Device->CreateSamplerState(&samplerDesc, Sampler.GetAddressOf());
+    hr = device->CreateShaderResourceView(AtlasTexture.Get(), &srvDesc, AtlasSRV.GetAddressOf());
     if (FAILED(hr))
         return false;
 

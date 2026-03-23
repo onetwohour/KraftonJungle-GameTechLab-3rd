@@ -41,7 +41,7 @@ public:
 	TComPtr<ID3D11DepthStencilState> DepthStencilStateNoDepth = nullptr;
 
 	TComPtr<ID3D11ShaderResourceView> FontAtlasSRV = nullptr;
-	TComPtr<ID3D11SamplerState> FontSampler = nullptr;
+	TComPtr<ID3D11SamplerState> SamplerState = nullptr;
 
 	TComPtr<ID3D11BlendState> BlendState = nullptr;
 	TComPtr<ID3D11BlendState> BlendStateAlpha = nullptr;
@@ -57,7 +57,7 @@ public:
 	void CreateDepthStencilState();
 	void CreateBlendState();
 	void CreateConstantBuffer();
-	void CreateFontResources();
+	void CreateSamplerState();
 
 	void ReleaseDeviceAndSwapChain();
 	void ReleaseFrameBuffer();
@@ -65,7 +65,7 @@ public:
 	void ReleaseDepthStencilState();
 	void ReleaseBlendState();
 	void ReleaseConstantBuffer();
-	void ReleaseFontResources();
+	void ReleaseSamplerState();
 	void Release();
 
 	void SwapBuffer();
@@ -81,6 +81,10 @@ public:
 	{
 		FMatrix View;
 		FMatrix Projection;
+		float CameraRight[3];
+		float _pad0;
+		float CameraUp[3];
+		float _pad1;
 	};
 	struct FObjectConstant
 	{
@@ -93,7 +97,9 @@ public:
 	struct FGridConstant
 	{
 		float CameraPos[3];
-		float GridRadius;
+		float GridRadius;    // 페이드 아웃 반경
+		float GridSize;      // 그리드 간격 (추가!)
+		float Padding[3];    // 16바이트(float 4개) 정렬을 위한 더미 데이터
 	};
 	struct FSubUVConstant
 	{
@@ -110,7 +116,7 @@ public:
 public:
 	void SetRenderCamera(class UCameraComponent* camera);
 	void Render();
-	void RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* PixelShader);
+	void RenderGrid();
 	//void RenderLineBatch(class ULineBatchComponent* Batcher);
 	int GetViewMode() const { return ViewModeIndex;  }
 	void SetViewMode(int InIndex) 
@@ -145,4 +151,6 @@ private:
 	
 	UCameraComponent* renderCamera = nullptr;
 	uint32 CurrentShowFlags = (uint32)EShowFlag::All;
+
+	FMaterial* GridMaterial = nullptr;
 };

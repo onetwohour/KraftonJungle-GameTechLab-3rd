@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Serializable.h"
+#include "MathHelper.h"
 
 struct FMatrix;
 
@@ -20,7 +21,7 @@ public:
     FVector Normalize() const;
 	FVector GetSafeNormal(float Tolerance = 1e-8f) const;
     float Length() const;
-    bool IsNearlyEqual(const FVector& Other, float Epsilon = 1e-6f) const;
+    bool IsNearlyEqual(const FVector& Other, float Epsilon = MathHelper::Epsilon) const;
 	FVector Transform(const FMatrix &Mat);
 
 	static FVector Zero() { return FVector(0.0f, 0.0f, 0.0f); }

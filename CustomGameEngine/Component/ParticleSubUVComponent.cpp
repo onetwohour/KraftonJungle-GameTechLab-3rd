@@ -67,7 +67,7 @@ void UParticleSubUVComp::CreateRenderObjects()
     renderObj->bDepthEnabled = true;
 
     SubUVData.CB = &Renderer->SubUVConstantBuffer;
-    SubUVData.Sampler = Renderer->FontSampler.Get();
+    SubUVData.Sampler = Renderer->SamplerState.Get();
     SubUVData.SRV = ResourceManager::GetInstance()->LoadTextureSRV(TexturePath.c_str());
     renderObj->SubUV = &SubUVData;
 

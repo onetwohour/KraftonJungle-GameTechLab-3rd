@@ -25,6 +25,18 @@ UGizmoComponent::~UGizmoComponent()
 	delete TranslationStrategy;
 }
 
+void UGizmoComponent::SetRelativeLocation(const FVector& newLocation)
+{
+	USceneComponent::SetRelativeLocation(newLocation);
+	MarkRenderStateDirty();
+}
+
+void UGizmoComponent::SetRelativeScale3D(const FVector& newScale)
+{
+	USceneComponent::SetRelativeScale3D(newScale);
+	MarkRenderStateDirty();
+}
+
 void UGizmoComponent::OnComponentAdded()
 {
 	CreateRenderObjects();
@@ -71,8 +83,6 @@ void UGizmoComponent::Update(float deltaTime)
 		FVector CompPos = AttachedComponent->GetRelativeLocation();
 		float Dist = (CamPos - CompPos).Length();
 		Scale *= Dist;
-
-		if (Scale < 2.0f) Scale = 2.0f;
 	}
 	else
 	{
