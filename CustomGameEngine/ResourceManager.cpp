@@ -23,44 +23,10 @@ void ResourceManager::AddCubeMesh(ID3D11Device* Device)
 
 void ResourceManager::AddSphereMesh(ID3D11Device* Device)
 {
-	int Cnt = sizeof(sphere_vertices) / sizeof(FVertexSimple);
-	TArray<FVertexSimple> UpdatedVertices;
-	TArray<FVector> PosVertices;
+	TArray<FVertexSimple> sphereVertices = CreateSphereVertices();
+	TArray<uint32> sphereIndices = CreateSphereIndices();
 
-	for (int i = 0; i < Cnt; ++i)
-	{
-		// 원본 위치 데이터
-		float OldX = sphere_vertices[i].x;
-		float OldY = sphere_vertices[i].y;
-		float OldZ = sphere_vertices[i].z;
-
-		// 법선 계산: 구의 중심이 0,0,0이므로 위치 벡터 자체가 법선 방향
-		FVector Normal = FVector(OldX, OldY, OldZ).GetSafeNormal();
-
-		FVertexSimple v;
-		// Unreal Z-up 축 변환 적용 (oldX->y, oldY->z, oldZ->x)
-		v.x = OldZ;
-		v.y = OldX;
-		v.z = OldY;
-
-		v.r = 1.0f; v.g = 1.0f; v.b = 1.0f; v.a = 1.0f;
-
-		// 법선 벡터 대입 (위치와 동일한 축 변환 적용)
-		v.nx = Normal.z;
-		v.ny = Normal.x;
-		v.nz = Normal.y;
-
-		v.r = v.nx * 0.5f + 0.5f;
-		v.g = v.ny * 0.5f + 0.5f;
-		v.b = v.nz * 0.5f + 0.5f;
-		v.a = 1.0f;
-
-		UpdatedVertices.push_back(v);
-		PosVertices.push_back(FVector(v.x, v.y, v.z));
-	}
-
-	// 정점 버퍼 전용 CreateGeometry 호출
-	CreateGeometry("Sphere", UpdatedVertices.data(), UpdatedVertices.size() * sizeof(FVertexSimple), Device, 0, PosVertices);
+	CreateGeometry(Device, "Sphere", sphereVertices, sphereIndices);
 }
 
 void ResourceManager::AddTriangleMesh(ID3D11Device* Device)
@@ -411,7 +377,6 @@ TArray<FVertexSimple> ResourceManager::CreateCubeVertices()
 
 	return v;
 }
-
 TArray<uint32> ResourceManager::CreateCubeIndices()
 {
 	TArray<uint32> idx;
@@ -428,6 +393,63 @@ TArray<uint32> ResourceManager::CreateCubeIndices()
 		idx.push_back(offset + 2);
 	}
 	return idx;
+}
+
+TArray<FVertexSimple> ResourceManager::CreateSphereVertices(float radius, int sectorCount, int stackCount)
+{
+	TArray<FVertexSimple> sphereVertices;
+	for (int i = 0; i <= stackCount; ++i)
+	{
+		float stackAngle = MathHelper::PI / 2 - i * MathHelper::PI / stackCount; // from pi/2 to -pi/2
+		float xy = radius * cosf(stackAngle); // r * cos(u)
+		float z = radius * sinf(stackAngle);  // r * sin(u)
+		for (int j = 0; j <= sectorCount; ++j)
+		{
+			float sectorAngle = j * 2 * MathHelper::PI / sectorCount; // from 0 to 2pi
+			FVertexSimple vertex;
+			vertex.x = xy * cosf(sectorAngle); // r * cos(u) * cos(v)
+			vertex.y = xy * sinf(sectorAngle); // r * cos(u) * sin(v)
+			vertex.z = z;                       // r * sin(u)
+			// 법선 벡터 계산
+			FVector normal(vertex.x, vertex.y, vertex.z);
+			normal.Normalize();
+			vertex.nx = normal.x;
+			vertex.ny = normal.y;
+			vertex.nz = normal.z;
+			// 색상 (흰색)
+			vertex.r = 1.0f;
+			vertex.g = 1.0f;
+			vertex.b = 1.0f;
+			vertex.a = 1.0f;
+			sphereVertices.push_back(vertex);
+		}
+	}
+	return sphereVertices;
+}
+TArray<uint32> ResourceManager::CreateSphereIndices(int sectorCount, int stackCount)
+{
+	TArray<uint32> sphereIndices;
+	for (int i = 0; i < stackCount; ++i)
+	{
+		int k1 = i * (sectorCount + 1); // beginning of current stack
+		int k2 = k1 + sectorCount + 1;   // beginning of next stack
+		for (int j = 0; j < sectorCount; ++j, ++k1, ++k2)
+		{
+			if (i != 0)
+			{
+				sphereIndices.push_back(k1);
+				sphereIndices.push_back(k2);
+				sphereIndices.push_back(k1 + 1);
+			}
+			if (i != (stackCount - 1))
+			{
+				sphereIndices.push_back(k1 + 1);
+				sphereIndices.push_back(k2);
+				sphereIndices.push_back(k2 + 1);
+			}
+		}
+	}
+	return sphereIndices;
 }
 
 TArray<FVertexSimple> ResourceManager::CreateTorusVertices(float majorRadius, float minorRadius, int radialSegments, int tubularSegments)

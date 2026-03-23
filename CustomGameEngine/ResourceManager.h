@@ -167,6 +167,9 @@ public:
 	TArray<FVertexSimple> CreateCubeVertices();
 	TArray<uint32> CreateCubeIndices();
 
+	TArray<FVertexSimple> CreateSphereVertices(float radius = 0.5f, int sectorCount = 36, int stackCount = 18);
+	TArray<uint32> CreateSphereIndices(int sectorCount = 36, int stackCount = 18); 
+
 	TArray<FVertexSimple> CreateTorusVertices(float majorRadius = 1.0f, float minorRadius = 0.1f, int radialSegments = 32, int tubularSegments = 16);
 	TArray<uint32> CreateTorusIndices(int radialSegments = 32, int tubularSegments = 16);
 
