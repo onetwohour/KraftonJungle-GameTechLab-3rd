@@ -1,7 +1,8 @@
-﻿#pragma once
+#pragma once
 
 #include <windows.h>
 #include <d3d11.h>
+#include "EngineTypes.h"
 #include "MulticastDelegate.h"
 
 struct EditorControlPanel;
@@ -35,9 +36,18 @@ public:
 
 	void SetRenderer(URenderer* renderer) { Renderer = renderer; }
 	void SetCamera(UCameraComponent* camera) { Camera = camera; }
-	void SelectComponent(USceneComponent* component);
+
+	void SelectComponent(USceneComponent* component, bool bToggle = false, bool bAppend = false);
+	void ClearSelection();
+	void AddSelection(USceneComponent* component, bool bMakePrimary = true);
+	void RemoveSelection(USceneComponent* component);
+	bool IsComponentSelected(const USceneComponent* component) const;
+
 	URenderer* GetRenderer() const { return Renderer; }
 	USceneComponent* GetSelectedComponent() const { return SelectedComponent; }
+	const TArray<USceneComponent*>& GetSelectedComponents() const { return SelectedComponents; }
+	int32 GetSelectedComponentCount() const { return static_cast<int32>(SelectedComponents.size()); }
+	bool HasSelection() const { return !SelectedComponents.empty(); }
 	EditorConfig* GetConfig() const { return Config; }
 
 private:
@@ -49,6 +59,8 @@ private:
 	void DrawSceneManager();
 
 	void CreateNewEditorConfig();
+	void UpdateGizmoAttachment();
+	void SetComponentSelectedState(USceneComponent* component, bool bSelected);
 
 private:
 	EditorControlPanel* ControlPanel = nullptr;
@@ -61,6 +73,7 @@ private:
 	URenderer* Renderer = nullptr;
 	UCameraComponent* Camera = nullptr;
 	USceneComponent* SelectedComponent = nullptr;
+	TArray<USceneComponent*> SelectedComponents;
 
 	EditorConfig* Config = nullptr;
 

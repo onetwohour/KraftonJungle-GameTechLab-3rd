@@ -1,4 +1,4 @@
-﻿#include "Editor.h"
+#include "Editor.h"
 #include "EditorConfig.h"
 #include "EditorConsole.h"
 #include "EditorControlPanel.h"
@@ -16,6 +16,8 @@
 #include "ImGui/imgui.h"
 #include "ImGui/imgui_impl_dx11.h"
 #include "ImGui/imgui_impl_win32.h"
+
+#include <algorithm>
 
 FOnEditorConfigLoaded Editor::OnEditorConfigLoaded;
 FOnEditorConfigSaveReady Editor::OnEditorConfigSaveReady;
@@ -55,8 +57,6 @@ bool Editor::Initialize(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* de
 
 void Editor::BeginFrame()
 {
-	// ImGui의 새로운 프레임을 선언합니다. 
-	// 이때 WndProc에서 쌓인 마우스 휠 정보가 io.MouseWheel로 들어옵니다.
 	ImGui_ImplDX11_NewFrame();
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
@@ -104,32 +104,130 @@ void Editor::LoadConfig()
 	}
 }
 
-void Editor::SelectComponent(USceneComponent* component)
+void Editor::SetComponentSelectedState(USceneComponent* component, bool bSelected)
 {
-	if (SelectedComponent)
+	if (!component)
 	{
-		SelectedComponent->bIsSelected = false;
-		
-		if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(SelectedComponent))
-		{
-			prim->MarkRenderStateDirty();
-		}
-		
-		SelectedComponent = nullptr;
-		Gizmo::GetInstance().GetController()->AttachTo(nullptr);
+		return;
 	}
-	if (component)
+
+	component->bIsSelected = bSelected;
+
+	if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(component))
 	{
-		component->bIsSelected = true;
+		prim->MarkRenderStateDirty();
+	}
+}
 
-		if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(component))
-		{
-			prim->MarkRenderStateDirty();
-		}
+bool Editor::IsComponentSelected(const USceneComponent* component) const
+{
+	return std::find(SelectedComponents.begin(), SelectedComponents.end(), component) != SelectedComponents.end();
+}
 
+void Editor::UpdateGizmoAttachment()
+{
+	UGizmoComponent* gizmoController = Gizmo::GetInstance().GetController();
+	if (!gizmoController)
+	{
+		return;
+	}
+
+	gizmoController->AttachTo(SelectedComponent, SelectedComponents);
+}
+
+void Editor::ClearSelection()
+{
+	for (USceneComponent* component : SelectedComponents)
+	{
+		SetComponentSelectedState(component, false);
+	}
+
+	SelectedComponents.clear();
+	SelectedComponent = nullptr;
+	UpdateGizmoAttachment();
+}
+
+void Editor::AddSelection(USceneComponent* component, bool bMakePrimary)
+{
+	if (!component)
+	{
+		return;
+	}
+
+	if (!IsComponentSelected(component))
+	{
+		SelectedComponents.push_back(component);
+		SetComponentSelectedState(component, true);
+	}
+
+	if (bMakePrimary)
+	{
 		SelectedComponent = component;
-		Gizmo::GetInstance().GetController()->AttachTo(component);
 	}
+	else if (!SelectedComponent)
+	{
+		SelectedComponent = component;
+	}
+
+	UpdateGizmoAttachment();
+}
+
+void Editor::RemoveSelection(USceneComponent* component)
+{
+	if (!component)
+	{
+		return;
+	}
+
+	auto it = std::find(SelectedComponents.begin(), SelectedComponents.end(), component);
+	if (it == SelectedComponents.end())
+	{
+		return;
+	}
+
+	SetComponentSelectedState(component, false);
+	SelectedComponents.erase(it);
+
+	if (SelectedComponent == component)
+	{
+		SelectedComponent = SelectedComponents.empty() ? nullptr : SelectedComponents.back();
+	}
+
+	UpdateGizmoAttachment();
+}
+
+void Editor::SelectComponent(USceneComponent* component, bool bToggle, bool bAppend)
+{
+	if (!component)
+	{
+		if (!bToggle && !bAppend)
+		{
+			ClearSelection();
+		}
+		return;
+	}
+
+	if (bToggle)
+	{
+		if (IsComponentSelected(component))
+		{
+			RemoveSelection(component);
+		}
+		else
+		{
+			AddSelection(component, true);
+		}
+		return;
+	}
+
+	if (bAppend)
+	{
+		AddSelection(component, true);
+		return;
+	}
+
+	ClearSelection();
+	AddSelection(component, true);
 }
 
 void Editor::DrawControlPanel()
@@ -145,7 +243,7 @@ void Editor::DrawConsole()
 
 void Editor::DrawPropertyPanel()
 {
-	PropertyPanel->Draw(SelectedComponent);
+	PropertyPanel->Draw(SelectedComponent, SelectedComponents);
 }
 
 void Editor::DrawStatPanel()

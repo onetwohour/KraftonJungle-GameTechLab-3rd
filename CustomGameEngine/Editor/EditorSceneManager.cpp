@@ -1,4 +1,4 @@
-﻿#include "EditorSceneManager.h"
+#include "EditorSceneManager.h"
 #include "ImGui/imgui.h"
 #include "World.h"
 #include "Component/CameraComponent.h"
@@ -18,6 +18,10 @@ void EditorSceneManager::Draw()
 {
 	ImGui::Begin("Scene Manager");
 
+	ImGuiIO& io = ImGui::GetIO();
+	const bool bCtrlDown = io.KeyCtrl;
+	const bool bShiftDown = io.KeyShift;
+
 	if (ImGui::TreeNodeEx("Primitives", ImGuiTreeNodeFlags_DefaultOpen))
 	{
 		for (USceneComponent* s : GetWorld().GetActiveScene()->SceneComponents)
@@ -32,9 +36,9 @@ void EditorSceneManager::Draw()
 					prim->MarkRenderStateDirty();
 				}
 
-				if (!s->bIsVisible && editor->GetSelectedComponent() == s)
+				if (!s->bIsVisible && editor->IsComponentSelected(s))
 				{
-					editor->SelectComponent(nullptr);
+					editor->RemoveSelection(s);
 				}
 			}
 
@@ -42,14 +46,15 @@ void EditorSceneManager::Draw()
 			
 			ImGuiTreeNodeFlags nodeFlags = ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
-			if (editor->GetSelectedComponent() == s)
+			if (editor->IsComponentSelected(s))
 				nodeFlags |= ImGuiTreeNodeFlags_Selected;
 
 			bool isOpen = ImGui::TreeNodeEx((void*)s, nodeFlags, "%s", s->Name.ToString().c_str());
+			(void)isOpen;
 
 			if (ImGui::IsItemClicked())
 			{
-				editor->SelectComponent(s);
+				editor->SelectComponent(s, bCtrlDown, bShiftDown);
 			}
 
 			if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))

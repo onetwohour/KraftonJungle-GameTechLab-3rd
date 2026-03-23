@@ -1,4 +1,4 @@
-﻿#include "EditorPropertyPanel.h"
+#include "EditorPropertyPanel.h"
 #include "Editor.h"
 #include "ImGui/imgui.h"
 #include "Component/PrimitiveComponent.h"	
@@ -14,7 +14,47 @@ EditorPropertyPanel::~EditorPropertyPanel()
 {
 }
 
-void EditorPropertyPanel::Draw(USceneComponent* selectedComponent)
+void EditorPropertyPanel::DrawMultiTransformProperties(USceneComponent* selectedComponent, const TArray<USceneComponent*>& selectedComponents)
+{
+	if (!selectedComponent)
+	{
+		return;
+	}
+
+	FVector location = selectedComponent->GetRelativeLocation();
+	if (ImGui::DragFloat3("Location", &location.x))
+	{
+		const FVector delta = location - selectedComponent->GetRelativeLocation();
+		for (USceneComponent* component : selectedComponents)
+		{
+			component->SetRelativeLocation(component->GetRelativeLocation() + delta);
+		}
+	}
+
+	FRotator rotation = selectedComponent->GetRelativeRotation();
+	if (ImGui::DragFloat3("Rotation", &rotation.Roll))
+	{
+		const FRotator delta = rotation - selectedComponent->GetRelativeRotation();
+		for (USceneComponent* component : selectedComponents)
+		{
+			FRotator nextRotation = component->GetRelativeRotation() + delta;
+			component->SetRelativeRotation(nextRotation);
+			component->UpdateQuaternionFromRotation();
+		}
+	}
+
+	FVector scale = selectedComponent->GetRelativeScale3D();
+	if (ImGui::DragFloat3("Scale", &scale.x))
+	{
+		const FVector delta = scale - selectedComponent->GetRelativeScale3D();
+		for (USceneComponent* component : selectedComponents)
+		{
+			component->SetRelativeScale3D(component->GetRelativeScale3D() + delta);
+		}
+	}
+}
+
+void EditorPropertyPanel::Draw(USceneComponent* selectedComponent, const TArray<USceneComponent*>& selectedComponents)
 {
     ImGui::SetNextWindowPos(ImVec2(500, 50), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(300, 300), ImGuiCond_FirstUseEver);
@@ -50,7 +90,18 @@ void EditorPropertyPanel::Draw(USceneComponent* selectedComponent)
     {
         ImGui::PushID(selectedComponent);
 
-        selectedComponent->DrawProperties();
+        if (selectedComponents.size() > 1)
+        {
+            ImGui::Text("Primary: %s", selectedComponent->Name.ToString().c_str());
+            ImGui::Text("Selected: %d", static_cast<int>(selectedComponents.size()));
+            DrawMultiTransformProperties(selectedComponent, selectedComponents);
+            ImGui::Separator();
+            ImGui::Text("Custom properties are shown for the last selected component.");
+        }
+        else
+        {
+            selectedComponent->DrawProperties();
+        }
 
         if (selectedComponent->IsA(UPrimitiveComponent::GetClass()))
         {
@@ -82,7 +133,7 @@ void EditorPropertyPanel::Draw(USceneComponent* selectedComponent)
 
         if (ImGui::Button("Delete##Component", { 100, 30 }))
         {
-            RemoveSelected(selectedComponent);
+            RemoveSelected(selectedComponents);
         }
 
         ImGui::PopID();
@@ -91,8 +142,13 @@ void EditorPropertyPanel::Draw(USceneComponent* selectedComponent)
     ImGui::End();
 }
 
-void EditorPropertyPanel::RemoveSelected(USceneComponent* selectedComponent)
+void EditorPropertyPanel::RemoveSelected(const TArray<USceneComponent*>& selectedComponents)
 {
-	editor->SelectComponent(nullptr);
-	GetWorld().RemoveSceneComponent(selectedComponent);
+	TArray<USceneComponent*> componentsToDelete = selectedComponents;
+	editor->ClearSelection();
+
+	for (USceneComponent* component : componentsToDelete)
+	{
+		GetWorld().RemoveSceneComponent(component);
+	}
 }

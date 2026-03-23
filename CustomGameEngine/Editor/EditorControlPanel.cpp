@@ -14,7 +14,7 @@
 #include "EditorConfig.h"
 
 static EPrimitiveType primitiveType = EPrimitiveType::Triangle;
-static int spawnCount = 1;
+static int spawnCount = 0;
 static char sceneName[128] = "Default";
 static bool orthogonal = false;
 static float fov = 45.0f;
@@ -75,7 +75,7 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		}
 	}
 	ImGui::SameLine();
-	ImGui::DragInt("Number of spawn", &spawnCount, 1, 1, INT_MAX, "%d", ImGuiSliderFlags_AlwaysClamp);
+	ImGui::DragInt("Number of spawn", &spawnCount, 1, 0, INT_MAX, "%d", ImGuiSliderFlags_AlwaysClamp);
 	ImGui::SameLine();
 	ImGui::Separator();
 
@@ -117,6 +117,9 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		editor->SaveEditorConfig();
 	}
 
+	ImGui::Checkbox("Show Text", &editor->GetConfig()->bShowText);
+	ImGui::Checkbox("Show UUID", &editor->GetConfig()->bShowUUID);
+
 	ImGui::Separator();
 
 	if (ImGui::CollapsingHeader("View Mode", ImGuiTreeNodeFlags_DefaultOpen))
@@ -147,15 +150,8 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		ImGui::CheckboxFlags("World Axis", Flags, (uint32)EShowFlag::Axis);
 		ImGui::CheckboxFlags("Camera Icons", Flags, (uint32)EShowFlag::Camera);  
 		ImGui::CheckboxFlags("Debug Lines", Flags, (uint32)EShowFlag::Debug);
-		ImGui::Checkbox("Text", &editor->GetConfig()->bShowText);
-		ImGui::Checkbox("UUID", &editor->GetConfig()->bShowUUID);
 
-		if (ImGui::Button("Reset All Filters"))
-		{
-			*Flags = (uint32)EShowFlag::All & ~(uint32)EShowFlag::Debug;
-			editor->GetConfig()->bShowText = true;
-			editor->GetConfig()->bShowUUID = false;
-		}
+		if (ImGui::Button("Reset All Filters")) *Flags = (uint32)EShowFlag::All;
 	}
 
 	if (ImGui::CollapsingHeader("Grid Setting", ImGuiTreeNodeFlags_DefaultOpen))

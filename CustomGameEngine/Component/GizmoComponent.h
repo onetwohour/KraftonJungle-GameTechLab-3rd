@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "EngineTypes.h"
 #include "Editor/Gizmo/GizmoControlStrategy.h"
@@ -57,8 +57,9 @@ public:
 
 	GizmoControllerAxis TryPick(Ray& ray);
 
-	void AttachTo(USceneComponent* comp) {
+	void AttachTo(USceneComponent* comp, const TArray<USceneComponent*>& selectedComponents = {}) {
 		AttachedComponent = comp;
+		AttachedComponents = selectedComponents;
 
 		if (comp)
 			SetDrawEnable(true);
@@ -66,6 +67,7 @@ public:
 			SetDrawEnable(false);
 	}
 	USceneComponent* GetAttachedComponent() const { return AttachedComponent; }
+	const TArray<USceneComponent*>& GetAttachedComponents() const { return AttachedComponents; }
 
 	void SetDrawEnable(bool bEnable)
 	{
@@ -82,6 +84,7 @@ public:
 
 private:
 	USceneComponent* AttachedComponent = nullptr;
+	TArray<USceneComponent*> AttachedComponents;
 
 	GizmoControllerType Type = GizmoControllerType::Translation;
 
@@ -97,4 +100,3 @@ private:
 
 	bool bDrawEnabled = false;
 };
-
