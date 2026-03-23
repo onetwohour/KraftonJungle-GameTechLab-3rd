@@ -46,9 +46,9 @@ void GizmoRotationControlStrategy::CreateRenderObjects()
 
 	Handles.resize(3);
 
-	Handles[0] = CreateHandle(FVector::Forward(), FVector::Up(), GizmoControllerAxis::X, FColor::Red(), "GizmoRotation", FMatrix::EulerRotationMatrix(0.0f, -90.0f, 0.0f));
-	Handles[1] = CreateHandle(FVector::Right(), FVector::Up(), GizmoControllerAxis::Y, FColor::Green(), "GizmoRotation", FMatrix::EulerRotationMatrix(90.0f, 0.0f, 0.0f));
-	Handles[2] = CreateHandle(FVector::Up(), FVector::Right(), GizmoControllerAxis::Z, FColor::Blue(), "GizmoRotation", FMatrix::IdentityMatrix());
+	Handles[0] = CreateHandle(FVector::Forward(), FVector::Up(), GizmoControllerAxis::X, FColor::Red(), "GizmoRotation", FMatrix::IdentityMatrix());
+	Handles[1] = CreateHandle(FVector::Right(), FVector::Up(), GizmoControllerAxis::Y, FColor::Green(), "GizmoRotation", FMatrix::EulerRotationMatrix(0.0f, 0.0f, -90.0f));
+	Handles[2] = CreateHandle(FVector::Up(), FVector::Right(), GizmoControllerAxis::Z, FColor::Blue(), "GizmoRotation", FMatrix::EulerRotationMatrix(0.0f, 90.0f, 0.0f));
 
 	for (size_t i = 0; i < Handles.size(); i++)
 	{

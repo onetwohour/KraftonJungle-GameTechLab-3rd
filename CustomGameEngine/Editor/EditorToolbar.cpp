@@ -28,16 +28,24 @@ void EditorToolbar::Draw()
 		}
 	}
 
-
 	if (gizmoController->GetControlStrategyType() == GizmoControllerType::Rotation)
 	{
 		GizmoRotationControlStrategy* rotationStrategy = dynamic_cast<GizmoRotationControlStrategy*>(gizmoController->GetControlStrategy());
 		bool bSnapping = rotationStrategy->bEnableSnap;
 		ImGui::SameLine();
-		if (!bSnapping ? ImGui::Button("Enable Snapping") : ImGui::Button("Disable Snapping"))
+		
+		if (bSnapping)
+		{
+			ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyle().Colors[ImGuiCol_ButtonActive]);
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::GetStyle().Colors[ImGuiCol_ButtonActive]);
+		}
+
+		if (ImGui::Button("Snapping"))
 		{
 			rotationStrategy->bEnableSnap = !bSnapping;
 		}
+
+		if (bSnapping) ImGui::PopStyleColor(2);
 	}
 
 
