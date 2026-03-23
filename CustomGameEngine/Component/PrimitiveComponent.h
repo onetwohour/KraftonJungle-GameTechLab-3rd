@@ -15,7 +15,6 @@ enum class EPrimitiveType
 	Triangle,
 	Plane,
 	ParticleSubUV,
-	Axis,
 	Text,
 };
 

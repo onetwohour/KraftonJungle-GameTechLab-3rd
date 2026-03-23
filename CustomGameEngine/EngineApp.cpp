@@ -1,6 +1,5 @@
 ﻿#include "EngineApp.h"
 #include "Component/CameraComponent.h"
-#include "Component/AxisComponent.h"
 #include "Component/CubeComponent.h"
 #include "Component/GizmoComponent.h"
 #include "Renderer/Renderer.h"
@@ -390,7 +389,6 @@ void EngineApp::CreateDefaultResources()
 	ResourceManager::GetInstance()->AddGizmoTranslationMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddGizmoRotationMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddGizmoScaleMesh(Renderer->Device.Get());
-	ResourceManager::GetInstance()->AddAxisMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddLineMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddParticleSubUVMesh(Renderer->Device.Get());
 }
