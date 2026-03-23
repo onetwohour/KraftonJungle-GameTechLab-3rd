@@ -33,7 +33,8 @@ public:
 
 	// Batch Line Rendering
 	ULineBatchComponent* GetLineBatcher(bool bPersistentLines, uint8_t DepthPriority) const;
-	void DrawDebugLine(FVector const& LineStart, FVector const& LineEnd, FColor const& Color, bool bPersistentLines, float LifeTime, uint8_t DepthPriority, float Thickness, EShowFlag Type = EShowFlag::Debug);
+	void DrawDebugLine(FVector const& LineStart, FVector const& LineEnd, FColor const& Color, bool bPersistentLines, EShowFlag Type = EShowFlag::Debug);
+	void DrawDebugLine(const TArray<FVector>& Vertices, const TArray<uint32>& Indices, FColor const& Color, bool bPersistentLines, EShowFlag Type = EShowFlag::Debug);
 
 public:
 	template <typename T>

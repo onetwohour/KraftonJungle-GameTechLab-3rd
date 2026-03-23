@@ -49,11 +49,54 @@ struct FBoundingBox
 	FBoundingBox Transform(const FMatrix& mat) const
 	{
 		TArray<FVector> corners = GetCorners();
-		for (auto& corner : corners)
-		{
-			corner = mat.TransformPoint(corner);
-		}
-		return FromPoints(corners);
+
+		float radius = (MaxX - MinX) * 0.5f;
+		FVector localCenter = FVector((MaxX + MinX) * 0.5f, (MaxY + MinY) * 0.5f, (MaxZ + MinZ) * 0.5f);
+		FVector Extent = FVector((MaxX - MinX) * 0.5f, (MaxY - MinY) * 0.5f, (MaxZ - MinZ) * 0.5f);
+
+		FVector NewCenter = mat.TransformPoint(localCenter);
+
+		FVector NewExtent(
+			std::abs(mat.m[0][0]) * Extent.x + std::abs(mat.m[1][0]) * Extent.y + std::abs(mat.m[2][0]) * Extent.z,
+			std::abs(mat.m[0][1]) * Extent.x + std::abs(mat.m[1][1]) * Extent.y + std::abs(mat.m[2][1]) * Extent.z,
+			std::abs(mat.m[0][2]) * Extent.x + std::abs(mat.m[1][2]) * Extent.y + std::abs(mat.m[2][2]) * Extent.z
+		);
+
+		// 4. 새 중심점에서 새 반경을 더하고 빼서 완벽한 World Min/Max를 도출합니다!
+		FBoundingBox Result;
+		Result.MinX = NewCenter.x - NewExtent.x;
+		Result.MaxX = NewCenter.x + NewExtent.x;
+		Result.MinY = NewCenter.y - NewExtent.y;
+		Result.MaxY = NewCenter.y + NewExtent.y;
+		Result.MinZ = NewCenter.z - NewExtent.z;
+		Result.MaxZ = NewCenter.z + NewExtent.z;
+
+		return Result;
+	}
+
+	FBoundingBox EllipsoidTransform(const FMatrix& mat) const
+	{
+		TArray<FVector> corners = GetCorners();
+
+		float radius = (MaxX - MinX) * 0.5f;
+		FVector localCenter = FVector((MaxX + MinX) * 0.5f, (MaxY + MinY) * 0.5f, (MaxZ + MinZ) * 0.5f);
+		FVector Extent = FVector((MaxX - MinX) * 0.5f, (MaxY - MinY) * 0.5f, (MaxZ - MinZ) * 0.5f);
+
+		FVector NewCenter = mat.TransformPoint(localCenter);
+
+		float extentX = radius * std::sqrt(mat.m[0][0] * mat.m[0][0] + mat.m[1][0] * mat.m[1][0] + mat.m[2][0] * mat.m[2][0]);
+		float extentY = radius * std::sqrt(mat.m[0][1] * mat.m[0][1] + mat.m[1][1] * mat.m[1][1] + mat.m[2][1] * mat.m[2][1]);
+		float extentZ = radius * std::sqrt(mat.m[0][2] * mat.m[0][2] + mat.m[1][2] * mat.m[1][2] + mat.m[2][2] * mat.m[2][2]);
+
+		FBoundingBox Result;
+		Result.MinX = NewCenter.x - extentX;
+		Result.MaxX = NewCenter.x + extentX;
+		Result.MinY = NewCenter.y - extentY;
+		Result.MaxY = NewCenter.y + extentY;
+		Result.MinZ = NewCenter.z - extentZ;
+		Result.MaxZ = NewCenter.z + extentZ;
+
+		return Result;
 	}
 };
 

@@ -70,24 +70,26 @@ void UPrimitiveComponent::Update(float DeltaTime)
 {
 	if (!this->bIsVisible) return;
 	
+	UpdateRenderObjects();
+
+	TArray<uint32> Indices = {
+		0,1, 1,3, 3,2, 2,0, // 바닥
+		4,5, 5,7, 7,6, 6,4, // 천장
+		0,4, 1,5, 2,6, 3,7  // 기둥
+	};
+
+	if (type == EPrimitiveType::Sphere)
+	{
+		WorldBoundingBox = LocalBoundingBox.EllipsoidTransform(GetRelativeMatrix());
+	}
+	else
+	{
+		WorldBoundingBox = LocalBoundingBox.Transform(GetRelativeMatrix());
+	}
+
 	TArray<FVector> corners = WorldBoundingBox.GetCorners();
 
-	GetWorld().DrawDebugLine(corners[0], corners[1], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f, EShowFlag::Debug);
-	GetWorld().DrawDebugLine(corners[1], corners[3], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f, EShowFlag::Debug);
-	GetWorld().DrawDebugLine(corners[3], corners[2], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f, EShowFlag::Debug);
-	GetWorld().DrawDebugLine(corners[2], corners[0], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f, EShowFlag::Debug);
-
-	// 2. 천장면 (Top)
-	GetWorld().DrawDebugLine(corners[4], corners[5], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f, EShowFlag::Debug);
-	GetWorld().DrawDebugLine(corners[5], corners[7], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f, EShowFlag::Debug);
-	GetWorld().DrawDebugLine(corners[7], corners[6], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f, EShowFlag::Debug);
-	GetWorld().DrawDebugLine(corners[6], corners[4], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f, EShowFlag::Debug);
-
-	// 3. 기둥 (Verticals)
-	GetWorld().DrawDebugLine(corners[0], corners[4], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f, EShowFlag::Debug);
-	GetWorld().DrawDebugLine(corners[1], corners[5], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f, EShowFlag::Debug);
-	GetWorld().DrawDebugLine(corners[2], corners[6], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f, EShowFlag::Debug);
-	GetWorld().DrawDebugLine(corners[3], corners[7], FColor(1, 0, 0, 1), false, -1.0f, 0, 1.0f, EShowFlag::Debug);
+	GetWorld().DrawDebugLine(corners, Indices, FColor::Red(), false, EShowFlag::Debug);
 }
 
 void UPrimitiveComponent::CreateRenderObjects()
@@ -117,7 +119,7 @@ void UPrimitiveComponent::UpdateRenderObjects()
 		renderObj->bIsVisible = this->bIsVisible;
 	}
 
-	WorldBoundingBox = LocalBoundingBox.Transform(GetRelativeMatrix());
+	//WorldBoundingBox = LocalBoundingBox.Transform(GetRelativeMatrix());
 }
 
 const TArray<RenderObject*>& UPrimitiveComponent::GetRenderObjects()

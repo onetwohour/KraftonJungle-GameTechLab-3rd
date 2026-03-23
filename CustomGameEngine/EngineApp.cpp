@@ -324,11 +324,15 @@ void EngineApp::CreateDefaultResources()
 		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0,  0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,    0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 	};
+	D3D11_INPUT_ELEMENT_DESC LineLayout[] = {
+		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 }
+	};
 
 	ResourceManager::GetInstance()->Initialize(Renderer);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderW0.hlsl", L"Shader/ShaderW0.hlsl", Renderer->Device.Get(), defaultLayout, ARRAYSIZE(defaultLayout));
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/Grid.hlsl", L"Shader/Grid.hlsl", Renderer->Device.Get(), nullptr, 0);
-	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderLine.hlsl", L"Shader/ShaderLine.hlsl", Renderer->Device.Get(), defaultLayout, 2);
+	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderLine.hlsl", L"Shader/ShaderLine.hlsl", Renderer->Device.Get(), LineLayout, ARRAYSIZE(LineLayout));
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderFont.hlsl", L"Shader/ShaderFont.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderSubUV.hlsl", L"Shader/ShaderSubUV.hlsl", Renderer->Device.Get(), SubUVLayout, ARRAYSIZE(SubUVLayout));
 	ResourceManager::GetInstance()->CreateFontAtlas(L"ChosunCentennial_ttf.ttf", Renderer->Device.Get(), Renderer->DeviceContext.Get());

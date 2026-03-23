@@ -59,9 +59,11 @@ void ULineBatchComponent::UpdateRenderObjects()
 	BatchedLines.clear();
 }
 
-void ULineBatchComponent::DrawLine(const FVector& Start, const FVector& End, const FColor& Color, uint8_t DepthPriority, float Thickness, float LifeTime, EShowFlag Type)
+void ULineBatchComponent::DrawLine(const FVector& Start, const FVector& End, const FColor& Color, EShowFlag Type)
 {
-	BatchedLines.emplace_back(Start, End, Color, Thickness, LifeTime, DepthPriority, Type);
+	BatchedLines.emplace_back(Start, End, Color, Type);
 }
+
+
 
 REGISTER_CLASS(ULineBatchComponent)

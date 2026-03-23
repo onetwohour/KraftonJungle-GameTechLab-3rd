@@ -14,7 +14,7 @@
 #include "EditorConfig.h"
 
 static EPrimitiveType primitiveType = EPrimitiveType::Triangle;
-static int spawnCount = 0;
+static int spawnCount = 1;
 static char sceneName[128] = "Default";
 static bool orthogonal = false;
 static float fov = 45.0f;
@@ -75,7 +75,7 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		}
 	}
 	ImGui::SameLine();
-	ImGui::DragInt("Number of spawn", &spawnCount, 1, 0, INT_MAX, "%d", ImGuiSliderFlags_AlwaysClamp);
+	ImGui::DragInt("Number of spawn", &spawnCount, 1, 1, INT_MAX, "%d", ImGuiSliderFlags_AlwaysClamp);
 	ImGui::SameLine();
 	ImGui::Separator();
 

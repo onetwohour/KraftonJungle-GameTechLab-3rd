@@ -442,6 +442,7 @@
     <FxCompile Include="Shader\ShaderInfiniteGrid.hlsl" />
     <FxCompile Include="Shader\ShaderW0.hlsl" />
     <FxCompile Include="Shader\ShaderLine.hlsl" />
+    <FxCompile Include="Shader\Grid.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
