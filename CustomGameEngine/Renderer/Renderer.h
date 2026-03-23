@@ -150,7 +150,7 @@ private:
 	EViewMode ViewMode = EViewMode::Lit;
 	
 	UCameraComponent* renderCamera = nullptr;
-	uint32 CurrentShowFlags = (uint32)EShowFlag::All;
+	uint32 CurrentShowFlags = (uint32)EShowFlag::All & ~(uint32)EShowFlag::Debug;
 
 	FMaterial* GridMaterial = nullptr;
 };
