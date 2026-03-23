@@ -44,7 +44,7 @@ void EditorSceneManager::Draw()
 			if (editor->GetSelectedComponent() == s)
 				nodeFlags |= ImGuiTreeNodeFlags_Selected;
 
-			bool isOpen = ImGui::TreeNodeEx((void*)s, nodeFlags, "%s", s->Name.ToString().c_str());
+			bool isOpen = ImGui::TreeNodeEx((void*)s, nodeFlags, "%s", s->Name.ToCStr());
 
 			if (ImGui::IsItemClicked())
 			{
