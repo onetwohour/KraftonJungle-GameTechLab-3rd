@@ -20,13 +20,16 @@ public:
 	bool IsKeyHold(int key);
 	bool IsKeyUp(int key);
 
+	bool IsMouseDown(int button);
+	bool IsMouseHold(int button);
+	bool IsMouseUp(int button);
+
 	void UpdateMouse();
 
 public:
 	bool CurrentState[256];
 	bool PrevState[256];
-	//bool bIsActive{ true };
-	bool bJustGainedFocus{ true };
+	bool bJustGainedFocus = true;
 
 	FVector MousePos;
 	FVector LastMousePos;

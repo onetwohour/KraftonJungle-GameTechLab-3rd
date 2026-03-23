@@ -39,17 +39,17 @@ void UGizmoComponent::Update(float deltaTime)
 	FVector mousePos = InputManager::GetInstance().MousePos;
 	Ray ray = camera->ScreenPointToRay(mousePos.x, mousePos.y);
 
-	if (InputManager::GetInstance().IsKeyHold(VK_LBUTTON))
+	if (InputManager::GetInstance().IsMouseHold(VK_LBUTTON))
 		if (bDragging) UpdateDrag(ray);
 
-	if (InputManager::GetInstance().IsKeyUp(VK_LBUTTON))
+	if (InputManager::GetInstance().IsMouseUp(VK_LBUTTON))
 		if (bDragging) EndDrag();
 
-	if (!InputManager::GetInstance().IsKeyHold(VK_LBUTTON))
+	if (!InputManager::GetInstance().IsMouseHold(VK_LBUTTON))
 		HoverAxis = TryPick(ray);
 
-	if (!InputManager::GetInstance().IsKeyHold(VK_LBUTTON) &&
-		!InputManager::GetInstance().IsKeyHold(VK_RBUTTON))
+	if (!InputManager::GetInstance().IsMouseHold(VK_LBUTTON) &&
+		!InputManager::GetInstance().IsMouseHold(VK_RBUTTON))
 	{
 		if (InputManager::GetInstance().IsKeyDown('W')) SetControlStrategy(GizmoControllerType::Translation);
 		else if (InputManager::GetInstance().IsKeyDown('E')) SetControlStrategy(GizmoControllerType::Rotation);

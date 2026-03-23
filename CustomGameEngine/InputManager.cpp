@@ -26,10 +26,6 @@ void InputManager::Update()
 
 void InputManager::UpdateKeyState() {
 	ImGuiIO& io = ImGui::GetIO();
-	if (io.WantCaptureMouse || io.WantCaptureKeyboard)
-	{
-		return;
-	}
 
 	for (int i = 0; i < 256; ++i) {
 		PrevState[i] = CurrentState[i];
@@ -45,15 +41,60 @@ void InputManager::ClearKeyState() {
 }
 
 bool InputManager::IsKeyDown(int vk) {
+	if (vk != VK_LBUTTON && vk != VK_RBUTTON && vk != VK_MBUTTON)
+	{
+		ImGuiIO& io = ImGui::GetIO();
+		if (io.WantCaptureKeyboard)
+			return false;
+	}
+
 	return CurrentState[vk] && !PrevState[vk];
 }
 
 bool InputManager::IsKeyUp(int vk) {
+	if (vk != VK_LBUTTON && vk != VK_RBUTTON && vk != VK_MBUTTON)
+	{
+		ImGuiIO& io = ImGui::GetIO();
+		if (io.WantCaptureKeyboard)
+			return false;
+	}
+
 	return !CurrentState[vk] && PrevState[vk];
 }
 
 bool InputManager::IsKeyHold(int vk) {
+	if (vk != VK_LBUTTON && vk != VK_RBUTTON && vk != VK_MBUTTON)
+	{
+		ImGuiIO& io = ImGui::GetIO();
+		if (io.WantCaptureKeyboard)
+			return false;
+	}
+
 	return CurrentState[vk];
+}
+
+bool InputManager::IsMouseDown(int button) {
+	ImGuiIO& io = ImGui::GetIO();
+	if (io.WantCaptureMouse)
+		return false;
+
+	return CurrentState[button] && !PrevState[button];
+}
+
+bool InputManager::IsMouseHold(int button) {
+	ImGuiIO& io = ImGui::GetIO();
+	if (io.WantCaptureMouse)
+		return false;
+
+	return CurrentState[button];
+}
+
+bool InputManager::IsMouseUp(int button) {
+	ImGuiIO& io = ImGui::GetIO();
+	if (io.WantCaptureMouse)
+		return false;
+
+	return !CurrentState[button] && PrevState[button];
 }
 
 void InputManager::UpdateMouse()

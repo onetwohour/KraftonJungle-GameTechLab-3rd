@@ -130,14 +130,14 @@ void UCameraComponent::HandleCameraMove(float deltaTime)
 		if (GizmoController && GizmoController->bIsDragging())
 			return;
 		
-		if (io.MouseWheel != 0 && !InputManager::GetInstance().IsKeyHold(VK_RBUTTON))
+		if (io.MouseWheel != 0 && !InputManager::GetInstance().IsMouseHold(VK_RBUTTON))
 		{
 			FVector Position = GetRelativeLocation();
 			Position = Position + Direction * (io.MouseWheel * MoveSpeed * 0.2f);
 			SetRelativeLocation(Position);
 		}
 
-		if (InputManager::GetInstance().IsKeyHold(VK_RBUTTON))
+		if (InputManager::GetInstance().IsMouseHold(VK_RBUTTON))
 		{
 			Move(deltaTime);
 			HandleRotate(deltaTime);
@@ -149,7 +149,7 @@ void UCameraComponent::HandleCameraMove(float deltaTime)
 			}
 		}
 
-		else if (InputManager::GetInstance().IsKeyHold(VK_MBUTTON))
+		else if (InputManager::GetInstance().IsMouseHold(VK_MBUTTON))
 		{
 			FVector Position = GetRelativeLocation();
 			float PanSpeed = MoveSpeed * 0.01f;
@@ -158,7 +158,7 @@ void UCameraComponent::HandleCameraMove(float deltaTime)
 			SetRelativeLocation(Position + Delta);
 		}
 
-		else if (InputManager::GetInstance().IsKeyHold(VK_LBUTTON) && !InputManager::GetInstance().IsKeyHold(VK_MENU))
+		else if (InputManager::GetInstance().IsMouseHold(VK_LBUTTON) && !InputManager::GetInstance().IsKeyHold(VK_MENU))
 		{
 			// 1. 회전 로직 (Yaw): 마우스 좌우 이동에 따라 고개를 돌립니다.
 			FRotator EulerAngle = GetRelativeRotation();
@@ -177,7 +177,7 @@ void UCameraComponent::HandleCameraMove(float deltaTime)
 			SetRelativeLocation(Position);
 		}
 
-		else if (InputManager::GetInstance().IsKeyHold(VK_LBUTTON) && InputManager::GetInstance().IsKeyHold(VK_MENU))
+		else if (InputManager::GetInstance().IsMouseHold(VK_LBUTTON) && InputManager::GetInstance().IsKeyHold(VK_MENU))
 		{
 			HandleOrbitRotate(deltaTime);
 		}
