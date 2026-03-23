@@ -434,37 +434,49 @@ TArray<FVertexSimple> ResourceManager::CreateTorusVertices(float majorRadius, fl
 {
 	TArray<FVertexSimple> torusVertices;
 
-	// 격자 형태의 모든 정점을 먼저 생성 (중복 없음)
-	// radialSegments + 1, tubularSegments + 1 하는 이유는 0도와 360도 지점을 닫아주기 위함입니다.
 	for (int i = 0; i <= radialSegments; ++i)
 	{
-		float u = (float)i / radialSegments * 0.5f * MathHelper::PI; // 0 ~ 2PI (전체 회전)
+		// u: 메인 고리의 회전 각도 (0 ~ 360도 전체 회전을 위해 2.0 * PI 사용)
+		float u = (float)i / radialSegments * 0.5f * MathHelper::PI;
 
 		for (int j = 0; j <= tubularSegments; ++j)
 		{
-			float v = (float)j / tubularSegments * 2.0f * MathHelper::PI; // 0 ~ 2PI (단면 회전)
+			// v: 파이프 단면의 회전 각도 (0 ~ 360도)
+			float v = (float)j / tubularSegments * 2.0f * MathHelper::PI;
 
-			// 원본 좌표 계산
-			float OldX = (majorRadius + minorRadius * cos(v)) * cos(u);
-			float OldY = (majorRadius + minorRadius * cos(v)) * sin(u);
-			float OldZ = minorRadius * sin(v) * 0.2f;
+			// 1. XY 평면에 누운 형태를 위한 좌표 계산
+			// Major 원이 XY 평면에서 회전하고, Minor 단면이 Z축 방향으로 두께를 가집니다.
+			float cosU = cos(u);
+			float sinU = sin(u);
+			float cosV = cos(v);
+			float sinV = sin(v);
 
-			// 법선 계산: 단면의 중심에서 정점을 향하는 방향
-			FVector Center(majorRadius * cos(u), majorRadius * sin(u), 0.0f);
-			FVector Normal = (FVector(OldX, OldY, OldZ) - Center).GetSafeNormal();
+			// World X, Y: (큰 반지름 + 작은 반지름의 수평 성분) * 회전 방향
+			// World Z: 작은 반지름의 수직 성분 (높이)
+			float x = (majorRadius + minorRadius * cosV) * cosU;
+			float y = (majorRadius + minorRadius * cosV) * sinU;
+			float z = minorRadius * sinV * 0.2f;
+
+			// 2. 법선(Normal) 계산
+			// 단면의 중심(Center)은 XY 평면상에 존재합니다.
+			FVector Center(majorRadius * cosU, majorRadius * sinU, 0.0f);
+			FVector Pos(x, y, z);
+			FVector Normal = (Pos - Center).GetSafeNormal();
 
 			FVertexSimple Vertex;
-			Vertex.x = OldZ;
-			Vertex.y = OldX;
-			Vertex.z = OldY;
+			Vertex.x = x;
+			Vertex.y = y;
+			Vertex.z = z;
 
+			// 색상 (흰색)
 			Vertex.r = 1.0f; Vertex.g = 1.0f; Vertex.b = 1.0f; Vertex.a = 1.0f;
 
-			Vertex.nx = Normal.z;
-			Vertex.ny = Normal.x;
-			Vertex.nz = Normal.y;
+			// 법선 대입
+			Vertex.nx = Normal.x;
+			Vertex.ny = Normal.y;
+			Vertex.nz = Normal.z;
 
-			torusVertices.push_back(Vertex);
+			torusVertices.push_back(Vertex); // Unreal TArray는 Add를 사용합니다.
 		}
 	}
 

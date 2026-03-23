@@ -58,29 +58,38 @@ void GizmoRotationControlStrategy::CreateRenderObjects()
 
 void GizmoRotationControlStrategy::Update()
 {
+	UCameraComponent* camera = UCameraComponent::GetMainCamera();
+	if (camera == nullptr) return;
+
 	const FVector Origin = Controller->GetRelativeLocation();
 	const FVector OScale = Controller->GetAttachedComponent()->GetRelativeScale3D();
 	auto MakeTransform = [](const FVector& Origin, const FVector& U, const FVector& V, const FVector& N, const FVector& Scale) -> FMatrix
 		{
 			return FMatrix(
-				Scale.x * U.x, Scale.x * U.y, Scale.x * U.z, 0.0f,
-				Scale.y * V.x, Scale.y * V.y, Scale.y * V.z, 0.0f,
-				Scale.z * N.x, Scale.z * N.y, Scale.z * N.z, 0.0f,
+				U.x, U.y, U.z, 0.0f,
+				V.x, V.y, V.z, 0.0f,
+				N.x, N.y, N.z, 0.0f,
 				Origin.x, Origin.y, Origin.z, 1.0f
 			);
 		};
 
-	FVector X = Controller->bLocalSpace
-		? Controller->GetRelativeMatrix().TransformVector(FVector::Forward()).Normalize()
-		: FVector::Forward();
-	FVector Y = Controller->bLocalSpace
-		? Controller->GetRelativeMatrix().TransformVector(FVector::Right()).Normalize()
-		: FVector::Right();
-	FVector Z = Controller->bLocalSpace
-		? Controller->GetRelativeMatrix().TransformVector(FVector::Up()).Normalize()
-		: FVector::Up();
+	FVector X = FVector::Forward();
+	FVector Y = FVector::Right();
+	FVector Z = FVector::Up();
 
-	FVector DirToCamera = UCameraComponent::GetMainCamera()->GetRelativeLocation() - Controller->GetRelativeLocation();
+	FVector DirToCamera;
+
+	if (!camera->IsOrthographic)
+	{
+		FVector cameraPos = UCameraComponent::GetMainCamera()->GetRelativeLocation();
+		FVector localCameraPos = Controller->GetRelativeMatrix().Inverse().TransformPoint(cameraPos);
+		DirToCamera = localCameraPos - Controller->GetRelativeLocation();
+	}
+	else
+	{
+		FVector cameraForward = camera->Direction;
+		DirToCamera = Controller->GetRelativeMatrix().Inverse().TransformVector(cameraForward * -1);
+	}
 
 	const float Sx = (DirToCamera.Dot(X) >= 0) ? 1.0f : -1.0f;
 	const float Sy = (DirToCamera.Dot(Y) >= 0) ? 1.0f : -1.0f;
@@ -111,15 +120,11 @@ void GizmoRotationControlStrategy::Update()
 
 void GizmoRotationControlStrategy::UpdateRenderObjects()
 {
-	Handles[0]->RenderObj->World = Handles[0]->LocalMatrix;
-	Handles[0]->RenderObj->Color =
-		(Controller->HoverAxis == GizmoControllerAxis::X) ? FColor::Yellow() : Handles[0]->Color;
-	Handles[1]->RenderObj->World = Handles[1]->LocalMatrix;
-	Handles[1]->RenderObj->Color =
-		(Controller->HoverAxis == GizmoControllerAxis::Y) ? FColor::Yellow() : Handles[1]->Color;
-	Handles[2]->RenderObj->World = Handles[2]->LocalMatrix;
-	Handles[2]->RenderObj->Color =
-		(Controller->HoverAxis == GizmoControllerAxis::Z) ? FColor::Yellow() : Handles[2]->Color;
+	for (size_t i = 0; i < Handles.size(); ++i)
+	{
+		Handles[i]->RenderObj->World = Handles[i]->LocalMatrix * Controller->GetRelativeMatrix();
+		Handles[i]->RenderObj->Color = (Controller->HoverAxis == static_cast<GizmoControllerAxis>(i + 1)) ? FColor::Yellow() : Handles[i]->Color;
+	}
 }
 
 void GizmoRotationControlStrategy::BeginDrag(const Ray& ray)
@@ -128,6 +133,8 @@ void GizmoRotationControlStrategy::BeginDrag(const Ray& ray)
 	AccumulatedAngle = 0.0f;
 	GetCursorPos(&InitialCursorPos);
 	ShowCursor(false);
+
+	SetDrawEnable(false);
 }
 
 void GizmoRotationControlStrategy::UpdateDrag(const Ray& ray)
@@ -204,6 +211,7 @@ void GizmoRotationControlStrategy::UpdateDrag(const Ray& ray)
 void GizmoRotationControlStrategy::EndDrag()
 {
 	ShowCursor(true);
+	SetDrawEnable(true);
 }
 
 void GizmoRotationControlStrategy::SetDrawEnable(bool bEnable)
