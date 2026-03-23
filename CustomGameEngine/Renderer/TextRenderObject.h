@@ -22,18 +22,15 @@ public:
         FDynamicFontAtlas* InFontAtlas);
 
     void BuildFromEntries(
-        const TArray<FTextEntry>& Entries,
-        const FVector& Right,
-        const FVector& Up);
+        const TArray<FTextEntry>& Entries);
 
     virtual bool Render(ID3D11DeviceContext* Context) override;
 
 private:
-    void AppendText(const FTextEntry& Entry, const FVector& Right, const FVector& Up);
+    void AppendText(const FTextEntry& Entry);
     void AppendGlyphQuad(
-        const FVector& Center, float Width, float Height,
-        float U0, float V0, float U1, float V1,
-        const FVector& Right, const FVector& Up);
+        const FVector& Anchor, float Width, float Height, float rOffset, float uOffset,
+        float U0, float V0, float U1, float V1);
     void UploadVertices();
 
 private:

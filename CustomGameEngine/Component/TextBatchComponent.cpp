@@ -105,11 +105,6 @@ void UTextBatch::PrepareForRender()
     if (!Renderer)
         return;
 
-    const bool bCameraDirty =
-        !bHasCachedCameraBasis ||
-        !NearlyEqualVector(CachedCameraSide, Camera->SideDirection) ||
-        !NearlyEqualVector(CachedCameraUp, Camera->UpDirection);
-
     if (bEntriesDirty)
     {
         for (const FTextEntry& Entry : Entries)
@@ -118,12 +113,10 @@ void UTextBatch::PrepareForRender()
         }
     }
 
-    if (bEntriesDirty || bCameraDirty)
+    if (bEntriesDirty)
     {
-        TextObj->BuildFromEntries(Entries, Camera->SideDirection, Camera->UpDirection);
+        TextObj->BuildFromEntries(Entries);
 
-        CachedCameraSide = Camera->SideDirection;
-        CachedCameraUp = Camera->UpDirection;
         bHasCachedCameraBasis = true;
         bEntriesDirty = false;
     }

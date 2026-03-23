@@ -284,6 +284,12 @@ void URenderer::Render()
 	FFrameConstant FrameConst;
 	FrameConst.Projection = renderCamera->GetProjectionMatrix();
 	FrameConst.View = renderCamera->GetViewMatrix();
+	FrameConst.CameraRight[0] = renderCamera->SideDirection.x;
+	FrameConst.CameraRight[1] = renderCamera->SideDirection.y;
+	FrameConst.CameraRight[2] = renderCamera->SideDirection.z;
+	FrameConst.CameraUp[0] = renderCamera->UpDirection.x;
+	FrameConst.CameraUp[1] = renderCamera->UpDirection.y;
+	FrameConst.CameraUp[2] = renderCamera->UpDirection.z;
 	FrameConstantBuffer.Update(DeviceContext.Get(), &FrameConst, sizeof(FFrameConstant)); 
 
 	FGridConstant GridConst;
