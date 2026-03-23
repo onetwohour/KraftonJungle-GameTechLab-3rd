@@ -14,7 +14,7 @@
 #include "EditorConfig.h"
 
 static EPrimitiveType primitiveType = EPrimitiveType::Triangle;
-static int spawnCount = 0;
+static int spawnCount = 1;
 static char sceneName[128] = "Default";
 static bool orthogonal = false;
 static float fov = 45.0f;
@@ -64,10 +64,8 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		frameMilliseconds);
 	ImGui::Separator();
 
-	if (ImGui::Combo("Primitive", (int*)&primitiveType, "Sphere\0Cube\0Triangle\0Plane\0ParticleSubUV\0"))
-	{
-		// TODO: Change primitive type to spawn.
-	}
+	ImGui::Combo("Primitive", (int*)&primitiveType, "Sphere\0Cube\0Triangle\0Plane\0ParticleSubUV\0");
+
 	if (ImGui::Button("Spawn"))
 	{
 		for (int i = 0; i < spawnCount; i++)
@@ -77,7 +75,7 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		}
 	}
 	ImGui::SameLine();
-	ImGui::DragInt("Number of spawn", &spawnCount);
+	ImGui::DragInt("Number of spawn", &spawnCount, 1, 1, INT_MAX, "%d", ImGuiSliderFlags_AlwaysClamp);
 	ImGui::SameLine();
 	ImGui::Separator();
 
@@ -99,7 +97,7 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 	ImGui::Separator();
 
 	ImGui::Checkbox("Orthographic", &camera->IsOrthographic);
-	ImGui::DragFloat("FOV", &camera->Fov);
+	ImGui::DragFloat("FOV", &camera->Fov, 0.1f, 10.0f, 170.0f, "%.1f", ImGuiSliderFlags_AlwaysClamp);
 
 	FVector camPosition = camera->GetRelativeLocation();
 	FRotator camRotation = camera->GetRelativeRotation();
@@ -111,33 +109,29 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 	float moveSpeed = camera->MoveSpeed;
 	float rotateSensitivity = camera->RotateSensitivity;
 
-	ImGui::DragFloat("Camera Speed", &camera->MoveSpeed, 0.1f);
-	ImGui::DragFloat("Camera Rotation", &camera->RotateSensitivity, 0.1f);
-	ImGui::Checkbox("Show Text", &editor->GetConfig()->bShowText);
-	ImGui::Checkbox("Show UUID", &editor->GetConfig()->bShowUUID);
+	ImGui::DragFloat("Camera Speed", &camera->MoveSpeed, 0.1f, 0.0f, 10000.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
+	ImGui::DragFloat("Camera Rotation", &camera->RotateSensitivity, 0.1f, 0.0f, 10000.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
+
+	if (moveSpeed != camera->MoveSpeed || rotateSensitivity != camera->RotateSensitivity)
+	{
+		editor->SaveEditorConfig();
+	}
 
 	ImGui::Separator();
 
 	if (ImGui::CollapsingHeader("View Mode", ImGuiTreeNodeFlags_DefaultOpen))
 	{
-		int currentMode = editor->GetRenderer()->GetViewMode();
-		bool bSolid = (currentMode == 0);
-		bool bWireframe = (currentMode == 1);
+		int CurrentMode = editor->GetRenderer()->GetViewMode();
 
-		if (ImGui::Checkbox("Solid Mode (1)", &bSolid))
-		{
-			if (bSolid) editor->GetRenderer()->SetViewMode(0);
-		}
-		ImGui::SameLine();
+		ImGui::RadioButton("Lit Mode (1)", &CurrentMode, static_cast<uint32>(EViewMode::Lit));
+		ImGui::RadioButton("Unlit Mode (2)", &CurrentMode, static_cast<uint32>(EViewMode::Unlit));
+		ImGui::RadioButton("Wireframe Mode (3)", &CurrentMode, static_cast<uint32>(EViewMode::Wireframe));
+		ImGui::RadioButton("Normals Mode (4)", &CurrentMode, static_cast<uint32>(EViewMode::Normals));
+		ImGui::RadioButton("Depth Mode (5)", &CurrentMode, static_cast<uint32>(EViewMode::Depth));
 
-		if (ImGui::Checkbox("Wireframe Mode (2)", &bWireframe))
+		if (CurrentMode != editor->GetRenderer()->GetViewMode())
 		{
-			if (bWireframe) editor->GetRenderer()->SetViewMode(1);
-		}
-
-		if (moveSpeed != camera->MoveSpeed || rotateSensitivity != camera->RotateSensitivity)
-		{
-			editor->SaveEditorConfig();
+			editor->GetRenderer()->SetViewMode(CurrentMode);
 		}
 	}
 	
@@ -153,10 +147,15 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		ImGui::CheckboxFlags("World Axis", Flags, (uint32)EShowFlag::Axis);
 		ImGui::CheckboxFlags("Camera Icons", Flags, (uint32)EShowFlag::Camera);  
 		ImGui::CheckboxFlags("Debug Lines", Flags, (uint32)EShowFlag::Debug);
+		ImGui::Checkbox("Text", &editor->GetConfig()->bShowText);
+		ImGui::Checkbox("UUID", &editor->GetConfig()->bShowUUID);
 
-		if (ImGui::Button("Reset All Filters")) *Flags = (uint32)EShowFlag::All;
-
-
+		if (ImGui::Button("Reset All Filters"))
+		{
+			*Flags = (uint32)EShowFlag::All & ~(uint32)EShowFlag::Debug;
+			editor->GetConfig()->bShowText = true;
+			editor->GetConfig()->bShowUUID = false;
+		}
 	}
 
 	if (ImGui::CollapsingHeader("Grid Setting", ImGuiTreeNodeFlags_DefaultOpen))

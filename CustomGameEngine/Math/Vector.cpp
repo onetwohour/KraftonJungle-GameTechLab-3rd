@@ -47,6 +47,19 @@ FVector FVector::Normalize() const
 	return FVector(x / Denominator, y / Denominator, z / Denominator);
 }
 
+FVector FVector::GetSafeNormal(float Tolerance) const
+{
+	float SquareSum = x * x + y * y + z * z;
+
+	if (SquareSum > Tolerance)
+	{
+		float Scale = 1.0f / std::sqrtf(SquareSum);
+		return FVector(x * Scale, y * Scale, z * Scale);
+	}
+
+	return FVector(0.0f, 0.0f, 0.0f);
+}
+
 float FVector::Length() const
 {
 	return std::sqrtf(x * x + y * y + z * z);

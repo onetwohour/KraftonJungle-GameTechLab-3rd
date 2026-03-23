@@ -10,14 +10,13 @@ void ResourceManager::AddCubeMesh(ID3D11Device* Device)
 	TArray<FVertexSimple> cubeVertices = CreateCubeVertices();
 	TArray<uint32> cubeIndices = CreateCubeIndices();
 
-	cubeVertices[0].r = 1.0f; cubeVertices[0].g = 0.0f; cubeVertices[0].b = 0.0f; cubeVertices[0].a = 1.0f;
-	cubeVertices[1].r = 0.0f; cubeVertices[1].g = 1.0f; cubeVertices[1].b = 0.0f; cubeVertices[1].a = 1.0f;
-	cubeVertices[2].r = 0.0f; cubeVertices[2].g = 0.0f; cubeVertices[2].b = 1.0f; cubeVertices[2].a = 1.0f;
-	cubeVertices[3].r = 1.0f; cubeVertices[3].g = 1.0f; cubeVertices[3].b = 0.0f; cubeVertices[3].a = 1.0f;
-	cubeVertices[4].r = 1.0f; cubeVertices[4].g = 0.0f; cubeVertices[4].b = 1.0f; cubeVertices[4].a = 1.0f;
-	cubeVertices[5].r = 0.0f; cubeVertices[5].g = 1.0f; cubeVertices[5].b = 1.0f; cubeVertices[5].a = 1.0f;
-	cubeVertices[6].r = 1.0f; cubeVertices[6].g = 1.0f; cubeVertices[6].b = 1.0f; cubeVertices[6].a = 1.0f;
-	cubeVertices[7].r = 0.0f; cubeVertices[7].g = 0.0f; cubeVertices[7].b = 0.0f; cubeVertices[7].a = 1.0f;
+	for (auto& v : cubeVertices)
+	{
+		v.r = v.x + 0.5f;
+		v.g = v.y + 0.5f;
+		v.b = v.z + 0.5f;
+		v.a = 1.0f;
+	}
 
 	CreateGeometry(Device, "Cube", cubeVertices, cubeIndices);
 }
@@ -25,21 +24,52 @@ void ResourceManager::AddCubeMesh(ID3D11Device* Device)
 void ResourceManager::AddSphereMesh(ID3D11Device* Device)
 {
 	int Cnt = sizeof(sphere_vertices) / sizeof(FVertexSimple);
-	TArray<FVector> Vertices(Cnt);
+	TArray<FVertexSimple> UpdatedVertices;
+	TArray<FVector> PosVertices;
+
 	for (int i = 0; i < Cnt; ++i)
 	{
-		Vertices[i] = FVector(sphere_vertices[i].x, sphere_vertices[i].y, sphere_vertices[i].z);
+		// 원본 위치 데이터
+		float OldX = sphere_vertices[i].x;
+		float OldY = sphere_vertices[i].y;
+		float OldZ = sphere_vertices[i].z;
+
+		// 법선 계산: 구의 중심이 0,0,0이므로 위치 벡터 자체가 법선 방향
+		FVector Normal = FVector(OldX, OldY, OldZ).GetSafeNormal();
+
+		FVertexSimple v;
+		// Unreal Z-up 축 변환 적용 (oldX->y, oldY->z, oldZ->x)
+		v.x = OldZ;
+		v.y = OldX;
+		v.z = OldY;
+
+		v.r = 1.0f; v.g = 1.0f; v.b = 1.0f; v.a = 1.0f;
+
+		// 법선 벡터 대입 (위치와 동일한 축 변환 적용)
+		v.nx = Normal.z;
+		v.ny = Normal.x;
+		v.nz = Normal.y;
+
+		v.r = v.nx * 0.5f + 0.5f;
+		v.g = v.ny * 0.5f + 0.5f;
+		v.b = v.nz * 0.5f + 0.5f;
+		v.a = 1.0f;
+
+		UpdatedVertices.push_back(v);
+		PosVertices.push_back(FVector(v.x, v.y, v.z));
 	}
-	CreateGeometry("Sphere", sphere_vertices, sizeof(sphere_vertices), Device, 0, Vertices);
+
+	// 정점 버퍼 전용 CreateGeometry 호출
+	CreateGeometry("Sphere", UpdatedVertices.data(), UpdatedVertices.size() * sizeof(FVertexSimple), Device, 0, PosVertices);
 }
 
 void ResourceManager::AddTriangleMesh(ID3D11Device* Device)
 {
 	TArray<FVertexSimple> triangleVertices =
 	{
-		{  0.0f,  0.0f, 1.0f,  1.0f, 0.0f, 0.0f, 1.0f }, // Top vertex (red)
-		{  0.0f,  1.0f, -1.0f,  0.0f, 1.0f, 0.0f, 1.0f }, // Bottom-right vertex (green)
-		{  0.0f, -1.0f, -1.0f,  0.0f, 0.0f, 1.0f, 1.0f }  // Bottom-left vertex (blue)
+		{  0.0f,  0.0f, 1.0f,  1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f }, // Top vertex (red)
+		{  0.0f,  1.0f, -1.0f,  0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f }, // Bottom-right vertex (green)
+		{  0.0f, -1.0f, -1.0f,  0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f }  // Bottom-left vertex (blue)
 	};
 	TArray<uint32> triangleIndices = { 0, 1, 2 };
 
@@ -50,10 +80,10 @@ void ResourceManager::AddPlaneMesh(ID3D11Device* Device)
 {
 	TArray<FVertexSimple> planeVertices =
 	{
-		{ -5.0f, -5.0f, 0.0f,  81 / 255.f,  91 / 255.f, 212 / 255.f, 1.f }, // 0번: 뒤-왼쪽 (Back-Left)
-		{  5.0f, -5.0f, 0.0f, 129 / 255.f,  52 / 255.f, 175 / 255.f, 1.f }, // 1번: 앞-왼쪽 (Front-Left)
-		{  5.0f,  5.0f, 0.0f, 221 / 255.f,  42 / 255.f, 123 / 255.f, 1.f }, // 2번: 앞-오른쪽 (Front-Right)
-		{ -5.0f,  5.0f, 0.0f, 254 / 255.f, 218 / 255.f, 119 / 255.f, 1.f }  // 3번: 뒤-오른쪽 (Back-Right)
+		{ -5.0f, -5.0f, 0.0f,  81 / 255.f,  91 / 255.f, 212 / 255.f, 1.f, 0.0f, 0.0f, 1.0f }, // 0번: 뒤-왼쪽 (Back-Left)
+		{  5.0f, -5.0f, 0.0f, 129 / 255.f,  52 / 255.f, 175 / 255.f, 1.f, 0.0f, 0.0f, 1.0f }, // 1번: 앞-왼쪽 (Front-Left)
+		{  5.0f,  5.0f, 0.0f, 221 / 255.f,  42 / 255.f, 123 / 255.f, 1.f, 0.0f, 0.0f, 1.0f }, // 2번: 앞-오른쪽 (Front-Right)
+		{ -5.0f,  5.0f, 0.0f, 254 / 255.f, 218 / 255.f, 119 / 255.f, 1.f, 0.0f, 0.0f, 1.0f }  // 3번: 뒤-오른쪽 (Back-Right)
 	};
 
 	TArray<uint32> planeIndices =
@@ -341,69 +371,112 @@ void ResourceManager::AddParticleSubUVMesh(ID3D11Device* Device)
 
 TArray<FVertexSimple> ResourceManager::CreateCubeVertices()
 {
-	TArray<FVertexSimple> cubeVertices =
-	{
-		{ -0.5f, -0.5f, -0.5f, 1, 1, 1, 1 }, // 0
-		{ -0.5f, -0.5f, +0.5f, 1, 1, 1, 1 }, // 1
-		{ -0.5f, +0.5f, -0.5f, 1, 1, 1, 1 }, // 2
-		{ -0.5f, +0.5f, +0.5f, 1, 1, 1, 1 }, // 3
-		{ +0.5f, -0.5f, -0.5f, 1, 1, 1, 1 }, // 4
-		{ +0.5f, -0.5f, +0.5f, 1, 1, 1, 1 }, // 5
-		{ +0.5f, +0.5f, -0.5f, 1, 1, 1, 1 }, // 6
-		{ +0.5f, +0.5f, +0.5f, 1, 1, 1, 1 }  // 7
-	};
-	return cubeVertices;
+	TArray<FVertexSimple> v;
+
+	// 1. +X 면 (앞쪽) - 법선: (1, 0, 0)
+	v.push_back({ 0.5f, -0.5f,  0.5f,  1,1,1,1,  1, 0, 0 }); // 0: Top-Left
+	v.push_back({ 0.5f,  0.5f,  0.5f,  1,1,1,1,  1, 0, 0 }); // 1: Top-Right
+	v.push_back({ 0.5f,  0.5f, -0.5f,  1,1,1,1,  1, 0, 0 }); // 2: Bottom-Right
+	v.push_back({ 0.5f, -0.5f, -0.5f,  1,1,1,1,  1, 0, 0 }); // 3: Bottom-Left
+
+	// 2. -X 면 (뒤쪽) - 법선: (-1, 0, 0)
+	v.push_back({ -0.5f,  0.5f,  0.5f,  1,1,1,1, -1, 0, 0 }); // 4
+	v.push_back({ -0.5f, -0.5f,  0.5f,  1,1,1,1, -1, 0, 0 }); // 5
+	v.push_back({ -0.5f, -0.5f, -0.5f,  1,1,1,1, -1, 0, 0 }); // 6
+	v.push_back({ -0.5f,  0.5f, -0.5f,  1,1,1,1, -1, 0, 0 }); // 7
+
+	// 3. +Y 면 (우측) - 법선: (0, 1, 0)
+	v.push_back({ 0.5f,  0.5f,  0.5f,  1,1,1,1,  0, 1, 0 }); // 8
+	v.push_back({ -0.5f,  0.5f,  0.5f,  1,1,1,1,  0, 1, 0 }); // 9
+	v.push_back({ -0.5f,  0.5f, -0.5f,  1,1,1,1,  0, 1, 0 }); // 10
+	v.push_back({ 0.5f,  0.5f, -0.5f,  1,1,1,1,  0, 1, 0 }); // 11
+
+	// 4. -Y 면 (좌측) - 법선: (0, -1, 0)
+	v.push_back({ -0.5f, -0.5f,  0.5f,  1,1,1,1,  0,-1, 0 }); // 12
+	v.push_back({ 0.5f, -0.5f,  0.5f,  1,1,1,1,  0,-1, 0 }); // 13
+	v.push_back({ 0.5f, -0.5f, -0.5f,  1,1,1,1,  0,-1, 0 }); // 14
+	v.push_back({ -0.5f, -0.5f, -0.5f,  1,1,1,1,  0,-1, 0 }); // 15
+
+	// 5. + Z 면(상단) - 정점 순서를 시계 방향(CW)으로 재정렬합니다.
+		v.push_back({ 0.5f,  0.5f,  0.5f,  1,1,1,1,  0, 0, 1 }); // 16: Front-Right-Top
+	v.push_back({ 0.5f, -0.5f,  0.5f,  1,1,1,1,  0, 0, 1 }); // 17: Front-Left-Top
+	v.push_back({ -0.5f, -0.5f,  0.5f,  1,1,1,1,  0, 0, 1 }); // 18: Back-Left-Top
+	v.push_back({ -0.5f,  0.5f,  0.5f,  1,1,1,1,  0, 0, 1 }); // 19: Back-Right-Top
+
+	// 6. -Z 면 (하단) - 정점 순서를 재정렬하여 방향성을 맞춥니다.
+	v.push_back({ -0.5f, -0.5f, -0.5f,  1,1,1,1,  0, 0, -1 }); // 20: Back-Left-Bottom
+	v.push_back({ 0.5f, -0.5f, -0.5f,  1,1,1,1,  0, 0, -1 }); // 21: Front-Left-Bottom
+	v.push_back({ 0.5f,  0.5f, -0.5f,  1,1,1,1,  0, 0, -1 }); // 22: Front-Right-Bottom
+	v.push_back({ -0.5f,  0.5f, -0.5f,  1,1,1,1,  0, 0, -1 }); // 23: Back-Right-Bottom
+
+	return v;
 }
+
 TArray<uint32> ResourceManager::CreateCubeIndices()
 {
-	TArray<uint32> cubeIndices =
+	TArray<uint32> idx;
+	for (int i = 0; i < 6; ++i)
 	{
-		// 1. 전면 (-X 면: 뒤쪽을 보고 있음) -> 시계 방향 정렬
-		0, 1, 3,
-		0, 3, 2,
+		int offset = i * 4;
+		// 순서를 0, 2, 1 / 0, 3, 2 로 바꿔서 '앞면'이 밖을 보게 합니다.
+		idx.push_back(offset + 0);
+		idx.push_back(offset + 2);
+		idx.push_back(offset + 1);
 
-		// 2. 후면 (+X 면: 앞쪽을 보고 있음)
-		4, 6, 7,
-		4, 7, 5,
-
-		// 3. 좌측면 (-Y 면)
-		0, 4, 5,
-		0, 5, 1,
-
-		// 4. 우측면 (+Y 면)
-		2, 3, 7,
-		2, 7, 6,
-
-		// 5. 상단면 (+Z 면)
-		1, 5, 7,
-		1, 7, 3,
-
-		// 6. 하단면 (-Z 면)
-		0, 2, 6,
-		0, 6, 4
-	};
-	return cubeIndices;
+		idx.push_back(offset + 0);
+		idx.push_back(offset + 3);
+		idx.push_back(offset + 2);
+	}
+	return idx;
 }
 
 TArray<FVertexSimple> ResourceManager::CreateTorusVertices(float majorRadius, float minorRadius, int radialSegments, int tubularSegments)
 {
 	TArray<FVertexSimple> torusVertices;
 
-	// 격자 형태의 모든 정점을 먼저 생성 (중복 없음)
-	// radialSegments + 1, tubularSegments + 1 하는 이유는 0도와 360도 지점을 닫아주기 위함입니다.
 	for (int i = 0; i <= radialSegments; ++i)
 	{
-		float u = (float)i / radialSegments * 0.5f * MathHelper::PI; // 0 ~ 2PI (전체 회전)
+		// u: 메인 고리의 회전 각도 (0 ~ 360도 전체 회전을 위해 2.0 * PI 사용)
+		float u = (float)i / radialSegments * 0.5f * MathHelper::PI;
 
 		for (int j = 0; j <= tubularSegments; ++j)
 		{
-			float v = (float)j / tubularSegments * 2.0f * MathHelper::PI; // 0 ~ 2PI (단면 회전)
+			// v: 파이프 단면의 회전 각도 (0 ~ 360도)
+			float v = (float)j / tubularSegments * 2.0f * MathHelper::PI;
 
-			float x = (majorRadius + minorRadius * cos(v)) * cos(u);
-			float y = (majorRadius + minorRadius * cos(v)) * sin(u);
-			float z = minorRadius * sin(v) * 0.2f; // flatScaleZ 적용
+			// 1. XY 평면에 누운 형태를 위한 좌표 계산
+			// Major 원이 XY 평면에서 회전하고, Minor 단면이 Z축 방향으로 두께를 가집니다.
+			float cosU = cos(u);
+			float sinU = sin(u);
+			float cosV = cos(v);
+			float sinV = sin(v);
 
-			torusVertices.push_back({ x, y, z, 1.0f, 1.0f, 1.0f, 1.0f });
+			// World X, Y: (큰 반지름 + 작은 반지름의 수평 성분) * 회전 방향
+			// World Z: 작은 반지름의 수직 성분 (높이)
+			float x = (majorRadius + minorRadius * cosV) * cosU;
+			float y = (majorRadius + minorRadius * cosV) * sinU;
+			float z = minorRadius * sinV * 0.2f;
+
+			// 2. 법선(Normal) 계산
+			// 단면의 중심(Center)은 XY 평면상에 존재합니다.
+			FVector Center(majorRadius * cosU, majorRadius * sinU, 0.0f);
+			FVector Pos(x, y, z);
+			FVector Normal = (Pos - Center).GetSafeNormal();
+
+			FVertexSimple Vertex;
+			Vertex.x = x;
+			Vertex.y = y;
+			Vertex.z = z;
+
+			// 색상 (흰색)
+			Vertex.r = 1.0f; Vertex.g = 1.0f; Vertex.b = 1.0f; Vertex.a = 1.0f;
+
+			// 법선 대입
+			Vertex.nx = Normal.x;
+			Vertex.ny = Normal.y;
+			Vertex.nz = Normal.z;
+
+			torusVertices.push_back(Vertex); // Unreal TArray는 Add를 사용합니다.
 		}
 	}
 
@@ -440,7 +513,18 @@ TArray<FVertexSimple> ResourceManager::CreateCylinderVertices(int sliceCount, fl
 
 	// UE 변환 헬퍼 (Y-up 기준 데이터를 Unreal Z-up으로 변환)
 	auto addVertex = [&](float oldX, float oldY, float oldZ) {
-		cylinderVertices.push_back({ oldZ, oldX, oldY, 1, 1, 1, 1 });
+		FVector Normal = FVector(oldX, 0.0f, oldZ).GetSafeNormal();
+		
+		FVertexSimple v;
+		v.x = oldZ; v.y = oldX; v.z = oldY;
+		v.r = 1.0f; v.g = 1.0f; v.b = 1.0f; v.a = 1.0f;
+
+		// 법선 벡터 대입 (UE 축 변환 적용)
+		v.nx = Normal.z;
+		v.ny = Normal.x;
+		v.nz = 0.0f;
+
+		cylinderVertices.push_back(v);
 		};
 
 	// 1. 하단 원형 정점들 (Index: 0 ~ sliceCount-1)
@@ -509,7 +593,21 @@ TArray<FVertexSimple> ResourceManager::CreateConeVertices(int sliceCount, float 
 
 	// UE변환 헬퍼 (oldX -> Y, oldZ -> X, oldY -> Z)
 	auto pushCone = [&](float oldX, float oldY, float oldZ) {
-		coneVertices.push_back({ oldZ, oldX, oldY, 1,1,1,1 });
+		FVector Normal = FVector(oldX, oldY + halfHeight, oldZ).GetSafeNormal();
+		FVertexSimple v;
+		// 위치 변환 (Z-up)
+		v.x = oldZ;
+		v.y = oldX;
+		v.z = oldY;
+
+		v.r = 1.0f; v.g = 1.0f; v.b = 1.0f; v.a = 1.0f;
+
+		// 법선 변환 (Z-up 축 정렬)
+		v.nx = Normal.z;
+		v.ny = Normal.x;
+		v.nz = Normal.y; // 0.0f 대신 실제 높이 방향인 y값을 넣어줍니다.
+
+		coneVertices.push_back(v);
 		};
 
 	// 측면

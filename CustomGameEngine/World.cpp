@@ -162,15 +162,32 @@ void UWorld::UnloadScene()
 	SetActiveScene(nullptr);
 }
 
-void UWorld::DrawDebugLine(FVector const& LineStart, FVector const& LineEnd, FColor const& Color, bool bPersistentLines, float LifeTime, uint8_t DepthPriority, float Thickness, EShowFlag Type)
+void UWorld::DrawDebugLine(FVector const& LineStart, FVector const& LineEnd, FColor const& Color, bool bPersistentLines, EShowFlag Type)
 {
-	ULineBatchComponent* TargetBatcher = GetLineBatcher(bPersistentLines, DepthPriority);
+	LineBatcher->DrawLine(LineStart, LineEnd, Color, Type);
+}
 
-	if (TargetBatcher)
+void UWorld::DrawDebugLine(const TArray<FVector>& Vertices, const TArray<uint32>& Indices, FColor const& Color, bool bPersistentLines, EShowFlag Type)
+{
+	// 1. 안전장치: 인덱스 배열이 비어있거나, 홀수 개면 선(시작점-끝점 짝)을 만들 수 없으므로 종료합니다.
+	if (Indices.empty() || Indices.size() % 2 != 0)
 	{
-		// 지속 선이면 수명을 아주 길게 설정하거나 배처 내부 로직에 따라 처리
-		float ActualLifeTime = bPersistentLines ? -1.0f : LifeTime;
-		TargetBatcher->DrawLine(LineStart, LineEnd, Color, DepthPriority, Thickness, ActualLifeTime, Type);
+		return;
+	}
+
+	// 2. 인덱스 배열을 2개씩 건너뛰며 순회합니다. (0, 2, 4, 6...)
+	for (size_t i = 0; i < Indices.size(); i += 2)
+	{
+		uint32 StartIdx = Indices[i];
+		uint32 EndIdx = Indices[i + 1];
+
+		// 3. 안전장치: 인덱스가 실제 정점 배열의 크기를 벗어나면(Out of Bounds) 크래시가 나므로 방어합니다.
+		if (StartIdx < Vertices.size() && EndIdx < Vertices.size())
+		{
+			// 4. 추출한 두 정점을 이용해 기존의 DrawDebugLine을 호출합니다.
+			// (참고: 이전 코드에서 쓰시던 LifeTime, DepthPriority 등의 매개변수가 있다면 여기에 맞춰서 넣어주시면 됩니다)
+			DrawDebugLine(Vertices[StartIdx], Vertices[EndIdx], Color, bPersistentLines, Type);
+		}
 	}
 }
 
@@ -186,6 +203,8 @@ void UWorld::RemoveSceneComponent(USceneComponent* toDespawn)
 			FLevel::GetInstance().UnregisterRenderObject(renderObj);
 		}
 	}
+
+	bTextLabelDirty = true;
 
 	for (auto it = activeScene->SceneComponents.begin(); it != activeScene->SceneComponents.end(); it++)
 	{
@@ -227,11 +246,11 @@ void UWorld::OnBeforeRender()
 	float AxisLength = 500.0f;
 
 	// X축 (Red)
-	DrawDebugLine(FVector(-AxisLength, 0, 0), FVector(AxisLength, 0, 0), FColor::Red(), false, 0, 0, 1.0f, EShowFlag::Axis);
+	DrawDebugLine(FVector(-AxisLength, 0, 0), FVector(AxisLength, 0, 0), FColor::Red(), false, EShowFlag::Axis);
 	// Y축 (Green)
-	DrawDebugLine(FVector(0, -AxisLength, 0), FVector(0, AxisLength, 0), FColor::Green(), false, 0, 0, 1.0f, EShowFlag::Axis);
+	DrawDebugLine(FVector(0, -AxisLength, 0), FVector(0, AxisLength, 0), FColor::Green(), false, EShowFlag::Axis);
 	// Z축 (Blue)
-	DrawDebugLine(FVector(0, 0, -AxisLength), FVector(0, 0, AxisLength), FColor::Blue(), false, 0, 0, 1.0f, EShowFlag::Axis);
+	DrawDebugLine(FVector(0, 0, -AxisLength), FVector(0, 0, AxisLength), FColor::Blue(), false, EShowFlag::Axis);
 
 	sceneComponents = activeScene->SceneComponents;
 	for (USceneComponent* s : sceneComponents)

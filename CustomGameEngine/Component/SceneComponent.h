@@ -24,6 +24,8 @@ public:
 	inline virtual void SetRelativeScale3D(const FVector& newScale) { RelativeScale3D = newScale; }
 	inline virtual void SetRelativeQuaternion(FQuat newQuat) { RelativeQuaternion = newQuat; RelativeRotation = newQuat.ToEuler(); }
 
+	inline void UpdateQuaternionFromRotation() { RelativeQuaternion = FQuat::FromEuler(RelativeRotation); } // Only call when rotation is changed on editor.
+
 	bool bIsSelected = false;
 
 	FMatrix GetRelativeMatrix();

@@ -4,10 +4,12 @@ cbuffer FrameConstant : register(b0)
     row_major matrix Projection;
 };
 
-cbuffer CameraBuffer : register(b2)
+cbuffer FGridConstant : register(b2)
 {
     float3 CameraPos;
-    float FadeRadius;
+    float GridRadius;
+    float GridSize;
+    float3 Padding;
 };
 
 struct VS_INPUT
@@ -40,10 +42,8 @@ float4 mainPS(VS_OUTPUT input) : SV_Target
     float dist = distance(input.WorldPos, CameraPos);
     
     // 외곽으로 갈수록 투명도가 0이 됨
-    float alphaFade = 1.0f - saturate(dist / FadeRadius);
-    
-    // 페이드 효과를 더 부드럽게 만들기 위해 제곱
-    alphaFade = pow(alphaFade, 2.0f);
+    float alphaFade = 1.0f - saturate(dist / GridRadius);
+
     
     if (alphaFade < 0.01f)
         discard;

@@ -1,6 +1,7 @@
 ﻿#include "EditorSceneManager.h"
 #include "ImGui/imgui.h"
 #include "World.h"
+#include "Component/CameraComponent.h"
 #include "Logger.h"
 #include "Editor/Editor.h"
 
@@ -27,6 +28,7 @@ void EditorSceneManager::Draw()
 			{
 				if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(s))
 				{
+					GetWorld().bTextLabelDirty = true;
 					prim->MarkRenderStateDirty();
 				}
 
@@ -50,6 +52,24 @@ void EditorSceneManager::Draw()
 				editor->SelectComponent(s);
 			}
 
+			if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+			{
+				UCameraComponent* Camera = UCameraComponent::GetMainCamera();
+				if (!Camera || !s)
+					return;
+
+				const FVector TargetLocation = s->GetRelativeLocation();
+
+				const FVector Forward = Camera->Direction.GetSafeNormal();
+
+				float Distance = s->GetRelativeScale3D().Length() * 5.0f;
+				if (Distance < 10.0f)
+					Distance = 10.0f;
+
+				FVector NewCameraLocation = TargetLocation - Forward * Distance;
+				Camera->SetRelativeLocation(NewCameraLocation);
+			}
+			
 			ImGui::PopID();
 		}
 		ImGui::TreePop();

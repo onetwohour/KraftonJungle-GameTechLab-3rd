@@ -52,7 +52,7 @@ public:
 	FBoundingBox GetBoundingBox() { return WorldBoundingBox; }
 
 	FString GetText() const { return Text; }
-	void SetText(const FString& InText) { Text = InText; }
+	void SetText(const FString& InText);
 
 	bool Pickable = true;
 

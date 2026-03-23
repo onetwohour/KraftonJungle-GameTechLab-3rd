@@ -9,6 +9,15 @@
 #include "Math/Color.h"
 #include "DynamicFontAtlas.h"
 
+enum class EViewMode : uint32
+{
+	Lit = 0,
+	Unlit = 1,
+	Wireframe = 2,
+	Normals = 3,
+	Depth = 4
+};
+
 struct EditorConfig;
 
 class URenderer {
@@ -41,8 +50,8 @@ public:
 	D3D11_VIEWPORT ViewportInfo;
 
 public:
-	void Create(HWND hWindow);
-	void CreateDeviceAndSwapChain(HWND hWindow);
+	void Create(HWND hWindow, int32 InitWidth, int32 InitHeight);
+	void CreateDeviceAndSwapChain(HWND hWindow, int32 InitWidth, int32 InitHeight);
 	void CreateFrameBuffer();
 	void CreateRasterizerState();
 	void CreateDepthStencilState();
@@ -72,18 +81,25 @@ public:
 	{
 		FMatrix View;
 		FMatrix Projection;
+		float CameraRight[3];
+		float _pad0;
+		float CameraUp[3];
+		float _pad1;
 	};
 	struct FObjectConstant
 	{
 		FMatrix World;
 		FColor Color;
-		int bIsSelected;
-		float Padding[3];
+		uint32 bIsSelected;
+		uint32 ViewMode;
+		float Padding[2];
 	};
 	struct FGridConstant
 	{
 		float CameraPos[3];
-		float GridRadius;
+		float GridRadius;    // 페이드 아웃 반경
+		float GridSize;      // 그리드 간격 (추가!)
+		float Padding[3];    // 16바이트(float 4개) 정렬을 위한 더미 데이터
 	};
 	struct FSubUVConstant
 	{
@@ -100,10 +116,14 @@ public:
 public:
 	void SetRenderCamera(class UCameraComponent* camera);
 	void Render();
-	void RenderGrid(ID3D11VertexShader* VertexShader, ID3D11PixelShader* PixelShader);
+	void RenderGrid();
 	//void RenderLineBatch(class ULineBatchComponent* Batcher);
 	int GetViewMode() const { return ViewModeIndex;  }
-	void SetViewMode(int InIndex) { ViewModeIndex = InIndex; }
+	void SetViewMode(int InIndex) 
+	{ 
+		ViewModeIndex = InIndex; 
+		ViewMode = (EViewMode)InIndex;
+	}
 	FLevel drawLevel;
 
 public:
@@ -127,7 +147,10 @@ public:
 
 private:
 	int ViewModeIndex;
+	EViewMode ViewMode = EViewMode::Lit;
 	
 	UCameraComponent* renderCamera = nullptr;
-	uint32 CurrentShowFlags = (uint32)EShowFlag::All;
+	uint32 CurrentShowFlags = (uint32)EShowFlag::All & ~(uint32)EShowFlag::Debug;
+
+	FMaterial* GridMaterial = nullptr;
 };
