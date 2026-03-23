@@ -85,9 +85,6 @@ FName::FName(const char* pStr)
 	this->ComparisonIndex = index;
 	this->DisplayIndex = displayIndex;
 	this->Number = FNamePool::Get().MakeNumber(index);
-
-	const FString& base = FNamePool::Get().GetDisplayName(displayIndex);
-	CachedString = (Number == 1) ? base : base + "_" + std::to_string(Number);
 }
 
 int32 FName::Compare(const FName& other) const
@@ -113,7 +110,3 @@ FString FName::ToString() const
 	return name + "_" + std::to_string(Number);
 }
 
-const char* FName::ToCStr() const
-{
-	return CachedString.c_str();
-}
