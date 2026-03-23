@@ -225,7 +225,7 @@ EngineApp::~EngineApp()
 bool EngineApp::Initialize(HINSTANCE hInstance)
 {
 	CreateEngineWindow();
-	Renderer->Create(HWnd);
+	Renderer->Create(HWnd, Viewport->Width, Viewport->Height);
 	EditorInst->Initialize(HWnd, Renderer->Device.Get(), Renderer->DeviceContext.Get());
 
 	// Init ResoureManager
@@ -299,6 +299,9 @@ void EngineApp::Run()
 		
 		if (InputManager::GetInstance().IsKeyDown('1')) Renderer->SetViewMode(0);
 		if (InputManager::GetInstance().IsKeyDown('2')) Renderer->SetViewMode(1);
+		if (InputManager::GetInstance().IsKeyDown('3')) Renderer->SetViewMode(2);
+		if (InputManager::GetInstance().IsKeyDown('4')) Renderer->SetViewMode(3);
+		if (InputManager::GetInstance().IsKeyDown('5')) Renderer->SetViewMode(4);
 
 		if (InputManager::GetInstance().IsMouseDown(VK_LBUTTON))
 		{
@@ -370,6 +373,7 @@ void EngineApp::CreateDefaultResources()
 	D3D11_INPUT_ELEMENT_DESC defaultLayout[] = {
 		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{ "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 28, D3D11_INPUT_PER_VERTEX_DATA, 0 }
 	};
 	D3D11_INPUT_ELEMENT_DESC FontLayout[] =
 	{
@@ -378,8 +382,8 @@ void EngineApp::CreateDefaultResources()
 	};
 
 	ResourceManager::GetInstance()->Initialize(Renderer->Device.Get());
-	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderW0.hlsl", L"Shader/ShaderW0.hlsl", Renderer->Device.Get(), defaultLayout, 2);
-	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderLine.hlsl", L"Shader/ShaderLine.hlsl", Renderer->Device.Get(), defaultLayout, 2);
+	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderW0.hlsl", L"Shader/ShaderW0.hlsl", Renderer->Device.Get(), defaultLayout, 3);
+	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderLine.hlsl", L"Shader/ShaderLine.hlsl", Renderer->Device.Get(), defaultLayout, 3);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderFont.hlsl", L"Shader/ShaderFont.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderSubUV.hlsl", L"Shader/ShaderSubUV.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
 	ResourceManager::GetInstance()->AddCubeMesh(Renderer->Device.Get());

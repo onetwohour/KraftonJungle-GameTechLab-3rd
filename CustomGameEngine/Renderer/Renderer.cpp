@@ -7,8 +7,8 @@
 #include "Viewport.h"
 #include "Editor/Editor.h"
 
-void URenderer::Create(HWND hWindow) {
-	CreateDeviceAndSwapChain(hWindow);
+void URenderer::Create(HWND hWindow, int32 InitWidth, int32 InitHeight) {
+	CreateDeviceAndSwapChain(hWindow, InitWidth, InitHeight);
 
 	CreateFrameBuffer();
 
@@ -24,12 +24,15 @@ void URenderer::Create(HWND hWindow) {
 	Editor::OnEditorConfigSaveReady.AddRaw(this, &URenderer::GatherConfig);
 }
 
-void URenderer::CreateDeviceAndSwapChain(HWND hWindow) {
+void URenderer::CreateDeviceAndSwapChain(HWND hWindow, int32 InitWidth, int32 InitHeight) {
 	D3D_FEATURE_LEVEL featurelevels[] = { D3D_FEATURE_LEVEL_11_0 };
 
+	UINT Width = InitWidth;
+	UINT Height = InitHeight;
+
 	DXGI_SWAP_CHAIN_DESC swapchaindesc = {};
-	swapchaindesc.BufferDesc.Width = 0;
-	swapchaindesc.BufferDesc.Height = 0;
+	swapchaindesc.BufferDesc.Width = Width;
+	swapchaindesc.BufferDesc.Height = Height;
 	swapchaindesc.BufferDesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
 	swapchaindesc.SampleDesc.Count = 1;
 	swapchaindesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
@@ -317,7 +320,7 @@ void URenderer::Render()
 		}
 	}
 
-	if (ViewModeIndex == 1) DeviceContext->RSSetState(RasterizerStateWireframe.Get());
+	if (ViewMode == EViewMode::Wireframe) DeviceContext->RSSetState(RasterizerStateWireframe.Get());
 	else DeviceContext->RSSetState(RasterizerState.Get());
 
 	FObjectConstant ObjectConst;
@@ -332,8 +335,9 @@ void URenderer::Render()
 		if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
 		ObjectConst.World = RenderObj->World;
 		ObjectConst.Color = RenderObj->Color;
-		ObjectConst.Color.a = 1.0f;
+		ObjectConst.Color.a = 1.0f;  // 반투명도 설정
 		ObjectConst.bIsSelected = 0;
+		ObjectConst.ViewMode = (uint32)ViewModeIndex;
 		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
 		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
 	}
@@ -347,8 +351,9 @@ void URenderer::Render()
 		if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
 		ObjectConst.World = RenderObj->World;
 		ObjectConst.Color = RenderObj->Color;
-		ObjectConst.Color.a = 0.5f; // 반투명도 설정
+		ObjectConst.Color.a = 1.0f;
 		ObjectConst.bIsSelected = 1;
+		ObjectConst.ViewMode = (uint32)ViewModeIndex;
 		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
 		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
 	}
@@ -365,7 +370,9 @@ void URenderer::Render()
 		if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
 		ObjectConst.World = RenderObj->World;
 		ObjectConst.Color = RenderObj->Color;
-		ObjectConst.bIsSelected = RenderObj->bIsSelected ? 1 : 0;
+		ObjectConst.Color.a = 1.0f;
+		ObjectConst.bIsSelected = 0; // 기즈모는 투명화 효과를 받지 않아야 함
+		ObjectConst.ViewMode = (uint32)EViewMode::Unlit;
 		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
 		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
 	}
