@@ -112,11 +112,7 @@ void Editor::SelectComponent(USceneComponent* component)
 		
 		if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(SelectedComponent))
 		{
-			TArray<RenderObject*> renderObjs = prim->GetRenderObjects();
-			for (auto& renderObj : renderObjs)
-			{
-				renderObj->bIsDirty = true;
-			}
+			prim->MarkRenderStateDirty();
 		}
 		
 		SelectedComponent = nullptr;
@@ -128,11 +124,7 @@ void Editor::SelectComponent(USceneComponent* component)
 
 		if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(component))
 		{
-			TArray<RenderObject*> renderObjs = prim->GetRenderObjects();
-			for (auto& renderObj : renderObjs)
-			{
-				renderObj->bIsDirty = true;
-			}
+			prim->MarkRenderStateDirty();
 		}
 
 		SelectedComponent = component;
@@ -174,9 +166,8 @@ void Editor::DrawSceneManager()
 void Editor::CreateNewEditorConfig()
 {
 	EditorConfig config;
-	config.CameraMoveSpeed = UCameraComponent::GetMainCamera()->MoveSpeed;
-	config.CameraRotationSpeed = UCameraComponent::GetMainCamera()->RotateSensitivity;
-	config.GridSize = GetRenderer()->gridSize;
 
 	SerializeHelper::SaveAsJson(&config, L"editor.ini");
+
+	OnEditorConfigLoaded.Broadcast(config);
 }
