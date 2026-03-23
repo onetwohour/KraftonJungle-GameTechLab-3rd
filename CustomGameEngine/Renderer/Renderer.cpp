@@ -357,6 +357,7 @@ void URenderer::Render()
 	// For depth test in gizmo, we just clear depth view.
 	DeviceContext->OMSetDepthStencilState(DepthStencilState.Get(), 0);
 	DeviceContext->ClearDepthStencilView(DepthStencilView.Get(), D3D11_CLEAR_DEPTH, 0.0f, 0);
+	DeviceContext->RSSetState(RasterizerStateNoCull.Get());
 	DeviceContext->OMSetBlendState(BlendState.Get(), blendFactor, 0xffffffff);
 
 	for (RenderObject* RenderObj : NoDepthRenderObjects)
