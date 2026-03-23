@@ -54,6 +54,8 @@ void UTextBatch::CreateRenderObjects()
 	textRenderObj->FontAtlas = &RM->GetFontAtlas(L"ChosunCentennial_ttf.ttf");
     textRenderObj->ShowFlag = EShowFlag::StaticMesh;
 	textRenderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+    textRenderObj->bDepthEnabled = false;
+    textRenderObj->Color = FColor::White();
 
     RenderObjs.push_back(textRenderObj);
 
