@@ -2,6 +2,10 @@ cbuffer FrameConstant : register(b0)
 {
     row_major matrix View;
     row_major matrix Projection;
+    float3 CameraRight;
+    float _pad0;
+    float3 CameraUp;
+    float _pad1;
 };
 
 cbuffer ObjectConstant : register(b1)
@@ -17,7 +21,8 @@ SamplerState FontSampler : register(s0);
 
 struct VSInput
 {
-    float3 Position : POSITION;
+    float3 AnchorPos : POSITION;
+    float2 Offset : TEXCOORD1;
     float2 TexCoord : TEXCOORD;
 };
 
@@ -30,8 +35,10 @@ struct PSInput
 PSInput mainVS(VSInput input)
 {
     PSInput output;
-    matrix worldViewProj = mul(mul(Model, View), Projection);
-    output.Position = mul(float4(input.Position, 1.0f), worldViewProj);
+    float3 worldPos = input.AnchorPos
+                      + CameraRight * input.Offset.x
+                      + CameraUp * input.Offset.y;
+    output.Position = mul(float4(worldPos, 1.0f), mul(View, Projection));
     output.TexCoord = input.TexCoord;
     return output;
 }

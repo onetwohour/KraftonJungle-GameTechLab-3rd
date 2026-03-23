@@ -25,6 +25,4 @@ private:
     TArray<FTextEntry> Entries;
     bool bEntriesDirty = true;
     bool bHasCachedCameraBasis = false;
-    FVector CachedCameraSide;
-    FVector CachedCameraUp;
 };

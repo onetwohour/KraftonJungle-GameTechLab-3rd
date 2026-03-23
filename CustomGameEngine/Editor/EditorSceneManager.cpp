@@ -27,6 +27,7 @@ void EditorSceneManager::Draw()
 			{
 				if (UPrimitiveComponent* prim = Cast<UPrimitiveComponent>(s))
 				{
+					GetWorld().bTextLabelDirty = true;
 					prim->MarkRenderStateDirty();
 				}
 

@@ -187,6 +187,8 @@ void UWorld::RemoveSceneComponent(USceneComponent* toDespawn)
 		}
 	}
 
+	bTextLabelDirty = true;
+
 	for (auto it = activeScene->SceneComponents.begin(); it != activeScene->SceneComponents.end(); it++)
 	{
 		if ((*it) == toDespawn)

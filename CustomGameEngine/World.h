@@ -46,6 +46,7 @@ public:
 		T* instance = Cast<T>(obj);
 
 		targetScene->SceneComponents.push_back(instance);
+		bTextLabelDirty = true;
 
 		instance->OnComponentAdded();
 		//UE_LOG("Added new scene component with uuid = %d\n", obj->UUID);
@@ -79,6 +80,9 @@ private:
 	ULineBatchComponent* LineBatcher;
 	ULineBatchComponent* PersistentLineBatcher;
 	ULineBatchComponent* ForegroundLineBatcher;
+
+public:
+	bool bTextLabelDirty = true;
 };
 
 UWorld& GetWorld();

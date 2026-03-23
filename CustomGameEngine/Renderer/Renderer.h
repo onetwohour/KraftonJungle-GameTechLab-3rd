@@ -72,6 +72,10 @@ public:
 	{
 		FMatrix View;
 		FMatrix Projection;
+		float CameraRight[3];
+		float _pad0;
+		float CameraUp[3];
+		float _pad1;
 	};
 	struct FObjectConstant
 	{

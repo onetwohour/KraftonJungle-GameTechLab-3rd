@@ -88,108 +88,61 @@ void EngineApp::UpdateUUIDTextBatch()
 	const bool bShowUUID = EditorInst->GetConfig()->bShowUUID;
 	const bool bShowText = EditorInst->GetConfig()->bShowText;
 
-	static bool bPrevShowUUID = bShowUUID;
-	static bool bPrevShowText = bShowText;
-
 	if (!bShowUUID && !bShowText)
 	{
 		if (bWasShowingUUID)
 		{
 			UUIDTextBatch->Clear();
-			UUIDSnapshot.clear();
 			bWasShowingUUID = false;
+			GetWorld().bTextLabelDirty = true;
 		}
+		UUIDTextBatch->PrepareForRender();
+		return;
+	}
+
+
+	const bool bShowFlagsChanged = (bShowUUID != bPrevShowUUID || bShowText != bPrevShowText);
+
+	if (!GetWorld().bTextLabelDirty && !bShowFlagsChanged && bWasShowingUUID)
+	{
 		UUIDTextBatch->PrepareForRender();
 		bPrevShowUUID = bShowUUID;
 		bPrevShowText = bShowText;
 		return;
 	}
 
-	// 현재 프레임 스냅샷 빌드
-	TArray<FUUIDSnapshot> NewSnapshot;
+	GetWorld().bTextLabelDirty = false;
+	UUIDTextBatch->Clear();
+
 	if (UScene* activeScene = GetWorld().GetActiveScene())
 	{
 		for (USceneComponent* s : activeScene->SceneComponents)
 		{
-			if (!s || s == UUIDTextBatch) continue;
+			if (!s) continue;
 			UPrimitiveComponent* Primitive = Cast<UPrimitiveComponent>(s);
-			if (!Primitive) continue;
+			if (!Primitive || !Primitive->bIsVisible) continue;
 
-			const FBoundingBox Bbox = Primitive->GetBoundingBox();
-			FVector Position = Primitive->GetRelativeLocation();
-			Position.z = Bbox.MaxZ;
-
-			FUUIDSnapshot snap;
-			snap.UUID      = s->UUID;
-			snap.Position  = Position;
-			snap.bIsVisible = s->bIsVisible;
-			snap.Text = Primitive->GetText();
-			NewSnapshot.push_back(snap);
-		}
-	}
-
-	// 이전 스냅샷과 비교
-	bool bDirty = !bWasShowingUUID ||
-		NewSnapshot.size() != UUIDSnapshot.size() ||
-		bShowUUID != bPrevShowUUID ||
-		bShowText != bPrevShowText;
-	
-	if (!bDirty)
-	{
-		for (size_t i = 0; i < NewSnapshot.size(); ++i)
-		{
-			const FUUIDSnapshot& A = NewSnapshot[i];
-			const FUUIDSnapshot& B = UUIDSnapshot[i];
-			if (A.UUID != B.UUID ||
-				A.bIsVisible != B.bIsVisible ||
-				A.Text != B.Text ||
-				A.Position.x != B.Position.x ||
-				A.Position.y != B.Position.y ||
-				A.Position.z != B.Position.z)
-			{
-				bDirty = true;
-				break;
-			}
-		}
-	}
-
-	if (bDirty)
-	{
-		UUIDTextBatch->Clear();
-		for (const FUUIDSnapshot& Snap : NewSnapshot)
-		{
-			if (!Snap.bIsVisible) continue;
-
-			FString DisplayString = "";
-
-			if (bShowText && !Snap.Text.empty())
-				DisplayString = Snap.Text;
-
+			FString DisplayString;
+			if (bShowText && !Primitive->GetText().empty())
+				DisplayString = Primitive->GetText();
 			if (bShowUUID)
 			{
 				if (!DisplayString.empty()) DisplayString += "\n";
-				DisplayString += "UUID: " + std::to_string(Snap.UUID);
+				DisplayString += "UUID: " + std::to_string(s->UUID);
 			}
-
 			if (!DisplayString.empty())
 			{
-				UUIDTextBatch->Submit(
-					DisplayString,
-					FColor(1.f, 1.f, 1.f, 1.f),
-					0.8f,
-					Snap.Position + FVector(0, 0, 1.5f),
-					FRotator(),
-					FVector::One()
-				);
+				FVector Position = Primitive->GetRelativeLocation();
+				Position.z = Primitive->GetBoundingBox().MaxZ;
+				UUIDTextBatch->Submit(DisplayString, FColor(1, 1, 1, 1), 0.8f,
+					Position + FVector(0, 0, 1.5f), FRotator(), FVector::One());
 			}
 		}
-		UUIDSnapshot = NewSnapshot;
-		bWasShowingUUID = true;
-
-		bPrevShowUUID = bShowUUID;
-		bPrevShowText = bShowText;
 	}
 
+	bWasShowingUUID = true;
+	bPrevShowUUID = bShowUUID;
+	bPrevShowText = bShowText;
 	UUIDTextBatch->PrepareForRender();
 }
 
@@ -358,7 +311,13 @@ void EngineApp::CreateDefaultResources()
 	};
 	D3D11_INPUT_ELEMENT_DESC FontLayout[] =
 	{
-		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0,  D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0,  0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "TEXCOORD", 1, DXGI_FORMAT_R32G32_FLOAT,    0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,    0, 20, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+	};
+	D3D11_INPUT_ELEMENT_DESC SubUVLayout[] =
+	{
+		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0,  0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,    0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 	};
 
@@ -367,7 +326,7 @@ void EngineApp::CreateDefaultResources()
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/Grid.hlsl", L"Shader/Grid.hlsl", Renderer->Device.Get(), nullptr, 0);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderLine.hlsl", L"Shader/ShaderLine.hlsl", Renderer->Device.Get(), defaultLayout, 2);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderFont.hlsl", L"Shader/ShaderFont.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
-	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderSubUV.hlsl", L"Shader/ShaderSubUV.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
+	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderSubUV.hlsl", L"Shader/ShaderSubUV.hlsl", Renderer->Device.Get(), SubUVLayout, ARRAYSIZE(SubUVLayout));
 	ResourceManager::GetInstance()->CreateFontAtlas(L"ChosunCentennial_ttf.ttf", Renderer->Device.Get(), Renderer->DeviceContext.Get());
 	ResourceManager::GetInstance()->AddCubeMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddSphereMesh(Renderer->Device.Get());

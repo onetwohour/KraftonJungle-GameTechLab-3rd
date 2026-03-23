@@ -35,14 +35,6 @@ private:
 	void UpdateUUIDTextBatch();
 
 private:
-	struct FUUIDSnapshot
-	{
-		uint32 UUID;
-		FVector Position;
-		bool bIsVisible;
-		FString Text;
-	};
-
 	HWND HWnd = nullptr;
 	URenderer* Renderer = nullptr;
 	Editor* EditorInst = nullptr;
@@ -50,7 +42,8 @@ private:
 	TArray<std::function<void(int width, int height)>> OnResizeCallback;
 	UTextBatch* UUIDTextBatch = nullptr;
 	FViewport* Viewport = nullptr;
-	TArray<FUUIDSnapshot> UUIDSnapshot;
 	bool bWasShowingUUID = false;
+	bool bPrevShowUUID = false;
+	bool bPrevShowText = false;
 };
 
