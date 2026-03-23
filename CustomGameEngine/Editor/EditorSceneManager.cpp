@@ -1,9 +1,10 @@
-#include "EditorSceneManager.h"
+﻿#include "EditorSceneManager.h"
 #include "ImGui/imgui.h"
 #include "World.h"
 #include "Component/CameraComponent.h"
 #include "Logger.h"
 #include "Editor/Editor.h"
+#include <algorithm>
 
 EditorSceneManager::EditorSceneManager(Editor* editor)
 {
@@ -54,7 +55,31 @@ void EditorSceneManager::Draw()
 
 			if (ImGui::IsItemClicked())
 			{
-				editor->SelectComponent(s, bCtrlDown, bShiftDown);
+				if (bShiftDown && AnchorComponent)
+				{
+					auto& components = GetWorld().GetActiveScene()->SceneComponents;
+					int anchorIdx = -1, targetIdx = -1;
+					for (int i = 0; i < (int)components.size(); ++i)
+					{
+						if (components[i] == AnchorComponent) anchorIdx = i;
+						if (components[i] == s) targetIdx = i;
+					}
+					if (anchorIdx != -1 && targetIdx != -1)
+					{
+						editor->ClearSelection();
+						int lo = (std::min)(anchorIdx, targetIdx);
+						int hi = (std::max)(anchorIdx, targetIdx);
+						for (int i = lo; i <= hi; ++i)
+						{
+							editor->AddSelection(components[i], i == targetIdx);
+						}
+					}
+				}
+				else
+				{
+					editor->SelectComponent(s, bCtrlDown, false);
+					AnchorComponent = s;
+				}
 			}
 
 			if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))

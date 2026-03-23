@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 class Editor;
+class USceneComponent;
 
 struct EditorSceneManager
 {
@@ -10,5 +11,6 @@ struct EditorSceneManager
 	void Draw();
 
 	Editor* editor;
+	USceneComponent* AnchorComponent = nullptr;
 };
 
