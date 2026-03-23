@@ -33,5 +33,4 @@ struct FName
 	bool operator==(const FName& other) const;
 
 	FString ToString() const;
-	const char* ToCStr() const;
 };

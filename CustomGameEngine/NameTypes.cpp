@@ -110,7 +110,3 @@ FString FName::ToString() const
 	return name + "_" + std::to_string(Number);
 }
 
-const char* FName::ToCStr() const
-{
-	return FNamePool::Get().GetDisplayName(DisplayIndex).c_str();
-}

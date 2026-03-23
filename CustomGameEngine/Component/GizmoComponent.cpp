@@ -83,8 +83,6 @@ void UGizmoComponent::Update(float deltaTime)
 		FVector CompPos = AttachedComponent->GetRelativeLocation();
 		float Dist = (CamPos - CompPos).Length();
 		Scale *= Dist;
-
-		if (Scale < 2.0f) Scale = 2.0f;
 	}
 	else
 	{

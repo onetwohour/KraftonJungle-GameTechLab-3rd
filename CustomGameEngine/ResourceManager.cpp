@@ -25,21 +25,52 @@ void ResourceManager::AddCubeMesh(ID3D11Device* Device)
 void ResourceManager::AddSphereMesh(ID3D11Device* Device)
 {
 	int Cnt = sizeof(sphere_vertices) / sizeof(FVertexSimple);
-	TArray<FVector> Vertices(Cnt);
+	TArray<FVertexSimple> UpdatedVertices;
+	TArray<FVector> PosVertices;
+
 	for (int i = 0; i < Cnt; ++i)
 	{
-		Vertices[i] = FVector(sphere_vertices[i].x, sphere_vertices[i].y, sphere_vertices[i].z);
+		// 원본 위치 데이터
+		float OldX = sphere_vertices[i].x;
+		float OldY = sphere_vertices[i].y;
+		float OldZ = sphere_vertices[i].z;
+
+		// 법선 계산: 구의 중심이 0,0,0이므로 위치 벡터 자체가 법선 방향
+		FVector Normal = FVector(OldX, OldY, OldZ).GetSafeNormal();
+
+		FVertexSimple v;
+		// Unreal Z-up 축 변환 적용 (oldX->y, oldY->z, oldZ->x)
+		v.x = OldZ;
+		v.y = OldX;
+		v.z = OldY;
+
+		v.r = 1.0f; v.g = 1.0f; v.b = 1.0f; v.a = 1.0f;
+
+		// 법선 벡터 대입 (위치와 동일한 축 변환 적용)
+		v.nx = Normal.z;
+		v.ny = Normal.x;
+		v.nz = Normal.y;
+
+		v.r = v.nx * 0.5f + 0.5f;
+		v.g = v.ny * 0.5f + 0.5f;
+		v.b = v.nz * 0.5f + 0.5f;
+		v.a = 1.0f;
+
+		UpdatedVertices.push_back(v);
+		PosVertices.push_back(FVector(v.x, v.y, v.z));
 	}
-	CreateGeometry("Sphere", sphere_vertices, sizeof(sphere_vertices), Device, 0, Vertices);
+
+	// 정점 버퍼 전용 CreateGeometry 호출
+	CreateGeometry("Sphere", UpdatedVertices.data(), UpdatedVertices.size() * sizeof(FVertexSimple), Device, 0, PosVertices);
 }
 
 void ResourceManager::AddTriangleMesh(ID3D11Device* Device)
 {
 	TArray<FVertexSimple> triangleVertices =
 	{
-		{  0.0f,  0.0f, 1.0f,  1.0f, 0.0f, 0.0f, 1.0f }, // Top vertex (red)
-		{  0.0f,  1.0f, -1.0f,  0.0f, 1.0f, 0.0f, 1.0f }, // Bottom-right vertex (green)
-		{  0.0f, -1.0f, -1.0f,  0.0f, 0.0f, 1.0f, 1.0f }  // Bottom-left vertex (blue)
+		{  0.0f,  0.0f, 1.0f,  1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f }, // Top vertex (red)
+		{  0.0f,  1.0f, -1.0f,  0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f }, // Bottom-right vertex (green)
+		{  0.0f, -1.0f, -1.0f,  0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f }  // Bottom-left vertex (blue)
 	};
 	TArray<uint32> triangleIndices = { 0, 1, 2 };
 
@@ -50,10 +81,10 @@ void ResourceManager::AddPlaneMesh(ID3D11Device* Device)
 {
 	TArray<FVertexSimple> planeVertices =
 	{
-		{ -5.0f, -5.0f, 0.0f,  81 / 255.f,  91 / 255.f, 212 / 255.f, 1.f }, // 0번: 뒤-왼쪽 (Back-Left)
-		{  5.0f, -5.0f, 0.0f, 129 / 255.f,  52 / 255.f, 175 / 255.f, 1.f }, // 1번: 앞-왼쪽 (Front-Left)
-		{  5.0f,  5.0f, 0.0f, 221 / 255.f,  42 / 255.f, 123 / 255.f, 1.f }, // 2번: 앞-오른쪽 (Front-Right)
-		{ -5.0f,  5.0f, 0.0f, 254 / 255.f, 218 / 255.f, 119 / 255.f, 1.f }  // 3번: 뒤-오른쪽 (Back-Right)
+		{ -5.0f, -5.0f, 0.0f,  81 / 255.f,  91 / 255.f, 212 / 255.f, 1.f, 0.0f, 0.0f, 1.0f }, // 0번: 뒤-왼쪽 (Back-Left)
+		{  5.0f, -5.0f, 0.0f, 129 / 255.f,  52 / 255.f, 175 / 255.f, 1.f, 0.0f, 0.0f, 1.0f }, // 1번: 앞-왼쪽 (Front-Left)
+		{  5.0f,  5.0f, 0.0f, 221 / 255.f,  42 / 255.f, 123 / 255.f, 1.f, 0.0f, 0.0f, 1.0f }, // 2번: 앞-오른쪽 (Front-Right)
+		{ -5.0f,  5.0f, 0.0f, 254 / 255.f, 218 / 255.f, 119 / 255.f, 1.f, 0.0f, 0.0f, 1.0f }  // 3번: 뒤-오른쪽 (Back-Right)
 	};
 
 	TArray<uint32> planeIndices =
@@ -343,14 +374,14 @@ TArray<FVertexSimple> ResourceManager::CreateCubeVertices()
 {
 	TArray<FVertexSimple> cubeVertices =
 	{
-		{ -0.5f, -0.5f, -0.5f, 1, 1, 1, 1 }, // 0
-		{ -0.5f, -0.5f, +0.5f, 1, 1, 1, 1 }, // 1
-		{ -0.5f, +0.5f, -0.5f, 1, 1, 1, 1 }, // 2
-		{ -0.5f, +0.5f, +0.5f, 1, 1, 1, 1 }, // 3
-		{ +0.5f, -0.5f, -0.5f, 1, 1, 1, 1 }, // 4
-		{ +0.5f, -0.5f, +0.5f, 1, 1, 1, 1 }, // 5
-		{ +0.5f, +0.5f, -0.5f, 1, 1, 1, 1 }, // 6
-		{ +0.5f, +0.5f, +0.5f, 1, 1, 1, 1 }  // 7
+		{ -0.5f, -0.5f, -0.5f, 1, 1, 1, 1, -0.57f, -0.57f, -0.57f }, // 0
+		{ -0.5f, -0.5f, +0.5f, 1, 1, 1, 1, -0.57f, -0.57f, +0.57f }, // 1
+		{ -0.5f, +0.5f, -0.5f, 1, 1, 1, 1, -0.57f, +0.57f, -0.57f }, // 2
+		{ -0.5f, +0.5f, +0.5f, 1, 1, 1, 1, -0.57f, +0.57f, +0.57f }, // 3
+		{ +0.5f, -0.5f, -0.5f, 1, 1, 1, 1, +0.57f, -0.57f, -0.57f }, // 4
+		{ +0.5f, -0.5f, +0.5f, 1, 1, 1, 1, +0.57f, -0.57f, +0.57f }, // 5
+		{ +0.5f, +0.5f, -0.5f, 1, 1, 1, 1, +0.57f, +0.57f, -0.57f }, // 6
+		{ +0.5f, +0.5f, +0.5f, 1, 1, 1, 1, +0.57f, +0.57f, +0.57f }  // 7
 	};
 	return cubeVertices;
 }
@@ -399,11 +430,27 @@ TArray<FVertexSimple> ResourceManager::CreateTorusVertices(float majorRadius, fl
 		{
 			float v = (float)j / tubularSegments * 2.0f * MathHelper::PI; // 0 ~ 2PI (단면 회전)
 
-			float x = (majorRadius + minorRadius * cos(v)) * cos(u);
-			float y = (majorRadius + minorRadius * cos(v)) * sin(u);
-			float z = minorRadius * sin(v) * 0.2f; // flatScaleZ 적용
+			// 원본 좌표 계산
+			float OldX = (majorRadius + minorRadius * cos(v)) * cos(u);
+			float OldY = (majorRadius + minorRadius * cos(v)) * sin(u);
+			float OldZ = minorRadius * sin(v) * 0.2f;
 
-			torusVertices.push_back({ x, y, z, 1.0f, 1.0f, 1.0f, 1.0f });
+			// 법선 계산: 단면의 중심에서 정점을 향하는 방향
+			FVector Center(majorRadius * cos(u), majorRadius * sin(u), 0.0f);
+			FVector Normal = (FVector(OldX, OldY, OldZ) - Center).GetSafeNormal();
+
+			FVertexSimple Vertex;
+			Vertex.x = OldZ;
+			Vertex.y = OldX;
+			Vertex.z = OldY;
+
+			Vertex.r = 1.0f; Vertex.g = 1.0f; Vertex.b = 1.0f; Vertex.a = 1.0f;
+
+			Vertex.nx = Normal.z;
+			Vertex.ny = Normal.x;
+			Vertex.nz = Normal.y;
+
+			torusVertices.push_back(Vertex);
 		}
 	}
 
@@ -440,7 +487,18 @@ TArray<FVertexSimple> ResourceManager::CreateCylinderVertices(int sliceCount, fl
 
 	// UE 변환 헬퍼 (Y-up 기준 데이터를 Unreal Z-up으로 변환)
 	auto addVertex = [&](float oldX, float oldY, float oldZ) {
-		cylinderVertices.push_back({ oldZ, oldX, oldY, 1, 1, 1, 1 });
+		FVector Normal = FVector(oldX, 0.0f, oldZ).GetSafeNormal();
+		
+		FVertexSimple v;
+		v.x = oldZ; v.y = oldX; v.z = oldY;
+		v.r = 1.0f; v.g = 1.0f; v.b = 1.0f; v.a = 1.0f;
+
+		// 법선 벡터 대입 (UE 축 변환 적용)
+		v.nx = Normal.z;
+		v.ny = Normal.x;
+		v.nz = 0.0f;
+
+		cylinderVertices.push_back(v);
 		};
 
 	// 1. 하단 원형 정점들 (Index: 0 ~ sliceCount-1)
@@ -509,7 +567,21 @@ TArray<FVertexSimple> ResourceManager::CreateConeVertices(int sliceCount, float 
 
 	// UE변환 헬퍼 (oldX -> Y, oldZ -> X, oldY -> Z)
 	auto pushCone = [&](float oldX, float oldY, float oldZ) {
-		coneVertices.push_back({ oldZ, oldX, oldY, 1,1,1,1 });
+		FVector Normal = FVector(oldX, oldY + halfHeight, oldZ).GetSafeNormal();
+		FVertexSimple v;
+		// 위치 변환 (Z-up)
+		v.x = oldZ;
+		v.y = oldX;
+		v.z = oldY;
+
+		v.r = 1.0f; v.g = 1.0f; v.b = 1.0f; v.a = 1.0f;
+
+		// 법선 변환 (Z-up 축 정렬)
+		v.nx = Normal.z;
+		v.ny = Normal.x;
+		v.nz = Normal.y; // 0.0f 대신 실제 높이 방향인 y값을 넣어줍니다.
+
+		coneVertices.push_back(v);
 		};
 
 	// 측면
