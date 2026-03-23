@@ -26,7 +26,8 @@ public:
 private:
 	void CreateEngineWindow();
 	void ReleaseEngineWindow();
-	void ProcessOnResizeCallback(int width, int height);
+
+	void CreateDefaultResources();
 
 	static LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
 

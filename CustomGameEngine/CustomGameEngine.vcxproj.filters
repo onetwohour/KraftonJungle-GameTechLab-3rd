@@ -114,9 +114,6 @@
     <ClInclude Include="PrimitiveFactory.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="Component\AxisComponent.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
     <ClInclude Include="Component\CameraComponent.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
@@ -258,6 +255,9 @@
     <ClInclude Include="MulticastDelegate.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="Editor\Gizmo\GizmoHandle.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ImGui\imgui.cpp">
@@ -324,9 +324,6 @@
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="PrimitiveFactory.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="Component\AxisComponent.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="Component\CameraComponent.cpp">
@@ -444,7 +441,7 @@
   <ItemGroup>
     <FxCompile Include="Shader\ShaderInfiniteGrid.hlsl" />
     <FxCompile Include="Shader\ShaderW0.hlsl" />
-    <FxCompile Include="Shader\ShaderBatchGrid.hlsl" />
+    <FxCompile Include="Shader\ShaderLine.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

@@ -1,9 +1,4 @@
 ﻿#include "Level.h"
-#include "Component/SceneComponent.h"
-#include "Component/GizmoComponent.h"
-#include "Component/AxisComponent.h"
-#include "Component/CameraComponent.h"
-#include "Component/LineBatchComponent.h"
 
 void FLevel::RegisterRenderObject(RenderObject* RenderObj, USceneComponent* Owner)
 {

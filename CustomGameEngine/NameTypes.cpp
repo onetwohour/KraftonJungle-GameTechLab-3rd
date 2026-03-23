@@ -3,7 +3,7 @@
 
 extern TArray<UObject*> GUObjectArray;
 
-int32 FNamePool::GetOrAdd(const FString& str)
+int32 FNamePool::GetOrAdd(const FString& str, int32& outDisplayIndex)
 {
 	FString lowerStr = str;
 	for (char& c : lowerStr)
@@ -11,17 +11,32 @@ int32 FNamePool::GetOrAdd(const FString& str)
 		c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
 	}
 
-	auto it = ComaprisonMap.find(lowerStr);
-	if (it != ComaprisonMap.end())
+	int32 compIndex;
+	auto itComp = ComaprisonMap.find(lowerStr);
+	if (itComp != ComaprisonMap.end())
 	{
-		return it->second;
+		compIndex = itComp->second;
+	}
+	else
+	{
+		compIndex = static_cast<int32>(NameTable.size());
+		NameTable.push_back(lowerStr);
+		ComaprisonMap[lowerStr] = compIndex;
 	}
 
-	int32 newIndex = static_cast<int32>(NameTable.size());
-	NameTable.push_back(str);
-	ComaprisonMap[lowerStr] = newIndex;
+	auto itDisplay = DisplayMap.find(str);
+	if (itDisplay != DisplayMap.end())
+	{
+		outDisplayIndex = itDisplay->second;
+	}
+	else
+	{
+		outDisplayIndex = static_cast<int32>(DisplayNameTable.size());
+		DisplayNameTable.push_back(str);
+		DisplayMap[str] = outDisplayIndex;
+	}
 
-	return newIndex;
+	return compIndex;
 }
 
 int32 FNamePool::MakeNumber(int32 index) const
@@ -52,12 +67,22 @@ FString FNamePool::GetName(int32 index) const
 	return FString();
 }
 
+FString FNamePool::GetDisplayName(int32 index) const
+{
+	if (index >= 0 && index < static_cast<int32>(DisplayNameTable.size()))
+	{
+		return DisplayNameTable[index];
+	}
+	return FString();
+}
+
 FName::FName(const char* pStr)
 {
-	int32 index = FNamePool::Get().GetOrAdd(pStr);
+	int32 displayIndex;
+	int32 index = FNamePool::Get().GetOrAdd(pStr, displayIndex);
 
 	this->ComparisonIndex = index;
-	this->DisplayIndex = 0;
+	this->DisplayIndex = displayIndex;
 	this->Number = FNamePool::Get().MakeNumber(index);
 }
 
@@ -78,7 +103,7 @@ bool FName::operator==(const FName& other) const
 
 FString FName::ToString() const
 {
-	FString name = FNamePool::Get().GetName(ComparisonIndex);
+	FString name = FNamePool::Get().GetDisplayName(DisplayIndex);
 
 	if (Number == 1) return name;
 	return FString(name + "_" + std::to_string(Number));

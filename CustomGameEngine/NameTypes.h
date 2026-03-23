@@ -4,7 +4,9 @@
 struct FNamePool
 {
 	TArray<FString> NameTable;
+	TArray<FString> DisplayNameTable;
 	TMap<FString, int32> ComaprisonMap;
+	TMap<FString, int32> DisplayMap;
 
 	static FNamePool& Get()
 	{
@@ -12,9 +14,10 @@ struct FNamePool
 		return instance;
 	}
 
-	int32 GetOrAdd(const FString& str);
+	int32 GetOrAdd(const FString& str, int32& outDisplayIndex);
 	int32 MakeNumber(int32 index) const;
 	FString GetName(int32 index) const;
+	FString GetDisplayName(int32 index) const;
 };
 
 struct FName
