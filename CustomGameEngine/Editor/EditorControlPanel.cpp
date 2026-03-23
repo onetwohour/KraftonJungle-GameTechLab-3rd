@@ -120,19 +120,37 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 
 	if (ImGui::CollapsingHeader("View Mode", ImGuiTreeNodeFlags_DefaultOpen))
 	{
-		int currentMode = editor->GetRenderer()->GetViewMode();
-		bool bSolid = (currentMode == 0);
-		bool bWireframe = (currentMode == 1);
+		int CurrentMode = editor->GetRenderer()->GetViewMode();
+		bool bLit = (CurrentMode == 0);
+		bool bUnlit = (CurrentMode == 1);
+		bool bWireframe = (CurrentMode == 2);
+		bool bNormals = (CurrentMode == 3);
+		bool bDepth = (CurrentMode == 4);
 
-		if (ImGui::Checkbox("Solid Mode (1)", &bSolid))
+		if (ImGui::Checkbox("Lit Mode (1)", &bLit))
 		{
-			if (bSolid) editor->GetRenderer()->SetViewMode(0);
+			if (bLit) editor->GetRenderer()->SetViewMode(0);
 		}
 		ImGui::SameLine();
 
-		if (ImGui::Checkbox("Wireframe Mode (2)", &bWireframe))
+		if (ImGui::Checkbox("Unlit Mode (2)", &bUnlit))
 		{
-			if (bWireframe) editor->GetRenderer()->SetViewMode(1);
+			if (bUnlit) editor->GetRenderer()->SetViewMode(1);
+		}  
+
+		if (ImGui::Checkbox("Wireframe Mode (3)", &bWireframe))
+		{
+			if (bWireframe) editor->GetRenderer()->SetViewMode(2);
+		}
+
+		if (ImGui::Checkbox("Normals Mode (4)", &bNormals))
+		{
+			if (bNormals) editor->GetRenderer()->SetViewMode(3);
+		}
+
+		if (ImGui::Checkbox("Depth Mode (5)", &bDepth))
+		{
+			if (bDepth) editor->GetRenderer()->SetViewMode(4);
 		}
 
 		if (moveSpeed != camera->MoveSpeed || rotateSensitivity != camera->RotateSensitivity)

@@ -19,6 +19,7 @@ public:
     FVector operator/(const float s) const;
 
     FVector Normalize() const;
+	FVector GetSafeNormal(float Tolerance = 1e-8f) const;
     float Length() const;
     bool IsNearlyEqual(const FVector& Other, float Epsilon = MathHelper::Epsilon) const;
 	FVector Transform(const FMatrix &Mat);
