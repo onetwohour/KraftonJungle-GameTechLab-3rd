@@ -43,7 +43,11 @@ UWorld::~UWorld() {
 	}
 	permanentScene->SceneComponents.clear();
 
+	delete ForegroundLineBatcher;
+	ForegroundLineBatcher = nullptr;
+
 	delete permanentScene;
+	permanentScene = nullptr;
 }
 
 UScene* UWorld::GetActiveScene()

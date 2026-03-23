@@ -113,6 +113,7 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 
 	ImGui::DragFloat("Camera Speed", &camera->MoveSpeed, 0.1f);
 	ImGui::DragFloat("Camera Rotation", &camera->RotateSensitivity, 0.1f);
+	ImGui::Checkbox("Show Text", &editor->GetConfig()->bShowText);
 	ImGui::Checkbox("Show UUID", &editor->GetConfig()->bShowUUID);
 
 	ImGui::Separator();

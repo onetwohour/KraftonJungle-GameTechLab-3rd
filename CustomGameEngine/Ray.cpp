@@ -45,6 +45,15 @@ bool Ray::IntersectsTriangle(const FVector& V0, const FVector& V1, const FVector
 	return false;
 }
 
+bool Ray::IntersectsPlane(const FVector& PlanePoint, const FVector& PlaneNormal, float& OutT) const
+{
+	float Denominator = Dot(Direction, PlaneNormal);
+	if (fabs(Denominator) < 1e-6f) return false; // 레이가 평면과 평행함
+	FVector Difference = PlanePoint - Origin;
+	OutT = Dot(Difference, PlaneNormal) / Denominator;
+	return OutT >= 0; // 교점이 레이의 진행 방향에 있는지 확인
+}
+
 bool Ray::Intersects(UPrimitiveComponent* Comp, float& OutDistance)
 {
 	bool bHit = false;

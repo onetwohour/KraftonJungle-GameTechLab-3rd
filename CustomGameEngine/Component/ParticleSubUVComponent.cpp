@@ -71,7 +71,7 @@ void UParticleSubUVComp::CreateRenderObjects()
     renderObj->Material = &RM->GetMaterial(L"Shader/ShaderSubUV.hlsl");
     renderObj->Geometry = VResource;
     renderObj->World = GetRelativeMatrix();
-    renderObj->bDepthEnabled = false;
+    renderObj->bDepthEnabled = true;
 
     SubUVData.CB = &Renderer->SubUVConstantBuffer;
     SubUVData.Sampler = Renderer->FontSampler.Get();

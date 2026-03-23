@@ -1,4 +1,4 @@
-// dear imgui, v1.92.6 WIP
+﻿// dear imgui, v1.92.6 WIP
 // (main code and documentation)
 
 // Help:
@@ -15,7 +15,8 @@
 //   - Getting Started            https://github.com/ocornut/imgui/wiki/Getting-Started (how to integrate in an existing app by adding ~25 lines of code)
 //   - Third-party Extensions     https://github.com/ocornut/imgui/wiki/Useful-Extensions (ImPlot & many more)
 //   - Bindings/Backends          https://github.com/ocornut/imgui/wiki/Bindings (language bindings + backends for various tech/engines)
-//   - Debug Tools                https://github.com/ocornut/imgui/wiki/Debug-Tools
+//   - 
+// Tools                https://github.com/ocornut/imgui/wiki/Debug-Tools
 //   - Glossary                   https://github.com/ocornut/imgui/wiki/Glossary
 //   - Software using Dear ImGui  https://github.com/ocornut/imgui/wiki/Software-using-dear-imgui
 // - Issues & support ........... https://github.com/ocornut/imgui/issues

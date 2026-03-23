@@ -15,9 +15,9 @@ ULineBatchComponent::ULineBatchComponent()
 
 ULineBatchComponent::~ULineBatchComponent()
 {
-	for (RenderObject* Obj : RenderObjs)
+	for (RenderObject* renderObj : RenderObjs)
 	{
-		delete Obj;
+		delete renderObj;
 	}
 	RenderObjs.clear(); // 포인터를 지웠으니 벡터도 비워줍니다.
 }
@@ -33,7 +33,7 @@ void ULineBatchComponent::CreateRenderObjects()
 
 	RenderObject* renderObj = new LineRenderObject();
 	renderObj->Geometry = VResource;
-	renderObj->Material = &RM->GetMaterial(L"Shader/ShaderBatchGrid.hlsl");
+	renderObj->Material = &RM->GetMaterial(L"Shader/ShaderLine.hlsl");
 	renderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_LINELIST;
 	renderObj->ShowFlag = EShowFlag::All;
 
