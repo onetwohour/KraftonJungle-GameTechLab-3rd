@@ -155,7 +155,7 @@ public:
 		return GeometryMap[ResourceName];
 	}
 
-	ID3D11ShaderResourceView* LoadTextureSRV(const wchar_t* path);
+	TComPtr<ID3D11ShaderResourceView> LoadTextureSRV(const wchar_t* path);
 
 	void Release()
 	{
@@ -164,6 +164,7 @@ public:
 	}
 private:
 	ResourceManager() {};
+	TMap<std::wstring, TComPtr<ID3D11ShaderResourceView>> TextureCache;
 	ID3D11ShaderResourceView* CreateFallbackSRV();
 	TMap<FString, FGeometry> GeometryMap;
 	TMap<FWString, FMaterial> MaterialMap;

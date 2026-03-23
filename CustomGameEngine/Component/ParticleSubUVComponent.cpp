@@ -19,9 +19,8 @@ UParticleSubUVComp::~UParticleSubUVComp()
 {
     for (auto& renderObj : RenderObjs)
     {
-        renderObj->SubUV->SRV->Release();
-		delete renderObj;
-		renderObj = nullptr;
+        delete renderObj;
+        renderObj = nullptr;
     }
 }
 
@@ -31,18 +30,12 @@ void UParticleSubUVComp::SetTexture(const wchar_t* path)
     ElapsedTime = 0.0f;
     SubUVData.CurrentFrame = 0;
 
-    ID3D11ShaderResourceView* NewSRV = ResourceManager::GetInstance()->LoadTextureSRV(TexturePath.c_str());
+    TComPtr<ID3D11ShaderResourceView> NewSRV = ResourceManager::GetInstance()->LoadTextureSRV(TexturePath.c_str());
 
     for (auto& renderObj : RenderObjs)
     {
         if (renderObj && renderObj->SubUV)
-        {
-            ID3D11ShaderResourceView* OldSRV = renderObj->SubUV->SRV;
             renderObj->SubUV->SRV = NewSRV;
-
-            if (OldSRV)
-                OldSRV->Release();
-        }
     }
 }
 

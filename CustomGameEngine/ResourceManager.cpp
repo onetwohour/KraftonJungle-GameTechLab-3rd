@@ -616,10 +616,14 @@ ID3D11ShaderResourceView* ResourceManager::CreateFallbackSRV()
 	return FallbackSRV;
 }
 
-ID3D11ShaderResourceView* ResourceManager::LoadTextureSRV(const wchar_t* path)
+TComPtr<ID3D11ShaderResourceView> ResourceManager::LoadTextureSRV(const wchar_t* path)
 {
 	if (!path || path[0] == L'\0')
 		return nullptr;
+
+	auto it = TextureCache.find(path);
+	if (it != TextureCache.end())
+		return it->second;
 
 	DirectX::TexMetadata Metadata;
 	DirectX::ScratchImage Image;
@@ -649,5 +653,7 @@ ID3D11ShaderResourceView* ResourceManager::LoadTextureSRV(const wchar_t* path)
 		return CreateFallbackSRV();
 	}
 
-	return SRV;
+	TextureCache[path] = SRV;
+
+	return TextureCache[path];
 }

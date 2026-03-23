@@ -5,7 +5,7 @@
 struct FSubUV
 {
     FConstantBuffer* CB = nullptr;
-    ID3D11ShaderResourceView* SRV = nullptr;
+    TComPtr<ID3D11ShaderResourceView> SRV = nullptr;
     ID3D11SamplerState* Sampler = nullptr;
     int Columns = 1;
     int Rows = 1;
@@ -23,7 +23,8 @@ struct FSubUV
         data.UVScale[0] = uScale;
         data.UVScale[1] = vScale;
         CB->Update(Context, &data, sizeof(FSubUVConstant));
-        Context->PSSetShaderResources(0, 1, &SRV);
+        ID3D11ShaderResourceView* RawSRV = SRV.Get();
+        Context->PSSetShaderResources(0, 1, &RawSRV);
         Context->PSSetSamplers(0, 1, &Sampler);
     }
 };
