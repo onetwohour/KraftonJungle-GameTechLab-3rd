@@ -14,8 +14,8 @@ enum class EPrimitiveType
 	Cube,
 	Triangle,
 	Plane,
-	ParticleSubUV,
 	Text,
+	ParticleSubUV,
 };
 
 class UPrimitiveComponent : public USceneComponent
@@ -51,17 +51,12 @@ public:
 	FBoundingBox GetBoundingBox() { return WorldBoundingBox; }
 	FBoundingBox ComputeWorldBoundingBox();
 
-	FString GetText() const { return Text; }
-	void SetText(const FString& InText);
-
 	bool Pickable = true;
 
 protected:
 	FGeometry* VResource;
 	EPrimitiveType type;
 	TArray<RenderObject*> RenderObjs;
-
-	FString Text;
 	
 	FBoundingBox WorldBoundingBox;
 	FBoundingBox LocalBoundingBox;

@@ -54,12 +54,6 @@ void UPrimitiveComponent::SetRelativeQuaternion(FQuat newQuat)
 	GetWorld().bTextLabelDirty = true;
 }
 
-void UPrimitiveComponent::SetText(const FString& InText)
-{
-	Text = InText;
-	GetWorld().bTextLabelDirty = true;
-}
-
 FBoundingBox UPrimitiveComponent::ComputeWorldBoundingBox()
 {
 	if (type == EPrimitiveType::Sphere)
@@ -162,6 +156,8 @@ void UPrimitiveComponent::ResolveRenderStateDirty()
 			renderObj->bIsDirty = false;
 	}
 }
+
+static char TextBuffer[256];
 
 json::JSON UPrimitiveComponent::Serialize()
 {

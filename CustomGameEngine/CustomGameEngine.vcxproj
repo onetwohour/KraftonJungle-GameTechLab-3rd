@@ -197,6 +197,7 @@
     <ClInclude Include="PrimitiveFactory.h" />
     <ClInclude Include="ResourceManager.h" />
     <ClInclude Include="Scene.h" />
+    <ClInclude Include="Component\TextComponent.h" />
     <ClInclude Include="VertexFont.h" />
     <ClInclude Include="VertexSimple.h" />
     <ClInclude Include="ImGui\imconfig.h" />
@@ -270,6 +271,7 @@
     <ClCompile Include="ImGui\imgui_tables.cpp" />
     <ClCompile Include="ImGui\imgui_widgets.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Component\TextComponent.cpp" />
     <ClCompile Include="Timer.cpp" />
     <ClCompile Include="TimerManager.cpp" />
     <ClCompile Include="EngineStatics.cpp" />

@@ -142,9 +142,9 @@ public:
 			Device,
 			DeviceContext,
 			FontPath.c_str(),
-			32.0f,
-			1024,
-			1024,
+			16.0f,
+			512,
+			512,
 			32,
 			32);
 

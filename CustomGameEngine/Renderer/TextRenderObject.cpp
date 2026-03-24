@@ -2,6 +2,7 @@
 #include "Renderer/Geometry.h"
 #include "Renderer/Material.h"
 #include "Math/MathHelper.h"
+#include "Component/CameraComponent.h"
 #include "FontAtlas.h"
 #include <algorithm>
 #include <cmath>
@@ -132,6 +133,8 @@ void TextRenderObject::BuildFromEntries(
 
     for (const FTextEntry& Entry : Entries)
     {
+        if (!Entry.bVisible) continue;
+
         FontAtlas->EnsureTextUTF8(Entry.Text);
         AppendText(Entry);
     }
@@ -142,14 +145,30 @@ void TextRenderObject::AppendText(const FTextEntry& Entry)
     if (Entry.Text.empty() || !FontAtlas)
         return;
 
+    UCameraComponent* Camera = UCameraComponent::GetMainCamera();
+    if (Camera == nullptr) return;
+
     const FGlyphMap& GlyphMap = FontAtlas->GetGlyphMap();
     const float FontLineHeightPx = GlyphMap.Ascent - GlyphMap.Descent;
     if (FontLineHeightPx <= MathHelper::Epsilon)
         return;
 
+
     FMatrix EntryRotation = Entry.Rotation.ToMatrix();
-    const FVector Right = EntryRotation.TransformVector(FVector(1, 0, 0));
-    const FVector Up    = EntryRotation.TransformVector(FVector(0, 0, 1));
+    FVector Right;
+    FVector Up;
+
+    // Biilboard
+    if (Entry.bUUID)
+    {
+        Right = Camera->GetRelativeRotation().ToMatrix().TransformVector(FVector::Right());
+		Up = Camera->GetRelativeRotation().ToMatrix().TransformVector(FVector::Up());
+    }
+    else
+    {
+		Right = EntryRotation.TransformVector(FVector::Right());
+		Up = EntryRotation.TransformVector(FVector::Up());
+    }
 
     const float WidthScale = (MathHelper::Abs(Entry.Scale.y) > MathHelper::Epsilon) ? Entry.Scale.y : 1.0f;
     const float HeightScale = (MathHelper::Abs(Entry.Scale.z) > MathHelper::Epsilon) ? Entry.Scale.z : 1.0f;

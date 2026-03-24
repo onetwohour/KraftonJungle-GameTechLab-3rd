@@ -34,9 +34,7 @@ struct PSInput
 PSInput mainVS(VSInput input)
 {
     PSInput output;
-    float3 worldPos = input.AnchorPos
-                    + FixedRight * input.Offset.x
-                    + FixedUp    * input.Offset.y;
+    float3 worldPos = input.AnchorPos;
     output.Position = mul(float4(worldPos, 1.0f), mul(View, Projection));
     output.TexCoord = input.TexCoord;
     return output;
