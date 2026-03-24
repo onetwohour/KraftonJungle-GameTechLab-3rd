@@ -154,6 +154,7 @@ void EditorPropertyPanel::Draw(USceneComponent* selectedComponent, const TArray<
                 }
             }
             ImGui::SameLine();
+            ImGui::Checkbox("Loop", &(particle->bLoop));
         }
 
         if (ImGui::Button("Delete##Component", { 100, 30 }))

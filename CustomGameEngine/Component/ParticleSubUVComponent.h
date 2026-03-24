@@ -13,6 +13,8 @@ public:
 	int32 Columns = 6;
 	int32 Rows = 6;
 	float PlayRate = 24.0f;
+	bool bLoop = true;
+	bool LastFrame = false;
 
 	void SetTexture(const wchar_t* path);
 	const wchar_t* GetTexturePath() const { return TexturePath.c_str(); }

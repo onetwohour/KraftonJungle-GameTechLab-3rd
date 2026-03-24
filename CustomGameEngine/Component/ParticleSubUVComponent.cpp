@@ -72,10 +72,18 @@ void UParticleSubUVComp::Update(float DeltaTime)
 
 void UParticleSubUVComp::TickComponent(float DeltaTime)
 {
+    if (!bLoop && LastFrame)
+        return;
     SubUVData.Columns = Columns;
     SubUVData.Rows = Rows;
     ElapsedTime += DeltaTime;
     SubUVData.CurrentFrame = static_cast<int32>(ElapsedTime * PlayRate) % (Columns * Rows);
+
+    LastFrame = false;
+    if (SubUVData.CurrentFrame == Columns * Rows - 1)
+    {
+        LastFrame = true;
+    }
 }
 
 void UParticleSubUVComp::CreateRenderObjects()
