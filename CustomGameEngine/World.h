@@ -50,7 +50,7 @@ public:
 		bTextLabelDirty = true;
 
 		instance->OnComponentAdded();
-		//UE_LOG("Added new scene component with uuid = %d\n", obj->UUID);
+
 		return instance;
 	}
 

@@ -1,4 +1,4 @@
-#include "GizmoScaleControlStrategy.h"
+﻿#include "GizmoScaleControlStrategy.h"
 #include "Component/GizmoComponent.h"
 #include "Component/SceneComponent.h"
 #include "ResourceManager.h"
@@ -70,10 +70,27 @@ void GizmoScaleControlStrategy::Update()
 
 void GizmoScaleControlStrategy::UpdateRenderObjects()
 {
-	for (size_t i = 0; i < Handles.size(); ++i)
+	uint32 hoverBit = static_cast<int32>(Controller->HoverAxis);
+
+	for (size_t i = 0; i < Handles.size(); i++)
 	{
+		uint32 handleBit = static_cast<int32>(Handles[i]->AxisType);
+		bool isHovered = false;
+
+		if (hoverBit != 0)
+		{
+			if (handleBit == hoverBit)
+			{
+				isHovered = true;
+			}
+			else
+			{
+				isHovered = (hoverBit & handleBit) == handleBit;
+			}
+		}
+
 		Handles[i]->RenderObj->World = Handles[i]->LocalMatrix * Controller->GetRelativeMatrix();
-		Handles[i]->RenderObj->Color = (Controller->HoverAxis == static_cast<GizmoControllerAxis>(i + 1)) ? FColor::Yellow() : Handles[i]->Color;
+		Handles[i]->RenderObj->Color = isHovered ? FColor::Yellow() : Handles[i]->Color;
 	}
 }
 

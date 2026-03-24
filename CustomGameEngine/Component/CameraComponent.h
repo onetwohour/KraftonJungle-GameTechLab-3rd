@@ -9,7 +9,7 @@
 #include "Editor/EditorConfig.h"
 
 class UCameraComponent : public USceneComponent {
-	DECLARE_RTTI(UCameraComponent, USceneComponent)
+	DECLARE_OBJECT(UCameraComponent, USceneComponent)
 public:
 	float AspectRatio = 16.0f / 9.0f;
 	float NearPlane = 0.01f;

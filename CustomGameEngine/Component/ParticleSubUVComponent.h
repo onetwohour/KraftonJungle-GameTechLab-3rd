@@ -5,7 +5,7 @@
 
 class UParticleSubUVComp : public UPrimitiveComponent
 {
-	DECLARE_RTTI(UParticleSubUVComp, UPrimitiveComponent)
+	DECLARE_OBJECT(UParticleSubUVComp, UPrimitiveComponent)
 public:
 	UParticleSubUVComp(const wchar_t* InTexture = nullptr);
 	virtual ~UParticleSubUVComp() override;

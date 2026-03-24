@@ -29,25 +29,6 @@ public:
 
 	void Initialize(URenderer* InRenderer) { Renderer = InRenderer; Device = Renderer->Device.Get(); }
 
-	template<typename T>
-	void CreateGeometry(const FString& ResourceName, T* vertices, UINT byteWidth, ID3D11Device* Device, int offset, const TArray<FVector>& Verticies)
-	{
-		D3D11_BUFFER_DESC vertexbufferdesc = {};
-		vertexbufferdesc.ByteWidth = byteWidth;
-		vertexbufferdesc.Usage = D3D11_USAGE_IMMUTABLE;
-		vertexbufferdesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-
-		FGeometry& Geometry = GeometryMap[ResourceName];
-
-		D3D11_SUBRESOURCE_DATA vertexbufferSRD = { vertices };
-		Device->CreateBuffer(&vertexbufferdesc, &vertexbufferSRD, Geometry.VertexBuffer.GetAddressOf());
-
-		Geometry.VertexStride = sizeof(T);
-		Geometry.VertexCount = byteWidth / sizeof(T);
-		Geometry.Offset = offset;
-		Geometry.Vertices = Verticies;
-	}
-
 	template <typename T>
 	void CreateGeometry(ID3D11Device* device, const FString& resourceName, const TArray<T>& vertices, const TArray<uint32>& indices)
 	{

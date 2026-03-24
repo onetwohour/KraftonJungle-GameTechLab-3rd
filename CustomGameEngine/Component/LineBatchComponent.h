@@ -45,7 +45,7 @@ struct FBatchedLine
 
 class ULineBatchComponent : public UPrimitiveComponent
 {
-	DECLARE_RTTI(ULineBatchComponent, UPrimitiveComponent)
+	DECLARE_OBJECT(ULineBatchComponent, UPrimitiveComponent)
 public:
 	ULineBatchComponent();
 	~ULineBatchComponent() override;

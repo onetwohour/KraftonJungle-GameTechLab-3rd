@@ -20,7 +20,7 @@ enum class EPrimitiveType
 
 class UPrimitiveComponent : public USceneComponent
 {
-	DECLARE_RTTI(UPrimitiveComponent, USceneComponent)
+	DECLARE_OBJECT(UPrimitiveComponent, USceneComponent)
 public:
 	UPrimitiveComponent();
 	virtual ~UPrimitiveComponent() override;
@@ -41,7 +41,6 @@ public:
 	void SetMaterial(int Handle) { MaterialHandle = Handle; }
 	void MarkRenderStateDirty();
 	void MarkRenderStateDirty(int index);
-	bool GetRenderStateDirty();
 	void ResolveRenderStateDirty();
 
 	virtual json::JSON Serialize() override;

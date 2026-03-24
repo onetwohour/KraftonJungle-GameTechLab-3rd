@@ -4,7 +4,7 @@
 #include "ObjectFactory.h"
 #include "NameTypes.h"
 
-#define DECLARE_RTTI(cls, parent_cls) \
+#define DECLARE_OBJECT(cls, parent_cls) \
 	public: \
 		static const void* GetClass() { static int id = 0; return &id; } \
 		virtual bool IsA(const void* id) const override \

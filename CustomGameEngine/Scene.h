@@ -9,7 +9,7 @@ class URenderer;
 
 class UScene : public UObject
 {
-	DECLARE_RTTI(UScene, UObject)
+	DECLARE_OBJECT(UScene, UObject)
 public:
 	UScene();
 	virtual ~UScene() override;
@@ -18,7 +18,7 @@ public:
 	int NextUUID;
 	TArray<USceneComponent*> SceneComponents;
 
-	bool IsCompSelected{ false };
+	bool IsCompSelected = false;
 	FVector SelectedCompPos;
 
 
@@ -26,7 +26,4 @@ public:
 	std::string ToJson();
 	static std::string ToJson(UScene*);
 	static UScene* FromJson(std::string);
-
-public:
-	void Render() const;
 };

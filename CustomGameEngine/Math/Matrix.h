@@ -38,19 +38,12 @@ public:
 	FVector TransformPoint(const FVector& Vector) const;
 	FVector TransformVector(const FVector& Vector) const;
 
-	static float DegToRad(float Degree) { return Degree * 3.14159265358979323846f / 180.0f; }
-
 	//Euler Angle
 	static FMatrix RotationXMatrix(float InRoll);
-
 	static FMatrix RotationYMatrix(float InPitch);
-
 	static FMatrix RotationZMatrix(float InYaw);
 
-	//static FMatrix EulerRotationMatrix(FVector InVec) { return EulerRotationMatrix(InVec.x, InVec.y, InVec.z); }
 	static FMatrix EulerRotationMatrix(const FRotator& InRot);
-
-	//X->Y->Z
 	static FMatrix EulerRotationMatrix(float InRoll = 0.0f, float InPitch = 0.0f, float InYaw = 0.0f);
 
 	FMatrix operator*(const FMatrix& Other) const;
@@ -61,7 +54,6 @@ public:
 	static FMatrix OrthographicMatrix(float orthoHeight, float AspectRatio, float Near, float Far);
 
 	FMatrix Inverse() const;
-
 
 	float* operator[](int Row) { return m[Row]; }
 

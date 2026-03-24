@@ -3,7 +3,7 @@
 
 class UTriangleComp : public UPrimitiveComponent
 {
-	DECLARE_RTTI(UTriangleComp, UPrimitiveComponent)
+	DECLARE_OBJECT(UTriangleComp, UPrimitiveComponent)
 public:
 	UTriangleComp();
 	virtual ~UTriangleComp() override;

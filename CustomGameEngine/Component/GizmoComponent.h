@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "EngineTypes.h"
 #include "Editor/Gizmo/GizmoControlStrategy.h"
@@ -6,16 +6,16 @@
 #include "Editor/Picker.h"
 #include "Component/PrimitiveComponent.h"
 
-enum class GizmoControllerAxis
+enum class GizmoControllerAxis : int32
 {
-	None,
-	X,
-	Y,
-	Z,
-	XY,
-	XZ,
-	YZ,
-	XYZ
+	None = 0,
+	X = 1 << 0,
+	Y = 1 << 1,
+	Z = 1 << 2,
+	XY = X | Y,
+	XZ = X | Z,
+	YZ = Y | Z,
+	XYZ = X | Y | Z
 };
 
 enum class GizmoControllerType : int32
@@ -30,7 +30,7 @@ class URenderer;
 
 class UGizmoComponent : public UPrimitiveComponent
 {
-	DECLARE_RTTI(UGizmoComponent, UPrimitiveComponent)
+	DECLARE_OBJECT(UGizmoComponent, UPrimitiveComponent)
 public:
 	UGizmoComponent();
 	virtual ~UGizmoComponent() override;
@@ -96,7 +96,7 @@ private:
 	IGizmoControlStrategy* RotationStrategy = nullptr;
 	IGizmoControlStrategy* ScaleStrategy = nullptr;
 
-	float BaseScale = 0.07f;
+	float BaseScale = 0.1f;
 
 	bool bDrawEnabled = false;
 };

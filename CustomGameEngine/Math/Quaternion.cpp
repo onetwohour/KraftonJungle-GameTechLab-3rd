@@ -16,31 +16,13 @@ FQuat FQuat::FromAxisAngle(const FVector& axis, float angleRadians) {
     );
 }
 
-//FQuat FQuat::FromEuler(const FRotator& eulerDegrees)
-//{
-//    // 각 xyz축 반각의 sin/cos 값
-//    float cx = std::cosf(FMatrix::DegToRad(eulerDegrees.Roll) * 0.5f);
-//    float sx = std::sinf(FMatrix::DegToRad(eulerDegrees.Roll) * 0.5f);
-//    float cy = std::cosf(FMatrix::DegToRad(eulerDegrees.Pitch) * 0.5f);
-//    float sy = std::sinf(FMatrix::DegToRad(eulerDegrees.Pitch) * 0.5f);
-//    float cz = std::cosf(FMatrix::DegToRad(eulerDegrees.Yaw) * 0.5f);
-//    float sz = std::sinf(FMatrix::DegToRad(eulerDegrees.Yaw) * 0.5f);
-//
-//    return FQuat(
-//        sx * cy * cz - cx * sy * sz,
-//        cx * sy * cz + sx * cy * sz,
-//        cx * cy * sz - sx * sy * cz,
-//        cx * cy * cz + sx * sy * sz
-//	);
-//}
-
 FQuat FQuat::FromEuler(const FRotator& eulerDegrees)
 {
     FQuat qRoll = FromAxisAngle(FVector(1, 0, 0), MathHelper::DegToRad(eulerDegrees.Roll));
     FQuat qPitch = FromAxisAngle(FVector(0, 1, 0), MathHelper::DegToRad(eulerDegrees.Pitch));
     FQuat qYaw = FromAxisAngle(FVector(0, 0, 1), MathHelper::DegToRad(eulerDegrees.Yaw));
 
-    return qYaw * qPitch* qRoll;
+    return qYaw * qPitch * qRoll;
 }
 
 FRotator FQuat::ToEuler() const

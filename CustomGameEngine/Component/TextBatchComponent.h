@@ -7,7 +7,7 @@
 class UTextBatch : public UPrimitiveComponent
 {
 public:
-    DECLARE_RTTI(UTextBatch, UPrimitiveComponent)
+    DECLARE_OBJECT(UTextBatch, UPrimitiveComponent)
     UTextBatch();
     ~UTextBatch();
 
