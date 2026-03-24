@@ -125,9 +125,6 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		editor->SaveEditorConfig();
 	}
 
-	ImGui::Checkbox("Show Text", &editor->GetConfig()->bShowText);
-	ImGui::Checkbox("Show UUID", &editor->GetConfig()->bShowUUID);
-
 	ImGui::Separator();
 
 	if (ImGui::CollapsingHeader("View Mode", ImGuiTreeNodeFlags_DefaultOpen))
@@ -158,8 +155,14 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		ImGui::CheckboxFlags("World Axis", Flags, (uint32)EShowFlag::Axis);
 		ImGui::CheckboxFlags("Camera Icons", Flags, (uint32)EShowFlag::Camera);  
 		ImGui::CheckboxFlags("Debug Lines", Flags, (uint32)EShowFlag::Debug);
+		ImGui::Checkbox("Text", &editor->GetConfig()->bShowText);
+		ImGui::Checkbox("UUID", &editor->GetConfig()->bShowUUID);
 
-		if (ImGui::Button("Reset All Filters")) *Flags = (uint32)EShowFlag::All;
+		if (ImGui::Button("Reset All Filters"))
+		{
+			*Flags = (uint32)EShowFlag::All & ~(uint32)EShowFlag::Debug;
+			editor->GetConfig()->bShowUUID = false;
+		}
 	}
 
 	if (ImGui::CollapsingHeader("Grid Setting", ImGuiTreeNodeFlags_DefaultOpen))

@@ -58,6 +58,8 @@ void GizmoRotationControlStrategy::CreateRenderObjects()
 
 void GizmoRotationControlStrategy::Update()
 {
+	if (Controller->bIsDragging()) return;
+
 	UCameraComponent* camera = UCameraComponent::GetMainCamera();
 	if (camera == nullptr) return;
 
@@ -123,6 +125,15 @@ void GizmoRotationControlStrategy::UpdateRenderObjects()
 	{
 		Handles[i]->RenderObj->World = Handles[i]->LocalMatrix * Controller->GetRelativeMatrix();
 		Handles[i]->RenderObj->Color = (Controller->HoverAxis == static_cast<GizmoControllerAxis>(i + 1)) ? FColor::Yellow() : Handles[i]->Color;
+
+		if (Controller->bIsDragging())
+		{
+			Handles[i]->RenderObj->Color.a = 0.5f;
+		}
+		else
+		{
+			Handles[i]->RenderObj->Color.a = 1.0f;
+		}
 	}
 }
 
@@ -144,8 +155,6 @@ void GizmoRotationControlStrategy::BeginDrag(const Ray& ray)
 	{
 		InitialTargetQuaternions.push_back(target->GetRelativeQuaternion());
 	}
-
-	SetDrawEnable(false);
 }
 
 void GizmoRotationControlStrategy::UpdateDrag(const Ray& ray)
@@ -224,7 +233,6 @@ void GizmoRotationControlStrategy::UpdateDrag(const Ray& ray)
 void GizmoRotationControlStrategy::EndDrag()
 {
 	ShowCursor(true);
-	SetDrawEnable(true);
 	DragTargets.clear();
 	DragTargets.shrink_to_fit();
 	InitialTargetQuaternions.clear();
