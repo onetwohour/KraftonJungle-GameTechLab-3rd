@@ -84,10 +84,12 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		editor->SelectComponent(nullptr);
 		GetWorld().NewScene();
 	}
+	ImGui::SameLine();
 	if (ImGui::Button("Save Scene"))
 	{
 		GetWorld().SaveScene(sceneName);
 	}
+	ImGui::SameLine();
 	if (ImGui::Button("Load Scene"))
 	{
 		editor->SelectComponent(nullptr);
@@ -95,7 +97,14 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 	}
 	ImGui::Separator();
 
-	ImGui::Checkbox("Orthographic", &camera->IsOrthographic);
+	int projectionMode = camera->IsOrthographic ? 1 : 0;
+
+	ImGui::RadioButton("Perspective", &projectionMode, 0);
+	ImGui::SameLine();
+	ImGui::RadioButton("Orthographic", &projectionMode, 1);
+
+	camera->IsOrthographic = (projectionMode == 1);
+
 	ImGui::DragFloat("FOV", &camera->Fov, 0.1f, 10.0f, 170.0f, "%.1f", ImGuiSliderFlags_AlwaysClamp);
 
 	FVector camPosition = camera->GetRelativeLocation();
