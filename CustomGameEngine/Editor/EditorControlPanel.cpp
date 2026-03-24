@@ -54,10 +54,9 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 {
 	UpdateFPS(TimerManager::GetInstance().GetGlobalDeltaTime());
 
-	ImGui::SetNextWindowPos(ImVec2(50, 50), ImGuiCond_FirstUseEver);
-	ImGui::SetNextWindowSize(ImVec2(400, 400), ImGuiCond_FirstUseEver);
-
-	ImGui::Begin("Jungle Control Panel");
+	const EditorLayout layout = GetEditorLayout();
+	const ImGuiWindowFlags windowFlags = ApplyFixedWindow(layout.ControlPanel);
+	ImGui::Begin("Jungle Control Panel", nullptr, windowFlags);
 	ImGui::Text("Hello Jungle World!");
 	ImGui::Text("FPS %.0f (%.2f ms)",
 		displayFPS,

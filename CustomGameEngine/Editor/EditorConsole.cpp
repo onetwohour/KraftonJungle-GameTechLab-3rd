@@ -48,9 +48,9 @@ void EditorConsole::AddLog(const char* fmt, ...)
 
 void EditorConsole::Draw(const char* title, bool* p_open)
 {
-	ImGui::SetNextWindowPos(ImVec2(10, 650), ImGuiCond_FirstUseEver);
-	ImGui::SetNextWindowSize(ImVec2(950, 300), ImGuiCond_FirstUseEver);
-	if (!ImGui::Begin(title, p_open))
+	const EditorLayout layout = GetEditorLayout();
+	const ImGuiWindowFlags windowFlags = ApplyFixedWindow(layout.Console);
+	if (!ImGui::Begin(title, p_open, windowFlags))
 	{
 		ImGui::End();
 		return;

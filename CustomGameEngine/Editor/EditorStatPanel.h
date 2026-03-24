@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "EditorLayout.h"
 
 struct EditorStatPanel
 {

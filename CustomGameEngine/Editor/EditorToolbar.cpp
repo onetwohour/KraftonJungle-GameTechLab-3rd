@@ -16,8 +16,15 @@ void EditorToolbar::Draw()
 {
 	UGizmoComponent* gizmoController = Gizmo::GetInstance().GetController();
 	GizmoControllerType currentType = gizmoController->GetControlStrategyType();
+	const EditorLayout layout = GetEditorLayout();
+	const ImGuiWindowFlags windowFlags = ApplyFixedWindow(
+		layout.Toolbar,
+		ImGuiWindowFlags_NoTitleBar |
+		ImGuiWindowFlags_NoScrollbar |
+		ImGuiWindowFlags_NoScrollWithMouse
+	);
 
-	ImGui::Begin("Toolbar");
+	ImGui::Begin("Toolbar", nullptr, windowFlags);
 
 	auto DrawActiveButton = [](const char* label, bool bActive) -> bool
 		{

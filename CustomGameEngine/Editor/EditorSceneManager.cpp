@@ -17,7 +17,9 @@ EditorSceneManager::~EditorSceneManager()
 
 void EditorSceneManager::Draw()
 {
-	ImGui::Begin("Scene Manager");
+	const EditorLayout layout = GetEditorLayout();
+	const ImGuiWindowFlags windowFlags = ApplyFixedWindow(layout.SceneManager);
+	ImGui::Begin("Scene Manager", nullptr, windowFlags);
 
 	ImGuiIO& io = ImGui::GetIO();
 	const bool bCtrlDown = io.KeyCtrl;
@@ -85,19 +87,18 @@ void EditorSceneManager::Draw()
 			if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 			{
 				UCameraComponent* Camera = UCameraComponent::GetMainCamera();
-				if (!Camera || !s)
-					return;
+				if (Camera && s)
+				{
+					const FVector TargetLocation = s->GetRelativeLocation();
+					const FVector Forward = Camera->Direction.GetSafeNormal();
 
-				const FVector TargetLocation = s->GetRelativeLocation();
+					float Distance = s->GetRelativeScale3D().Length() * 5.0f;
+					if (Distance < 10.0f)
+						Distance = 10.0f;
 
-				const FVector Forward = Camera->Direction.GetSafeNormal();
-
-				float Distance = s->GetRelativeScale3D().Length() * 5.0f;
-				if (Distance < 10.0f)
-					Distance = 10.0f;
-
-				FVector NewCameraLocation = TargetLocation - Forward * Distance;
-				Camera->SetRelativeLocation(NewCameraLocation);
+					FVector NewCameraLocation = TargetLocation - Forward * Distance;
+					Camera->SetRelativeLocation(NewCameraLocation);
+				}
 			}
 			
 			ImGui::PopID();

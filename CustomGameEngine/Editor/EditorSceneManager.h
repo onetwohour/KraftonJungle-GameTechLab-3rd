@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Component/SceneComponent.h"
+#include "EditorLayout.h"
 
 class Editor;
 class USceneComponent;

@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "ImGui/imgui.h"
+#include "EditorLayout.h"
 #include <cctype>
 
 struct EditorConsole

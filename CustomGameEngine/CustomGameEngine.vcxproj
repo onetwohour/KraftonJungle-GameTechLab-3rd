@@ -144,6 +144,7 @@
     <ClInclude Include="Component\SphereComponent.h" />
     <ClInclude Include="Component\TextBatchComponent.h" />
     <ClInclude Include="Component\TriangleComponent.h" />
+    <ClInclude Include="Editor\EditorLayout.h" />
     <ClInclude Include="Editor\EditorSceneManager.h" />
     <ClInclude Include="Editor\Editor.h" />
     <ClInclude Include="Editor\EditorConfig.h" />

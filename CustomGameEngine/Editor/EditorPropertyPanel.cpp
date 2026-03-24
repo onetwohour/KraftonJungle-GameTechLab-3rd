@@ -1,4 +1,4 @@
-#include "EditorPropertyPanel.h"
+﻿#include "EditorPropertyPanel.h"
 #include "Editor.h"
 #include "ImGui/imgui.h"
 #include "Component/PrimitiveComponent.h"	
@@ -56,10 +56,9 @@ void EditorPropertyPanel::DrawMultiTransformProperties(USceneComponent* selected
 
 void EditorPropertyPanel::Draw(USceneComponent* selectedComponent, const TArray<USceneComponent*>& selectedComponents)
 {
-    ImGui::SetNextWindowPos(ImVec2(500, 50), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(300, 300), ImGuiCond_FirstUseEver);
-
-    ImGui::Begin("Jungle Property Panel");
+    const EditorLayout layout = GetEditorLayout();
+    const ImGuiWindowFlags windowFlags = ApplyFixedWindow(layout.PropertyPanel);
+    ImGui::Begin("Jungle Property Panel", nullptr, windowFlags);
 
     if (selectedComponent != CachedComponent)
     {

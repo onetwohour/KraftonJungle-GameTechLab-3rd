@@ -1,6 +1,7 @@
-#pragma once
+﻿#pragma once
 
 #include "EngineTypes.h"
+#include "EditorLayout.h"
 
 class Editor;
 class USceneComponent;

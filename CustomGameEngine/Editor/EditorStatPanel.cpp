@@ -12,7 +12,9 @@ EditorStatPanel::~EditorStatPanel()
 
 void EditorStatPanel::Draw()
 {
-	ImGui::Begin("Jungle Stats Panel");
+	const EditorLayout layout = GetEditorLayout();
+	const ImGuiWindowFlags windowFlags = ApplyFixedWindow(layout.StatPanel);
+	ImGui::Begin("Jungle Stats Panel", nullptr, windowFlags);
 
 	ImGui::Text("Allocation Count: %u", UEngineStatics::TotalAllocationCount);
 	ImGui::Text("Allocation Bytes: %u", UEngineStatics::TotalAllocatedBytes);

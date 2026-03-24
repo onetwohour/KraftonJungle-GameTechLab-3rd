@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "EditorLayout.h"
 
 class UCameraComponent;
 class Editor;
