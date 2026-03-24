@@ -125,7 +125,7 @@ void UCameraComponent::HandleCameraMove(float deltaTime)
 	if (GizmoController && GizmoController->bIsDragging())
 		return;
 		
-	if (io.MouseWheel != 0 && !InputManager::GetInstance().IsMouseHold(VK_RBUTTON))
+	if (!io.WantCaptureMouse && io.MouseWheel != 0 && !InputManager::GetInstance().IsMouseHold(VK_RBUTTON))
 	{
 		FVector Position = GetRelativeLocation();
 		Position = Position + Direction * (io.MouseWheel * MoveSpeed * 0.2f);
