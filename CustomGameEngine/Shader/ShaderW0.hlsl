@@ -6,7 +6,7 @@ cbuffer FrameConstant : register(b0)
 
 cbuffer ObjectConstant : register(b1)
 {
-    row_major matrix Model;
+    row_major matrix World;
     float4 Color;
     int bIsSelected;
     uint ViewMode;
@@ -31,11 +31,11 @@ struct PS_INPUT
 PS_INPUT mainVS(VS_INPUT Input)
 {
     PS_INPUT Output;
-    matrix WorldViewProj = mul(mul(Model, View), Projection);
-    float4 Pos = mul(Input.Pos, WorldViewProj);
+    matrix ClipSpace = mul(mul(World, View), Projection);
+    float4 Pos = mul(Input.Pos, ClipSpace);
     Output.Pos = Pos;
     Output.Color = Input.Color;
-    Output.Normal = mul(Input.Normal, (float3x3) Model);
+    Output.Normal = mul(Input.Normal, (float3x3) World);
     Output.LinearDepth = Pos.w;
     return Output;
 }

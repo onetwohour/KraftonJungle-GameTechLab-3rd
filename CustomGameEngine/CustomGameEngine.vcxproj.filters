@@ -45,9 +45,6 @@
     <ClInclude Include="ImGui\imstb_truetype.h">
       <Filter>imGui</Filter>
     </ClInclude>
-    <ClInclude Include="Sphere.h">
-      <Filter>리소스 파일</Filter>
-    </ClInclude>
     <ClInclude Include="EngineApp.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
@@ -96,16 +93,10 @@
     <ClInclude Include="EngineTypes.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="Mesh.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
     <ClInclude Include="Object.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="World.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="Triangle.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Math\MathHelper.h">
@@ -256,6 +247,21 @@
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Gizmo\GizmoHandle.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\EditorLayout.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\FontAtlas.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\RenderState.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\StaticFontAtlas.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\TextureAtlas.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
   </ItemGroup>
@@ -437,12 +443,16 @@
     <ClCompile Include="Viewport.h">
       <Filter>헤더 파일</Filter>
     </ClCompile>
+    <ClCompile Include="Renderer\StaticFontAtlas.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="Shader\ShaderInfiniteGrid.hlsl" />
     <FxCompile Include="Shader\ShaderW0.hlsl" />
     <FxCompile Include="Shader\ShaderLine.hlsl" />
     <FxCompile Include="Shader\Grid.hlsl" />
+    <FxCompile Include="Shader\ShaderFont.hlsl" />
+    <FxCompile Include="Shader\ShaderSubUV.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
