@@ -139,6 +139,11 @@ void EditorPropertyPanel::Draw(USceneComponent* selectedComponent, const TArray<
         if (selectedComponent->IsA(UParticleSubUVComp::GetClass()))
         {
             UParticleSubUVComp* particle = Cast<UParticleSubUVComp>(selectedComponent);
+            int32 Size[3] = { particle->Columns, particle->Rows, particle->PlayRate };
+            ImGui::DragInt3("Col/Row/PlayRate", Size, 1.0f, 1);
+            if (Size[0] != particle->Columns) particle->Columns = (std::max)(Size[0], 1);
+            if (Size[1] != particle->Rows) particle->Rows = (std::max)(Size[1], 1);
+            if (Size[2] != particle->PlayRate) particle->PlayRate = (std::max)(Size[2], 1);
 
             if (ImGui::Button("Select Image##Particle", { 100, 30 }))
             {
