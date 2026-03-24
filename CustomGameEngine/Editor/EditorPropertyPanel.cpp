@@ -56,7 +56,11 @@ void EditorPropertyPanel::DrawMultiTransformProperties(USceneComponent* selected
 
 void EditorPropertyPanel::Draw(USceneComponent* selectedComponent, const TArray<USceneComponent*>& selectedComponents)
 {
-    const EditorLayout layout = GetEditorLayout();
+    EditorPanelVisibility& visibility = GetEditorPanelVisibility();
+    if (!visibility.bShowPropertyPanel)
+        return;
+
+    const EditorLayout layout = GetEditorLayout(visibility);
     const ImGuiWindowFlags windowFlags = ApplyFixedWindow(layout.PropertyPanel);
     ImGui::Begin("Jungle Property Panel", nullptr, windowFlags);
 

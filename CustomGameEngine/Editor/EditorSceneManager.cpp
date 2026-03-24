@@ -17,7 +17,11 @@ EditorSceneManager::~EditorSceneManager()
 
 void EditorSceneManager::Draw()
 {
-	const EditorLayout layout = GetEditorLayout();
+	EditorPanelVisibility& visibility = GetEditorPanelVisibility();
+	if (!visibility.bShowSceneManager)
+		return;
+
+	const EditorLayout layout = GetEditorLayout(visibility);
 	const ImGuiWindowFlags windowFlags = ApplyFixedWindow(layout.SceneManager);
 	ImGui::Begin("Scene Manager", nullptr, windowFlags);
 

@@ -14,9 +14,14 @@ EditorToolbar::~EditorToolbar()
 
 void EditorToolbar::Draw()
 {
+	EditorPanelVisibility& visibility = GetEditorPanelVisibility();
+	if (!visibility.bShowToolbar)
+		return;
+
 	UGizmoComponent* gizmoController = Gizmo::GetInstance().GetController();
 	GizmoControllerType currentType = gizmoController->GetControlStrategyType();
-	const EditorLayout layout = GetEditorLayout();
+
+	const EditorLayout layout = GetEditorLayout(visibility);
 	const ImGuiWindowFlags windowFlags = ApplyFixedWindow(
 		layout.Toolbar,
 		ImGuiWindowFlags_NoTitleBar |
@@ -99,6 +104,20 @@ void EditorToolbar::Draw()
 	if (DrawActiveButton("Scale (R)", currentType == GizmoControllerType::Scale))
 	{
 		gizmoController->SetControlStrategy(GizmoControllerType::Scale);
+	}
+
+	if (ImGui::BeginPopupContextWindow("ToolbarPanelsPopup"))
+	{
+		ImGui::TextUnformatted("Panels");
+		ImGui::Separator();
+
+		ImGui::Checkbox("Stats", &visibility.bShowStatPanel);
+		ImGui::Checkbox("Scene Manager", &visibility.bShowSceneManager);
+		ImGui::Checkbox("Property", &visibility.bShowPropertyPanel);
+		ImGui::Checkbox("Control Panel", &visibility.bShowControlPanel);
+		ImGui::Checkbox("Console", &visibility.bShowConsole);
+
+		ImGui::EndPopup();
 	}
 
 	ImGui::End();

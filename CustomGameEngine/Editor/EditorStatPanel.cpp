@@ -12,9 +12,13 @@ EditorStatPanel::~EditorStatPanel()
 
 void EditorStatPanel::Draw()
 {
-	const EditorLayout layout = GetEditorLayout();
-	const ImGuiWindowFlags windowFlags = ApplyFixedWindow(layout.StatPanel);
-	ImGui::Begin("Jungle Stats Panel", nullptr, windowFlags);
+    EditorPanelVisibility& visibility = GetEditorPanelVisibility();
+    if (!visibility.bShowStatPanel)
+        return;
+
+    const EditorLayout layout = GetEditorLayout(visibility);
+    const ImGuiWindowFlags windowFlags = ApplyFixedWindow(layout.StatPanel);
+    ImGui::Begin("Jungle Stats Panel", nullptr, windowFlags);
 
 	ImGui::Text("Allocation Count: %u", UEngineStatics::TotalAllocationCount);
 	ImGui::Text("Allocation Bytes: %u", UEngineStatics::TotalAllocatedBytes);

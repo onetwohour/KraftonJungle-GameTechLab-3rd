@@ -4,8 +4,8 @@
 
 struct EditorPanelRect
 {
-    ImVec2 Pos;
-    ImVec2 Size;
+    ImVec2 Pos = ImVec2(0.0f, 0.0f);
+    ImVec2 Size = ImVec2(0.0f, 0.0f);
 };
 
 struct EditorLayout
@@ -18,6 +18,22 @@ struct EditorLayout
     EditorPanelRect StatPanel;
 };
 
+struct EditorPanelVisibility
+{
+    bool bShowStatPanel = true;
+    bool bShowSceneManager = true;
+    bool bShowPropertyPanel = true;
+    bool bShowControlPanel = true;
+    bool bShowToolbar = true;
+    bool bShowConsole = true;
+};
+
+inline EditorPanelVisibility& GetEditorPanelVisibility()
+{
+    static EditorPanelVisibility visibility;
+    return visibility;
+}
+
 inline float ClampFloat(float value, float minValue, float maxValue)
 {
     if (value < minValue)
@@ -27,78 +43,142 @@ inline float ClampFloat(float value, float minValue, float maxValue)
     return value;
 }
 
-inline EditorLayout GetEditorLayout()
+inline int CountVisible(bool a, bool b, bool c)
+{
+    return (a ? 1 : 0) + (b ? 1 : 0) + (c ? 1 : 0);
+}
+
+inline EditorLayout GetEditorLayout(const EditorPanelVisibility& visibility)
 {
     const ImGuiViewport* vp = ImGui::GetMainViewport();
-    const ImVec2 workPos = vp->WorkPos;
-    const ImVec2 workSize = vp->WorkSize;
-
-    const ImVec2 rootPos = workPos;
-    const ImVec2 rootSize = workSize;
+    const ImVec2 rootPos = vp->WorkPos;
+    const ImVec2 rootSize = vp->WorkSize;
 
     const float gap = 0.0f;
-    const float topEmptyH = 0.0f;
 
-    const float consoleH = ClampFloat(rootSize.y * 0.28f, 180.0f, 320.0f);
-    const float toolbarH = ClampFloat(rootSize.y * 0.06f, 36.0f, 64.0f);
     const float leftW = rootSize.x * 0.22f;
     const float rightW = rootSize.x * 0.24f;
-    const float statsH = ClampFloat(rootSize.y * 0.10f, 90.0f, 140.0f);
 
-    // 본문 영역
-    const float bodyY = rootPos.y + topEmptyH;
-    const float bodyH = rootSize.y - topEmptyH - consoleH - gap;
+    const float statsH = visibility.bShowStatPanel
+        ? ClampFloat(rootSize.y * 0.10f, 90.0f, 140.0f)
+        : 0.0f;
 
-    // 왼쪽 컬럼: Stat -> SceneManager
-    const float sceneManagerH = bodyH - statsH - gap;
+    const float toolbarH = visibility.bShowToolbar
+        ? ClampFloat(rootSize.y * 0.06f, 36.0f, 64.0f)
+        : 0.0f;
 
-    // 오른쪽 컬럼: Property -> Control -> Toolbar
-    const float rightRemainH = bodyH - toolbarH - gap * 2.0f;
-    const float propertyH = rightRemainH * 0.3f;
-    const float controlPanelH = rightRemainH - propertyH;
+    const float consoleH = visibility.bShowConsole
+        ? ClampFloat(rootSize.y * 0.28f, 180.0f, 320.0f)
+        : 0.0f;
+
+    const float bodyY = rootPos.y;
+    const float bodyH = rootSize.y - consoleH - (visibility.bShowConsole ? gap : 0.0f);
 
     EditorLayout layout{};
 
-    // 왼쪽
-    layout.StatPanel = {
-        ImVec2(rootPos.x, bodyY),
-        ImVec2(leftW, statsH)
-    };
+    // Left column: Stat -> SceneManager
+    float leftY = bodyY;
 
-    layout.SceneManager = {
-        ImVec2(rootPos.x, bodyY + statsH + gap),
-        ImVec2(leftW, sceneManagerH)
-    };
+    if (visibility.bShowStatPanel)
+    {
+        layout.StatPanel = {
+            ImVec2(rootPos.x, leftY),
+            ImVec2(leftW, statsH)
+        };
 
-    // 오른쪽
-    layout.PropertyPanel = {
-        ImVec2(rootPos.x + rootSize.x - rightW, bodyY),
-        ImVec2(rightW, propertyH)
-    };
+        leftY += statsH;
+        if (visibility.bShowSceneManager)
+            leftY += gap;
+    }
 
-    layout.ControlPanel = {
-        ImVec2(rootPos.x + rootSize.x - rightW, bodyY + propertyH + gap),
-        ImVec2(rightW, controlPanelH)
-    };
+    if (visibility.bShowSceneManager)
+    {
+        const float sceneManagerH = (bodyY + bodyH) - leftY;
+        layout.SceneManager = {
+            ImVec2(rootPos.x, leftY),
+            ImVec2(leftW, sceneManagerH > 0.0f ? sceneManagerH : 0.0f)
+        };
+    }
 
-    layout.Toolbar = {
-        ImVec2(rootPos.x + rootSize.x - rightW, bodyY + propertyH + gap + controlPanelH + gap),
-        ImVec2(rightW, toolbarH)
-    };
+    // Right column: Property -> Control -> Toolbar
+    const int rightVisibleCount = CountVisible(
+        visibility.bShowPropertyPanel,
+        visibility.bShowControlPanel,
+        visibility.bShowToolbar
+    );
 
-    // 아래 콘솔
-    layout.Console = {
-        ImVec2(rootPos.x, rootPos.y + rootSize.y - consoleH),
-        ImVec2(rootSize.x, consoleH)
-    };
+    const int rightGapCount = rightVisibleCount > 0 ? (rightVisibleCount - 1) : 0;
+    const float rightFixedH = toolbarH;
+    float rightFlexibleH = bodyH - rightFixedH - rightGapCount * gap;
+    if (rightFlexibleH < 0.0f)
+        rightFlexibleH = 0.0f;
+
+    float propertyH = 0.0f;
+    float controlH = 0.0f;
+
+    if (visibility.bShowPropertyPanel && visibility.bShowControlPanel)
+    {
+        propertyH = rightFlexibleH * 0.30f;
+        controlH = rightFlexibleH - propertyH;
+    }
+    else if (visibility.bShowPropertyPanel)
+    {
+        propertyH = rightFlexibleH;
+    }
+    else if (visibility.bShowControlPanel)
+    {
+        controlH = rightFlexibleH;
+    }
+
+    const float rightX = rootPos.x + rootSize.x - rightW;
+    float rightY = bodyY;
+
+    if (visibility.bShowPropertyPanel)
+    {
+        layout.PropertyPanel = {
+            ImVec2(rightX, rightY),
+            ImVec2(rightW, propertyH)
+        };
+
+        rightY += propertyH;
+        if (visibility.bShowControlPanel || visibility.bShowToolbar)
+            rightY += gap;
+    }
+
+    if (visibility.bShowControlPanel)
+    {
+        layout.ControlPanel = {
+            ImVec2(rightX, rightY),
+            ImVec2(rightW, controlH)
+        };
+
+        rightY += controlH;
+        if (visibility.bShowToolbar)
+            rightY += gap;
+    }
+
+    if (visibility.bShowToolbar)
+    {
+        layout.Toolbar = {
+            ImVec2(rightX, rightY),
+            ImVec2(rightW, toolbarH)
+        };
+    }
+
+    // Console
+    if (visibility.bShowConsole)
+    {
+        layout.Console = {
+            ImVec2(rootPos.x, rootPos.y + rootSize.y - consoleH),
+            ImVec2(rootSize.x, consoleH)
+        };
+    }
 
     return layout;
 }
 
 inline ImGuiWindowFlags ApplyFixedWindow(const EditorPanelRect& rect, ImGuiWindowFlags extraFlags = 0)
 {
-    const ImGuiViewport* vp = ImGui::GetMainViewport();
-
     ImGui::SetNextWindowPos(rect.Pos, ImGuiCond_Always);
     ImGui::SetNextWindowSize(rect.Size, ImGuiCond_Always);
 

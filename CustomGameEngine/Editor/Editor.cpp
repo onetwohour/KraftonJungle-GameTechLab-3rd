@@ -237,8 +237,8 @@ void Editor::DrawControlPanel()
 
 void Editor::DrawConsole()
 {
-	bool flag = true;
-	Console->Draw("Example: Console", &flag);
+	EditorPanelVisibility& visibility = GetEditorPanelVisibility();
+	Console->Draw("Example: Console", &visibility.bShowConsole);
 }
 
 void Editor::DrawPropertyPanel()

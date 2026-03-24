@@ -48,8 +48,21 @@ void EditorConsole::AddLog(const char* fmt, ...)
 
 void EditorConsole::Draw(const char* title, bool* p_open)
 {
-	const EditorLayout layout = GetEditorLayout();
+	EditorPanelVisibility& visibility = GetEditorPanelVisibility();
+
+	if (p_open)
+		visibility.bShowConsole = *p_open;
+
+	if (!visibility.bShowConsole)
+	{
+		if (p_open)
+			*p_open = false;
+		return;
+	}
+
+	const EditorLayout layout = GetEditorLayout(visibility);
 	const ImGuiWindowFlags windowFlags = ApplyFixedWindow(layout.Console);
+
 	if (!ImGui::Begin(title, p_open, windowFlags))
 	{
 		ImGui::End();
@@ -59,7 +72,11 @@ void EditorConsole::Draw(const char* title, bool* p_open)
 	if (ImGui::BeginPopupContextItem())
 	{
 		if (ImGui::MenuItem("Close Console"))
-			*p_open = false;
+		{
+			visibility.bShowConsole = false;
+			if (p_open)
+				*p_open = false;
+		}
 		ImGui::EndPopup();
 	}
 

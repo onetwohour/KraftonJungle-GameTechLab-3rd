@@ -52,9 +52,13 @@ void UpdateFPS(float deltaTime)
 
 void EditorControlPanel::Draw(UCameraComponent* camera)
 {
+	EditorPanelVisibility& visibility = GetEditorPanelVisibility();
+	if (!visibility.bShowControlPanel)
+		return;
+
 	UpdateFPS(TimerManager::GetInstance().GetGlobalDeltaTime());
 
-	const EditorLayout layout = GetEditorLayout();
+	const EditorLayout layout = GetEditorLayout(visibility);
 	const ImGuiWindowFlags windowFlags = ApplyFixedWindow(layout.ControlPanel);
 	ImGui::Begin("Jungle Control Panel", nullptr, windowFlags);
 	ImGui::Text("Hello Jungle World!");
