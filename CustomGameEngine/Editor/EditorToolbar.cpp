@@ -15,29 +15,53 @@ EditorToolbar::~EditorToolbar()
 void EditorToolbar::Draw()
 {
 	UGizmoComponent* gizmoController = Gizmo::GetInstance().GetController();
+	GizmoControllerType currentType = gizmoController->GetControlStrategyType();
 
 	ImGui::Begin("Toolbar");
 
+	auto DrawActiveButton = [](const char* label, bool bActive) -> bool
+		{
+			if (bActive)
+			{
+				ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyle().Colors[ImGuiCol_ButtonActive]);
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::GetStyle().Colors[ImGuiCol_ButtonActive]);
+				ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImGui::GetStyle().Colors[ImGuiCol_ButtonActive]);
+			}
+
+			bool bClicked = ImGui::Button(label);
+
+			if (bActive)
+			{
+				ImGui::PopStyleColor(3);
+			}
+
+			return bClicked;
+		};
+
 	bool bLocalSpace = gizmoController->bLocalSpace;
-	bool bScaleMode = gizmoController->GetControlStrategyType() == GizmoControllerType::Scale;
+	bool bScaleMode = currentType == GizmoControllerType::Scale;
+
 	if (!bLocalSpace && !bScaleMode ? ImGui::Button("World") : ImGui::Button("Local"))
 	{
-		if (gizmoController->GetControlStrategyType() != GizmoControllerType::Scale)
+		if (currentType != GizmoControllerType::Scale)
 		{
 			gizmoController->bLocalSpace = !bLocalSpace;
 		}
 	}
 
-	if (gizmoController->GetControlStrategyType() == GizmoControllerType::Rotation)
+	if (currentType == GizmoControllerType::Rotation)
 	{
-		GizmoRotationControlStrategy* rotationStrategy = dynamic_cast<GizmoRotationControlStrategy*>(gizmoController->GetControlStrategy());
+		GizmoRotationControlStrategy* rotationStrategy =
+			dynamic_cast<GizmoRotationControlStrategy*>(gizmoController->GetControlStrategy());
+
 		bool bSnapping = rotationStrategy->bEnableSnap;
 		ImGui::SameLine();
-		
+
 		if (bSnapping)
 		{
 			ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyle().Colors[ImGuiCol_ButtonActive]);
 			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::GetStyle().Colors[ImGuiCol_ButtonActive]);
+			ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImGui::GetStyle().Colors[ImGuiCol_ButtonActive]);
 		}
 
 		if (ImGui::Button("Snapping"))
@@ -45,23 +69,30 @@ void EditorToolbar::Draw()
 			rotationStrategy->bEnableSnap = !bSnapping;
 		}
 
-		if (bSnapping) ImGui::PopStyleColor(2);
+		if (bSnapping)
+		{
+			ImGui::PopStyleColor(3);
+		}
 	}
 
+	if (DrawActiveButton("Translate (W)", currentType == GizmoControllerType::Translation))
+	{
+		gizmoController->SetControlStrategy(GizmoControllerType::Translation);
+	}
 
-	if (ImGui::Button("Translate (W)"))
-	{
-		Gizmo::GetInstance().GetController()->SetControlStrategy(GizmoControllerType::Translation);
-	}
 	ImGui::SameLine();
-	if (ImGui::Button("Rotate (E)"))
+
+	if (DrawActiveButton("Rotate (E)", currentType == GizmoControllerType::Rotation))
 	{
-		Gizmo::GetInstance().GetController()->SetControlStrategy(GizmoControllerType::Rotation);
+		gizmoController->SetControlStrategy(GizmoControllerType::Rotation);
 	}
+
 	ImGui::SameLine();
-	if (ImGui::Button("Scale (R)"))
+
+	if (DrawActiveButton("Scale (R)", currentType == GizmoControllerType::Scale))
 	{
-		Gizmo::GetInstance().GetController()->SetControlStrategy(GizmoControllerType::Scale);
+		gizmoController->SetControlStrategy(GizmoControllerType::Scale);
 	}
+
 	ImGui::End();
 }
