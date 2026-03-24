@@ -32,28 +32,96 @@ void TextRenderObject::UploadVertices(ID3D11DeviceContext* Context)
 
 bool TextRenderObject::Render(ID3D11DeviceContext* Context)
 {
-    if (!Material)
+    if (!Context || !Material || !Geometry || !FontAtlas)
         return false;
 
     if (Vertices.empty() || Indices.empty())
-		return false;
+        return false;
 
-    UploadVertices(Context);
+    if (MaxVertices < 4)
+        return false;
 
-	Geometry->BindBuffers(Context);
-    Material->BindShaders(Context);
+    if ((Vertices.size() % 4) != 0)
+        return false;
 
-    Context->IASetPrimitiveTopology(PrimitiveTopology);
+    const size_t expectedIndexCount = (Vertices.size() / 4) * 6;
+    if (Indices.size() < expectedIndexCount)
+        return false;
 
     ID3D11ShaderResourceView* srv = FontAtlas->GetSRV();
     ID3D11SamplerState* sampler = FontAtlas->GetSampler();
+    if (!srv || !sampler)
+        return false;
 
+    Geometry->BindBuffers(Context);
+    Material->BindShaders(Context);
+    Context->IASetPrimitiveTopology(PrimitiveTopology);
     Context->PSSetShaderResources(0, 1, &srv);
     Context->PSSetSamplers(0, 1, &sampler);
 
-    Context->DrawIndexed(Geometry->IndexCount, 0, 0);
+    const UINT totalVertices = static_cast<UINT>(Vertices.size());
+    const UINT safeMaxVertices = (MaxVertices / 4) * 4;
+    if (safeMaxVertices == 0)
+        return false;
 
-    return true;
+    std::vector<uint32_t> rebasedIndices;
+    bool drewAny = false;
+
+    UINT chunkStart = 0;
+    while (chunkStart < totalVertices)
+    {
+        const UINT remaining = totalVertices - chunkStart;
+        const UINT chunkV = (std::min)(safeMaxVertices, remaining);
+        const UINT chunkI = (chunkV / 4) * 6;
+        const UINT indexStart = (chunkStart / 4) * 6;
+
+        D3D11_MAPPED_SUBRESOURCE mapped = {};
+        HRESULT hr = Context->Map(
+            Geometry->VertexBuffer.Get(),
+            0,
+            D3D11_MAP_WRITE_DISCARD,
+            0,
+            &mapped
+        );
+        if (FAILED(hr))
+            return false;
+
+        std::memcpy(
+            mapped.pData,
+            Vertices.data() + chunkStart,
+            sizeof(FVertexFont) * chunkV
+        );
+        Context->Unmap(Geometry->VertexBuffer.Get(), 0);
+
+        rebasedIndices.resize(chunkI);
+        for (UINT i = 0; i < chunkI; ++i)
+            rebasedIndices[i] = Indices[indexStart + i] - chunkStart;
+
+        mapped = {};
+        hr = Context->Map(
+            Geometry->IndexBuffer.Get(),
+            0,
+            D3D11_MAP_WRITE_DISCARD,
+            0,
+            &mapped
+        );
+        if (FAILED(hr))
+            return false;
+
+        std::memcpy(
+            mapped.pData,
+            rebasedIndices.data(),
+            sizeof(uint32_t) * chunkI
+        );
+        Context->Unmap(Geometry->IndexBuffer.Get(), 0);
+
+        Context->DrawIndexed(chunkI, 0, 0);
+        drewAny = true;
+
+        chunkStart += chunkV;
+    }
+
+    return drewAny;
 }
 
 void TextRenderObject::BuildFromEntries(
@@ -66,9 +134,6 @@ void TextRenderObject::BuildFromEntries(
     {
         FontAtlas->EnsureTextUTF8(Entry.Text);
         AppendText(Entry);
-
-        if (Vertices.size() >= MaxVertices)
-            break;
     }
 }
 
@@ -154,9 +219,6 @@ void TextRenderObject::AppendText(const FTextEntry& Entry)
             float uOffset = CursorY - BearingY - GlyphHeight * 0.5f;
 
             AppendGlyphQuad(BaseOrigin, GlyphWidth, GlyphHeight, rOffset, uOffset, U0, V0, U1, V1);
-
-            if (Vertices.size() + 4 > MaxVertices)
-                return;
         }
 
         CursorX += Advance;
@@ -167,9 +229,6 @@ void TextRenderObject::AppendGlyphQuad(
     const FVector& Anchor, float Width, float Height, float rOffset, float uOffset,
     float U0, float V0, float U1, float V1)
 {
-    if (Vertices.size() + 4 > MaxVertices)
-        return;
-
     const float hw = Width * 0.5f;
     const float hh = Height * 0.5f;
     UINT base = Vertices.size();

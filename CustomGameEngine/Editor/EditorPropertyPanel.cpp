@@ -18,8 +18,7 @@ bool OpenImageFileDialog(wchar_t* outPath, DWORD outPathCount)
     ofn.lpstrFile = outPath;
     ofn.nMaxFile = outPathCount;
     ofn.lpstrFilter =
-        L"Image Files\0*.png;*.jpg;*.jpeg;\0"
-        L"All Files\0*.*\0";
+        L"Image Files\0*.png;*.jpg;*.jpeg;\0";
     ofn.nFilterIndex = 1;
     ofn.Flags = OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST;
 

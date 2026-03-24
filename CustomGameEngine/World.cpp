@@ -69,7 +69,7 @@ UScene* UWorld::NewScene()
 	SetActiveScene(newScene);
 	//UEngineStatics::NextUUID = 0;
 
-	UE_LOG("Created new scene\n");
+	//UE_LOG("Created new scene\n");
 	return GetActiveScene();
 }
 
