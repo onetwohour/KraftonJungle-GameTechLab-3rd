@@ -225,6 +225,10 @@ void GizmoRotationControlStrategy::EndDrag()
 {
 	ShowCursor(true);
 	SetDrawEnable(true);
+	DragTargets.clear();
+	DragTargets.shrink_to_fit();
+	InitialTargetQuaternions.clear();
+	InitialTargetQuaternions.shrink_to_fit();
 }
 
 void GizmoRotationControlStrategy::SetDrawEnable(bool bEnable)

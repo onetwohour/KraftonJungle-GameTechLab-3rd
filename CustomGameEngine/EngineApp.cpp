@@ -245,6 +245,17 @@ void EngineApp::Run()
 		if (InputManager::GetInstance().IsKeyDown('3')) Renderer->SetViewMode(2);
 		if (InputManager::GetInstance().IsKeyDown('4')) Renderer->SetViewMode(3);
 		if (InputManager::GetInstance().IsKeyDown('5')) Renderer->SetViewMode(4);
+		if (InputManager::GetInstance().IsKeyDown(VK_DELETE))
+		{
+			// 여기가 맞나... 월드나 씬에서 관리하는게 맞지 않을까
+			TArray<USceneComponent*> componentsToDelete = EditorInst->GetSelectedComponents();
+			EditorInst->ClearSelection();
+
+			for (USceneComponent* component : componentsToDelete)
+			{
+				GetWorld().RemoveSceneComponent(component);
+			}
+		}
 
 		if (InputManager::GetInstance().IsMouseDown(VK_LBUTTON))
 		{
