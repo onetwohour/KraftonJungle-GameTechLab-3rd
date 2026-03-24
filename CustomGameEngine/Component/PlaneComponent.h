@@ -3,7 +3,7 @@
 #include "PrimitiveComponent.h"
 
 class UPlaneComp : public UPrimitiveComponent {
-	DECLARE_RTTI(UPlaneComp, UPrimitiveComponent)
+	DECLARE_OBJECT(UPlaneComp, UPrimitiveComponent)
 public:
 	UPlaneComp();
 	virtual ~UPlaneComp() override;

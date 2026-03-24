@@ -65,87 +65,6 @@ LRESULT CALLBACK EngineApp::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 	return 0;
 }
 
-void EngineApp::EnsureUUIDTextBatch()
-{
-	if (UUIDTextBatch)
-		return;
-
-	UUIDTextBatch = GetWorld().AddPermanentSceneComponent<UTextBatch>();
-	if (!UUIDTextBatch)
-		return;
-
-	UUIDTextBatch->SetRelativeLocation(FVector::Zero());
-	UUIDTextBatch->SetRelativeRotation(FRotator());
-	UUIDTextBatch->SetRelativeScale3D(FVector::One());
-}
-
-void EngineApp::UpdateUUIDTextBatch()
-{
-	EnsureUUIDTextBatch();
-	if (!UUIDTextBatch)
-		return;
-
-	const bool bShowUUID = EditorInst->GetConfig()->bShowUUID;
-	const bool bShowText = EditorInst->GetConfig()->bShowText;
-
-	if (!bShowUUID && !bShowText)
-	{
-		if (bWasShowingUUID)
-		{
-			UUIDTextBatch->Clear();
-			bWasShowingUUID = false;
-			GetWorld().bTextLabelDirty = true;
-		}
-		UUIDTextBatch->PrepareForRender();
-		return;
-	}
-
-
-	const bool bShowFlagsChanged = (bShowUUID != bPrevShowUUID || bShowText != bPrevShowText);
-
-	if (!GetWorld().bTextLabelDirty && !bShowFlagsChanged && bWasShowingUUID)
-	{
-		UUIDTextBatch->PrepareForRender();
-		bPrevShowUUID = bShowUUID;
-		bPrevShowText = bShowText;
-		return;
-	}
-
-	GetWorld().bTextLabelDirty = false;
-	UUIDTextBatch->Clear();
-
-	if (UScene* activeScene = GetWorld().GetActiveScene())
-	{
-		for (USceneComponent* s : activeScene->SceneComponents)
-		{
-			if (!s) continue;
-			UPrimitiveComponent* Primitive = Cast<UPrimitiveComponent>(s);
-			if (!Primitive || !Primitive->bIsVisible) continue;
-
-			FString DisplayString;
-			if (bShowText && !Primitive->GetText().empty())
-				DisplayString = Primitive->GetText();
-			if (bShowUUID)
-			{
-				if (!DisplayString.empty()) DisplayString += "\n";
-				DisplayString += "UUID: " + std::to_string(s->UUID);
-			}
-			if (!DisplayString.empty())
-			{
-				FVector Position = Primitive->GetRelativeLocation();
-				Position.z = Primitive->GetBoundingBox().MaxZ;
-				UUIDTextBatch->Submit(DisplayString, FColor(1, 1, 1, 1), 0.8f,
-					Position + FVector(0, 0, 1.5f), FRotator(), FVector::One());
-			}
-		}
-	}
-
-	bWasShowingUUID = true;
-	bPrevShowUUID = bShowUUID;
-	bPrevShowText = bShowText;
-	UUIDTextBatch->PrepareForRender();
-}
-
 EngineApp::EngineApp()
 {
 	Renderer = new URenderer();
@@ -209,10 +128,6 @@ void EngineApp::Run()
 	Timer* globalTimer = TimerManager::GetInstance().GetGlobalTimer();
 	globalTimer->Reset();
 
-	// Renderer.cpp의 Create 함수로 옮김
-	//ResourceManager* RM = ResourceManager::GetInstance();
-	//FMaterial& gridMaterial = RM->GetMaterial(L"Shader/ShaderInfiniteGrid.hlsl");
-
 	bool bIsExit = false;
 	while (bIsExit == false)
 	{
@@ -234,7 +149,7 @@ void EngineApp::Run()
 
 		EditorInst->BeginFrame();
 
-		float TempDelta = globalTimer->GetDeltaTime();
+		float deltaTime = globalTimer->GetDeltaTime();
 
 		FVector Mouse = InputManager::GetInstance().MousePos;
 		
@@ -261,7 +176,7 @@ void EngineApp::Run()
 		}
 
 		// Update Game World
-		GetWorld().Update(TempDelta);
+		GetWorld().Update(deltaTime);
 
 		//Render
 		GetWorld().OnBeforeRender();
@@ -358,4 +273,85 @@ void EngineApp::CreateDefaultResources()
 	ResourceManager::GetInstance()->AddLineMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddTextBatchMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddParticleSubUVMesh(Renderer->Device.Get());
+}
+
+void EngineApp::EnsureUUIDTextBatch()
+{
+	if (UUIDTextBatch)
+		return;
+
+	UUIDTextBatch = GetWorld().AddPermanentSceneComponent<UTextBatch>();
+	if (!UUIDTextBatch)
+		return;
+
+	UUIDTextBatch->SetRelativeLocation(FVector::Zero());
+	UUIDTextBatch->SetRelativeRotation(FRotator());
+	UUIDTextBatch->SetRelativeScale3D(FVector::One());
+}
+
+void EngineApp::UpdateUUIDTextBatch()
+{
+	EnsureUUIDTextBatch();
+	if (!UUIDTextBatch)
+		return;
+
+	const bool bShowUUID = EditorInst->GetConfig()->bShowUUID;
+	const bool bShowText = EditorInst->GetConfig()->bShowText;
+
+	if (!bShowUUID && !bShowText)
+	{
+		if (bWasShowingUUID)
+		{
+			UUIDTextBatch->Clear();
+			bWasShowingUUID = false;
+			GetWorld().bTextLabelDirty = true;
+		}
+		UUIDTextBatch->PrepareForRender();
+		return;
+	}
+
+
+	const bool bShowFlagsChanged = (bShowUUID != bPrevShowUUID || bShowText != bPrevShowText);
+
+	if (!GetWorld().bTextLabelDirty && !bShowFlagsChanged && bWasShowingUUID)
+	{
+		UUIDTextBatch->PrepareForRender();
+		bPrevShowUUID = bShowUUID;
+		bPrevShowText = bShowText;
+		return;
+	}
+
+	GetWorld().bTextLabelDirty = false;
+	UUIDTextBatch->Clear();
+
+	if (UScene* activeScene = GetWorld().GetActiveScene())
+	{
+		for (USceneComponent* s : activeScene->SceneComponents)
+		{
+			if (!s) continue;
+			UPrimitiveComponent* Primitive = Cast<UPrimitiveComponent>(s);
+			if (!Primitive || !Primitive->bIsVisible) continue;
+
+			FString DisplayString;
+			if (bShowText && !Primitive->GetText().empty())
+				DisplayString = Primitive->GetText();
+			if (bShowUUID)
+			{
+				if (!DisplayString.empty()) DisplayString += "\n";
+				DisplayString += "UUID: " + std::to_string(s->UUID);
+			}
+			if (!DisplayString.empty())
+			{
+				FVector Position = Primitive->GetRelativeLocation();
+				Position.z = Primitive->GetBoundingBox().MaxZ;
+				UUIDTextBatch->Submit(DisplayString, FColor(1, 1, 1, 1), 0.8f,
+					Position + FVector(0, 0, 1.5f), FRotator(), FVector::One());
+			}
+		}
+	}
+
+	bWasShowingUUID = true;
+	bPrevShowUUID = bShowUUID;
+	bPrevShowText = bShowText;
+	UUIDTextBatch->PrepareForRender();
 }

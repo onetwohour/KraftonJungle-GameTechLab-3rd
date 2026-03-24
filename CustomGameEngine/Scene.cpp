@@ -54,7 +54,6 @@ std::string UScene::ToJson(UScene* scene)
 
 UScene* UScene::FromJson(std::string jsonStr)
 {
-	//TODO : UScene = new UScene
 	UObject* Object = FObjectFactory::ConstructObject(UScene::GetClass());
 	UScene* scene = Cast<UScene>(Object);
 
@@ -64,6 +63,7 @@ UScene* UScene::FromJson(std::string jsonStr)
 	scene->Version = obj["Version"].ToInt();
 	scene->NextUUID = obj["NextUUID"].ToInt();
 
+	// TODO: Create automatically when reflection system is implemented.
 	for (auto pair : obj["Primitives"].ObjectRange())
 	{
 		USceneComponent* newSc = nullptr;

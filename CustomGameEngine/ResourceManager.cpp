@@ -1,8 +1,6 @@
 ﻿#include "ResourceManager.h"
 #include "VertexSimple.h"
 #include "VertexFont.h"
-#include "Sphere.h"
-#include "Triangle.h"
 #include "DirectXTex.h"
 
 void ResourceManager::AddCubeMesh(ID3D11Device* Device)

@@ -6,8 +6,6 @@
 #include "ResourceManager.h"
 #include "World.h"
 
-#include <cmath>
-
 REGISTER_CLASS(UTextBatch)
 
 UTextBatch::UTextBatch()

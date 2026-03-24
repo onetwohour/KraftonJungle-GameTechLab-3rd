@@ -20,7 +20,6 @@ public:
 		{
 			outFile << jsonStr;
 			outFile.close();
-			UE_LOG("Saved file: %s\n", filePath.c_str());
 		}
 		else
 		{

@@ -121,71 +121,65 @@ void UCameraComponent::Update(float deltaTime) {
 
 void UCameraComponent::HandleCameraMove(float deltaTime)
 {
-	if (!io.WantCaptureKeyboard && !io.WantCaptureMouse)
-	{
-		if (io.WantCaptureKeyboard || io.WantCaptureMouse)
-			return;
-
-		UGizmoComponent* GizmoController = Gizmo::GetInstance().GetController();
-		if (GizmoController && GizmoController->bIsDragging())
-			return;
+	UGizmoComponent* GizmoController = Gizmo::GetInstance().GetController();
+	if (GizmoController && GizmoController->bIsDragging())
+		return;
 		
-		if (io.MouseWheel != 0 && !InputManager::GetInstance().IsMouseHold(VK_RBUTTON))
+	if (io.MouseWheel != 0 && !InputManager::GetInstance().IsMouseHold(VK_RBUTTON))
+	{
+		FVector Position = GetRelativeLocation();
+		Position = Position + Direction * (io.MouseWheel * MoveSpeed * 0.2f);
+		SetRelativeLocation(Position);
+	}
+
+	if (InputManager::GetInstance().IsMouseHold(VK_RBUTTON))
+	{
+		Move(deltaTime);
+		HandleRotate(deltaTime);
+
+		if (io.MouseWheel != 0)
 		{
-			FVector Position = GetRelativeLocation();
-			Position = Position + Direction * (io.MouseWheel * MoveSpeed * 0.2f);
-			SetRelativeLocation(Position);
+			MoveSpeed += io.MouseWheel * (MoveSpeed * 0.1f);
+			MoveSpeed = (std::max)(0.1f, MoveSpeed);
 		}
+	}
 
-		if (InputManager::GetInstance().IsMouseHold(VK_RBUTTON))
-		{
-			Move(deltaTime);
-			HandleRotate(deltaTime);
+	else if (InputManager::GetInstance().IsMouseHold(VK_MBUTTON))
+	{
+		FVector Position = GetRelativeLocation();
+		float PanSpeed = MoveSpeed * 0.01f;
+		FVector Delta = (SideDirection * (-InputManager::GetInstance().MouseDelta.x) +
+			UpDirection * InputManager::GetInstance().MouseDelta.y) * PanSpeed;
+		SetRelativeLocation(Position + Delta);
+	}
 
-			if (io.MouseWheel != 0)
-			{
-				MoveSpeed += io.MouseWheel * (MoveSpeed * 0.1f);
-				MoveSpeed = (std::max)(0.1f, MoveSpeed);
-			}
-		}
+	else if (InputManager::GetInstance().IsMouseHold(VK_LBUTTON) && !InputManager::GetInstance().IsKeyHold(VK_MENU))
+	{
+		// 1. 회전 로직 (Yaw): 마우스 좌우 이동에 따라 고개를 돌립니다.
+		FRotator EulerAngle = GetRelativeRotation();
+		EulerAngle.Yaw += (InputManager::GetInstance().MouseDelta.x * RotateSensitivity);
+		SetRelativeRotation(EulerAngle);
 
-		else if (InputManager::GetInstance().IsMouseHold(VK_MBUTTON))
-		{
-			FVector Position = GetRelativeLocation();
-			float PanSpeed = MoveSpeed * 0.01f;
-			FVector Delta = (SideDirection * (-InputManager::GetInstance().MouseDelta.x) +
-				UpDirection * InputManager::GetInstance().MouseDelta.y) * PanSpeed;
-			SetRelativeLocation(Position + Delta);
-		}
+		// 2. 이동 로직 (Walk): 마우스 상하 이동에 따라 높이(Z)를 유지하며 앞뒤로 걷습니다.
+		// 카메라가 현재 바라보는 방향(Direction)에서 수평 성분(X, Y)만 추출하여 전진 벡터를 만듭니다.
+		FVector HorizontalForward = FVector(Direction.x, Direction.y, 0.0f).Normalize();
 
-		else if (InputManager::GetInstance().IsMouseHold(VK_LBUTTON) && !InputManager::GetInstance().IsKeyHold(VK_MENU))
-		{
-			// 1. 회전 로직 (Yaw): 마우스 좌우 이동에 따라 고개를 돌립니다.
-			FRotator EulerAngle = GetRelativeRotation();
-			EulerAngle.Yaw += (InputManager::GetInstance().MouseDelta.x * RotateSensitivity);
-			SetRelativeRotation(EulerAngle);
+		// 마우스를 위로 밀면(-y) 앞으로, 아래로 당기면(+y) 뒤로 이동합니다.
+		float WalkDistance = -InputManager::GetInstance().MouseDelta.y * MoveSpeed * 0.01f;
 
-			// 2. 이동 로직 (Walk): 마우스 상하 이동에 따라 높이(Z)를 유지하며 앞뒤로 걷습니다.
-			// 카메라가 현재 바라보는 방향(Direction)에서 수평 성분(X, Y)만 추출하여 전진 벡터를 만듭니다.
-			FVector HorizontalForward = FVector(Direction.x, Direction.y, 0.0f).Normalize();
+		FVector Position = GetRelativeLocation();
+		Position = Position + (HorizontalForward * WalkDistance);
+		SetRelativeLocation(Position);
+	}
 
-			// 마우스를 위로 밀면(-y) 앞으로, 아래로 당기면(+y) 뒤로 이동합니다.
-			float WalkDistance = -InputManager::GetInstance().MouseDelta.y * MoveSpeed * 0.01f;
-
-			FVector Position = GetRelativeLocation();
-			Position = Position + (HorizontalForward * WalkDistance);
-			SetRelativeLocation(Position);
-		}
-
-		else if (InputManager::GetInstance().IsMouseHold(VK_LBUTTON) && InputManager::GetInstance().IsKeyHold(VK_MENU))
-		{
-			HandleOrbitRotate(deltaTime);
-		}
-		if (InputManager::GetInstance().IsKeyHold('F') && GetWorld().GetActiveScene()->IsCompSelected)
-		{
-			// TODO: 오브젝트 포커싱 재구현
-			// SetPosition(EditorInst->GetSelectedComponent()->GetRelativeLocation() - Direction * FocusLength);
-		}
+	else if (InputManager::GetInstance().IsMouseHold(VK_LBUTTON) && InputManager::GetInstance().IsKeyHold(VK_MENU))
+	{
+		HandleOrbitRotate(deltaTime);
+	}
+	if (InputManager::GetInstance().IsKeyHold('F') && GetWorld().GetActiveScene()->IsCompSelected)
+	{
+		// TODO: 오브젝트 포커싱 재구현
+		// SetPosition(EditorInst->GetSelectedComponent()->GetRelativeLocation() - Direction * FocusLength);
 	}
 }
 

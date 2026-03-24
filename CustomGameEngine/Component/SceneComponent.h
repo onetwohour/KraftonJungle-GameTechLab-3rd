@@ -9,7 +9,7 @@
 
 class USceneComponent : public UObject, public ISerializable
 {
-	DECLARE_RTTI(USceneComponent, UObject)
+	DECLARE_OBJECT(USceneComponent, UObject)
 public:
 	USceneComponent();
 	virtual ~USceneComponent() override;

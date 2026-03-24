@@ -245,13 +245,7 @@ GizmoControllerAxis UGizmoComponent::TryPick(Ray& ray)
 
 		if (bHit)
 		{
-			if (i == 0) return GizmoControllerAxis::X;
-			else if (i == 1) return GizmoControllerAxis::Y;
-			else if (i == 2) return GizmoControllerAxis::Z;
-			else if (i == 3) return GizmoControllerAxis::XY;
-			else if (i == 4) return GizmoControllerAxis::XZ;
-			else if (i == 5) return GizmoControllerAxis::YZ;
-			else if (i == 6) return GizmoControllerAxis::XYZ;
+			return handles[i]->AxisType;
 		}
 	}
 	return GizmoControllerAxis::None;

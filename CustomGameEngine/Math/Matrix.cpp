@@ -52,7 +52,7 @@ FMatrix FMatrix::RotationXMatrix(float InRoll)
 {
 	FMatrix Mat = IdentityMatrix();
 
-	float Rad = DegToRad(InRoll);
+	float Rad = MathHelper::DegToRad(InRoll);
 	float C = std::cos(Rad);
 	float S = std::sin(Rad);
 

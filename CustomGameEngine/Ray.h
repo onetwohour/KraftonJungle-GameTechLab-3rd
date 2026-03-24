@@ -3,8 +3,6 @@
 #include "Math/Vector.h"
 #include "Component/PrimitiveComponent.h"
 
-class CameraComponent;
-
 struct Ray
 {
 	FVector Origin;

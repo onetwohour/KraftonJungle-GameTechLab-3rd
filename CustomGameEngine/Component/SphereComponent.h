@@ -3,7 +3,7 @@
 
 class USphereComp : public UPrimitiveComponent
 {
-	DECLARE_RTTI(USphereComp, UPrimitiveComponent)
+	DECLARE_OBJECT(USphereComp, UPrimitiveComponent)
 public:
 	USphereComp();
 	virtual ~USphereComp() override;

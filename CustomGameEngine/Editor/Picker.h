@@ -15,7 +15,7 @@ enum class GizmoControllerAxis : int32;
 
 class UPicker : public UObject
 {
-	DECLARE_RTTI(UPicker, UObject)
+	DECLARE_OBJECT(UPicker, UObject)
 public:
 	UPicker();
 	virtual ~UPicker() override;

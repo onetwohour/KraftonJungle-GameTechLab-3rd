@@ -124,16 +124,7 @@ void GizmoRotationControlStrategy::UpdateRenderObjects()
 	for (size_t i = 0; i < Handles.size(); ++i)
 	{
 		Handles[i]->RenderObj->World = Handles[i]->LocalMatrix * Controller->GetRelativeMatrix();
-		Handles[i]->RenderObj->Color = (Controller->HoverAxis == static_cast<GizmoControllerAxis>(i + 1)) ? FColor::Yellow() : Handles[i]->Color;
-
-		if (Controller->bIsDragging())
-		{
-			Handles[i]->RenderObj->Color.a = 0.5f;
-		}
-		else
-		{
-			Handles[i]->RenderObj->Color.a = 1.0f;
-		}
+		Handles[i]->RenderObj->Color = (Controller->HoverAxis == Handles[i]->AxisType) ? FColor::Yellow() : Handles[i]->Color;
 	}
 }
 

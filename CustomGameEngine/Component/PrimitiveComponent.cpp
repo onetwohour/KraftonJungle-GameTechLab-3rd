@@ -116,10 +116,8 @@ void UPrimitiveComponent::UpdateRenderObjects()
 		renderObj->bIsDirty = false;
 		renderObj->World = GetRelativeMatrix();
 		renderObj->bIsSelected = bIsSelected;
-		renderObj->bIsVisible = this->bIsVisible;
+		renderObj->bIsVisible = bIsVisible;
 	}
-
-	//WorldBoundingBox = LocalBoundingBox.Transform(GetRelativeMatrix());
 }
 
 const TArray<RenderObject*>& UPrimitiveComponent::GetRenderObjects()

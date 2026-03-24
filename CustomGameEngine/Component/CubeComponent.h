@@ -4,7 +4,7 @@
 
 class UCubeComp : public UPrimitiveComponent
 {
-	DECLARE_RTTI(UCubeComp, UPrimitiveComponent)
+	DECLARE_OBJECT(UCubeComp, UPrimitiveComponent)
 public:
 	UCubeComp();
 	virtual ~UCubeComp() override;

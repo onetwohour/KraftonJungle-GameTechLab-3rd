@@ -29,17 +29,16 @@ private:
 
 	void CreateDefaultResources();
 
-	static LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
-
 	void EnsureUUIDTextBatch();
 	void UpdateUUIDTextBatch();
+
+	static LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
 
 private:
 	HWND HWnd = nullptr;
 	URenderer* Renderer = nullptr;
 	Editor* EditorInst = nullptr;
 	UPicker* Picker = nullptr;
-	TArray<std::function<void(int width, int height)>> OnResizeCallback;
 	UTextBatch* UUIDTextBatch = nullptr;
 	FViewport* Viewport = nullptr;
 	bool bWasShowingUUID = false;
