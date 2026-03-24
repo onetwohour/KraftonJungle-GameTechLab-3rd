@@ -7,7 +7,7 @@
 #include <d3d11.h>
 
 struct FMaterial;
-struct FDynamicFontAtlas;
+struct FFontAtlas;
 
 struct TextRenderObject : public RenderObject
 {
@@ -15,7 +15,7 @@ struct TextRenderObject : public RenderObject
 
     TArray<FVertexFont> Vertices;
     TArray<uint32> Indices;
-	FDynamicFontAtlas* FontAtlas = nullptr;
+	FFontAtlas* FontAtlas = nullptr;
     
     static constexpr UINT MaxQuads = 16384;
     static constexpr UINT MaxVertices = MaxQuads * 4;

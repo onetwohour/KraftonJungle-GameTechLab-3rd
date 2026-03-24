@@ -1,37 +1,25 @@
-﻿#pragma once
+#pragma once
 #include "EngineTypes.h"
 #include "TextTypes.h"
-#include <d3d11.h>
 #include "ImGui/imstb_truetype.h"
+#include "FontAtlas.h"
 
-struct FDynamicFontAtlas
+struct FDynamicFontAtlas : public FFontAtlas
 {
     bool Initialize(
         ID3D11Device* device,
-		ID3D11DeviceContext* context,
+        ID3D11DeviceContext* context,
         const wchar_t* ttfPath,
         float pixelHeight,
         int atlasWidth = 1024,
         int atlasHeight = 1024);
 
     bool EnsureGlyph(uint32 codepoint);
-    void EnsureTextUTF8(const FString& text);
-
-    const FGlyphMap& GetGlyphMap() const { return GlyphMap; }
-    ID3D11ShaderResourceView* GetSRV() const { return AtlasSRV.Get(); }
-    ID3D11SamplerState* GetSampler() const { return Sampler; }
+    virtual void EnsureTextUTF8(const FString& text) override;
 
     bool RasterizeGlyph(uint32 codepoint, FAtlasRegion& outRegion, TArray<uint8_t>& outBitmap, int& outW, int& outH);
     bool AllocateRect(int w, int h, int& outX, int& outY);
     void UploadRect(int x, int y, int w, int h);
-
-	ID3D11DeviceContext* Context = nullptr;
-
-    TComPtr<ID3D11Texture2D> AtlasTexture;
-    TComPtr<ID3D11ShaderResourceView> AtlasSRV;
-	ID3D11SamplerState* Sampler = nullptr; // Sampler는 여러 종류를 만들어 놓고 사용하기 때문에 포인터로 관리
-
-    FGlyphMap GlyphMap;
 
     stbtt_fontinfo FontInfo = {};
     TArray<unsigned char> FontFileData;

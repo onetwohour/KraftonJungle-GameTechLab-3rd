@@ -2,7 +2,7 @@
 #include "Renderer/Geometry.h"
 #include "Renderer/Material.h"
 #include "Math/MathHelper.h"
-#include "DynamicFontAtlas.h"
+#include "FontAtlas.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>

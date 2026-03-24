@@ -98,7 +98,7 @@ bool FDynamicFontAtlas::Initialize(
     srvDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
     srvDesc.Texture2D.MipLevels = 1;
 
-    hr = device->CreateShaderResourceView(AtlasTexture.Get(), &srvDesc, AtlasSRV.GetAddressOf());
+    hr = device->CreateShaderResourceView(AtlasTexture.Get(), &srvDesc, SRV.GetAddressOf());
     if (FAILED(hr))
         return false;
 

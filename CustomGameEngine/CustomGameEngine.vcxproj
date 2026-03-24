@@ -163,6 +163,7 @@
     <ClInclude Include="Editor\Picker.h" />
     <ClInclude Include="EngineApp.h" />
     <ClInclude Include="MulticastDelegate.h" />
+    <ClInclude Include="Renderer\FontAtlas.h" />
     <ClInclude Include="Renderer\LineRenderObject.h" />
     <ClInclude Include="Math\Color.h" />
     <ClInclude Include="fifo_map.hpp" />
@@ -184,8 +185,10 @@
     <ClInclude Include="Renderer\RenderObject.h" />
     <ClInclude Include="Math\Rotator.h" />
     <ClInclude Include="Renderer\RenderState.h" />
+    <ClInclude Include="Renderer\StaticFontAtlas.h" />
     <ClInclude Include="Renderer\SubUV.h" />
     <ClInclude Include="Renderer\TextRenderObject.h" />
+    <ClInclude Include="Renderer\TextureAtlas.h" />
     <ClInclude Include="Serializable.h" />
     <ClInclude Include="Logger.h" />
     <ClInclude Include="SerializeHelper.h" />
@@ -254,6 +257,7 @@
     <ClCompile Include="Renderer\Level.cpp" />
     <ClCompile Include="Renderer\Renderer.cpp" />
     <ClCompile Include="Renderer\RenderObject.cpp" />
+    <ClCompile Include="Renderer\StaticFontAtlas.cpp" />
     <ClCompile Include="Renderer\TextRenderObject.cpp" />
     <ClCompile Include="ResourceManager.cpp" />
     <ClCompile Include="Math\Rotator.cpp" />

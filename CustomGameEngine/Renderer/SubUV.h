@@ -1,17 +1,13 @@
-﻿#pragma once
+#pragma once
 #include "ConstantBuffer.h"
-#include <d3d11.h>
+#include "TextureAtlas.h"
 
-struct FSubUV
+struct FSubUV : public FTextureAtlas
 {
     FConstantBuffer* CB = nullptr;
-    TComPtr<ID3D11ShaderResourceView> SRV = nullptr;
-    ID3D11SamplerState* Sampler = nullptr;
     int Columns = 1;
     int Rows = 1;
     int CurrentFrame = 0;
-    int TextureWidth = 0;
-    int TextureHeight = 0;
 
     void Bind(ID3D11DeviceContext* Context)
     {
