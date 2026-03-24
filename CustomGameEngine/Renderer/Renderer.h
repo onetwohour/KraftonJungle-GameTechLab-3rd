@@ -38,7 +38,6 @@ public:
 
 	TComPtr<ID3D11DepthStencilState> DepthStencilState = nullptr;
 	TComPtr<ID3D11DepthStencilState> DepthStencilStateNoWrite = nullptr;
-	TComPtr<ID3D11DepthStencilState> DepthStencilStateNoDepth = nullptr;
 
 	TComPtr<ID3D11ShaderResourceView> FontAtlasSRV = nullptr;
 	TComPtr<ID3D11SamplerState> SamplerState = nullptr;

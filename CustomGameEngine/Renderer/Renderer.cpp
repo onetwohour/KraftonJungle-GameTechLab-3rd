@@ -128,7 +128,6 @@ void URenderer::CreateRasterizerState() {
 	
 	// Solid Mode
 	rasterizerdesc.FillMode = D3D11_FILL_SOLID;
-
 	rasterizerdesc.CullMode = D3D11_CULL_BACK;
 	Device->CreateRasterizerState(&rasterizerdesc, RasterizerState.GetAddressOf());
 
@@ -137,10 +136,6 @@ void URenderer::CreateRasterizerState() {
 
 	// Wireframe Mode
 	rasterizerdesc.FillMode = D3D11_FILL_WIREFRAME;
-
-	rasterizerdesc.CullMode = D3D11_CULL_BACK;
-	Device->CreateRasterizerState(&rasterizerdesc, RasterizerStateWireframe.GetAddressOf());
-
 	rasterizerdesc.CullMode = D3D11_CULL_NONE;
 	Device->CreateRasterizerState(&rasterizerdesc, RasterizerStateWireframeNoCull.GetAddressOf());
 }
@@ -162,15 +157,11 @@ void URenderer::CreateDepthStencilState() {
 	depthStencilDesc.DepthEnable = TRUE;
 	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
 	Device->CreateDepthStencilState(&depthStencilDesc, DepthStencilStateNoWrite.GetAddressOf());
-
-	depthStencilDesc.DepthEnable = FALSE;
-	Device->CreateDepthStencilState(&depthStencilDesc, DepthStencilStateNoDepth.GetAddressOf());
 }
 
 void URenderer::ReleaseDepthStencilState() {
 	DepthStencilState.Reset();
 	DepthStencilStateNoWrite.Reset();
-	DepthStencilStateNoDepth.Reset();
 }
 
 void URenderer::ReleaseBlendState()
@@ -189,7 +180,6 @@ void URenderer::Release() {
 	ReleaseFrameBuffer();
 	ReleaseDeviceAndSwapChain();
 	ReleaseConstantBuffer();
-
 }
 
 void URenderer::SwapBuffer() { SwapChain->Present(0, 0); }
@@ -220,7 +210,6 @@ void URenderer::OnResize(int32 Width, int32 Height)
 void URenderer::Prepare() {
 	DeviceContext->ClearRenderTargetView(FrameBufferRTV.Get(), ClearColor);
 	DeviceContext->ClearDepthStencilView(DepthStencilView.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 0.0f, 0);
-	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	DeviceContext->RSSetViewports(1, &ViewportInfo);
 	DeviceContext->RSSetState(RasterizerState.Get());
 	DeviceContext->OMSetRenderTargets(1, FrameBufferRTV.GetAddressOf(), DepthStencilView.Get());
@@ -305,7 +294,7 @@ void URenderer::Render()
 		{
 			NoDepthRenderObjects.push_back(RenderObj);
 		}
-		else if (RenderObj->bIsSelected)
+		else if (RenderObj->bIsSelected) // TODO: 선택 효과 변경되면 이 부분도 수정 필요
 		{
 			TransparentObjects.push_back(RenderObj);
 		}
@@ -315,23 +304,20 @@ void URenderer::Render()
 		}
 	}
 
-	if (ViewMode == EViewMode::Wireframe) DeviceContext->RSSetState(RasterizerStateWireframe.Get());
+	if (ViewMode == EViewMode::Wireframe) DeviceContext->RSSetState(RasterizerStateWireframeNoCull.Get());
 	else DeviceContext->RSSetState(RasterizerState.Get());
 
 	FObjectConstant ObjectConst;
 	float blendFactor[4] = { 0, 0, 0, 0 };
 
-	// Opaque Objects Rendering: Depth Write ON, Blending OFF
 	DeviceContext->OMSetDepthStencilState(DepthStencilState.Get(), 0);
-	DeviceContext->OMSetBlendState(BlendState.Get(), blendFactor, 0xffffffff); // HACK: line rendering을 위해 블렌드 스테이트는 켜둔 상태로 유지
+	DeviceContext->OMSetBlendState(BlendState.Get(), blendFactor, 0xffffffff);
 
 	for (RenderObject* RenderObj : OpaqueObjects)
 	{
 		if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
 		ObjectConst.World = RenderObj->World;
 		ObjectConst.Color = RenderObj->Color;
-		ObjectConst.Color.a = 1.0f;  // 반투명도 설정
-		ObjectConst.bIsSelected = 0;
 		ObjectConst.ViewMode = (uint32)ViewModeIndex;
 		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
 		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
@@ -346,8 +332,6 @@ void URenderer::Render()
 		if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
 		ObjectConst.World = RenderObj->World;
 		ObjectConst.Color = RenderObj->Color;
-		ObjectConst.Color.a = 1.0f;
-		ObjectConst.bIsSelected = 1;
 		ObjectConst.ViewMode = (uint32)ViewModeIndex;
 		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
 		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
@@ -365,14 +349,10 @@ void URenderer::Render()
 		if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
 		ObjectConst.World = RenderObj->World;
 		ObjectConst.Color = RenderObj->Color;
-		ObjectConst.Color.a = 1.0f;
-		ObjectConst.bIsSelected = 0; // 기즈모는 투명화 효과를 받지 않아야 함
 		ObjectConst.ViewMode = (uint32)EViewMode::Unlit;
 		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
 		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
 	}
-
-	DeviceContext->RSSetState(RasterizerState.Get());
 }
 
 void URenderer::RenderGrid()
@@ -424,12 +404,7 @@ void URenderer::RenderGrid()
 
 	// 4. 드로우 콜 (정점 6개 = 거대한 사각형 1개)
 	DeviceContext->Draw(6, 0);
-
-	DeviceContext->IASetInputLayout(nullptr);
-	stride = 0;
-	offset = 0;
-	nullBuffer = nullptr;
-	DeviceContext->IASetVertexBuffers(0, 1, &nullBuffer, &stride, &offset);
+	UEngineStatics::TotalDrawCalls++;
 }
 
 void URenderer::ApplyConfig(const EditorConfig& config)
