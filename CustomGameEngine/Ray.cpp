@@ -56,6 +56,9 @@ bool Ray::IntersectsPlane(const FVector& PlanePoint, const FVector& PlaneNormal,
 
 bool Ray::Intersects(UPrimitiveComponent* Comp, float& OutDistance)
 {
+	if (Comp->GetGeometry() == nullptr)
+		return false;
+
 	bool bHit = false;
 	float ClosestT = FLT_MAX;
 

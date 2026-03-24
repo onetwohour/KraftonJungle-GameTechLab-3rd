@@ -1,4 +1,5 @@
 ﻿#include "TextBatchComponent.h"
+#include "TextComponent.h"
 #include "Component/CameraComponent.h"
 #include "Renderer/TextRenderObject.h"
 #include "Renderer/Renderer.h"
@@ -11,14 +12,13 @@ REGISTER_CLASS(UTextBatch)
 UTextBatch::UTextBatch()
 {
     type = EPrimitiveType::Text;
-    Name = FName("Text");
+    Name = FName("TextBatch");
 }
 
 UTextBatch::~UTextBatch() {}
 
 void UTextBatch::Update(float deltaTime)
 {
-    // TODO: Configuration 전역 접근 가능하게 변경 후 수정
     const bool bShowUUID = URenderer::GetRenderState().bShowUUID;
     const bool bShowText = URenderer::GetRenderState().bShowText;
 
@@ -41,37 +41,52 @@ void UTextBatch::Update(float deltaTime)
         MarkRenderStateDirty();
 		bPrevShowUUID = bShowUUID;
 		bPrevShowText = bShowText;
+
+        for (auto& [font, group] : FontMap)
+        {
+            for (FTextEntry& Entry : group.Entries)
+            {
+                if (Entry.bUUID)
+                    Entry.bVisible = bShowUUID;
+                else
+                    Entry.bVisible = bShowText;
+			}
+		}
+
         return;
     }
 
     GetWorld().bTextLabelDirty = false;
     Clear();
 
-	// TODO: 직접 scene을 순회하지 말고, 텍스트 레이블이 필요한 컴포넌트에서 직접 TextBatch에 등록하는 방식으로 변경
     if (UScene* activeScene = GetWorld().GetActiveScene())
     {
         for (USceneComponent* s : activeScene->SceneComponents)
         {
             if (!s) continue;
+
+            UTextComponent* text = Cast<UTextComponent>(s);
+            if (text && text->bIsVisible)
+            {
+                Submit(L"ChosunCentennial_ttf.ttf",
+                    text->GetText(), FColor::White(), 0.8f,
+                    text->GetRelativeLocation(),
+                    text->GetRelativeRotation(),
+                    text->GetRelativeScale3D(),
+                    false);
+                continue;
+            }
+
 			UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(s);
 			if (!primitive || !primitive->bIsVisible) continue;
 
-            // UUID 디버그 텍스트와, 일반 텍스트 분리 필요
-            FString displayText;
-            if (bShowText && !primitive->GetText().empty())
-                displayText = primitive->GetText();
-            if (bShowUUID)
-            {
-                if (!displayText.empty())
-                    displayText += "\n";
-				displayText += "UUID: " + std::to_string(primitive->UUID);
-            }
-            if (!displayText.empty())
-            {
-				FVector position = primitive->GetRelativeLocation();
-				position.z = primitive->ComputeWorldBoundingBox().MaxZ;
-                Submit(displayText, FColor::White(), 0.8f, position + FVector(0, 0, 1.5f), FRotator(), FVector::One());
-			}
+			FVector position = primitive->GetRelativeLocation();
+			position.z = primitive->ComputeWorldBoundingBox().MaxZ;
+            Submit(L"ChosunCentennial_ttf.png",
+                "UUID: " + std::to_string(primitive->UUID), FColor::White(), 0.8f,
+                position + FVector(0, 0, 1.5f),
+                FRotator(), FVector::One(),
+                true);
         }
 	}
 
@@ -81,8 +96,10 @@ void UTextBatch::Update(float deltaTime)
     MarkRenderStateDirty();
 }
 
-void UTextBatch::Submit(const FString& Text, const FColor& Color, float Height, FVector Position, FRotator Rotation, FVector Scale)
+void UTextBatch::Submit(const FWString& Font, const FString& Text, const FColor& Color, float Height, FVector Position, FRotator Rotation, FVector Scale, bool bUUID)
 {
+	TArray<FTextEntry>& Entries = FontMap[Font].Entries;
+
     FTextEntry entry;
     entry.Text = Text;
     entry.Position = Position;
@@ -90,77 +107,70 @@ void UTextBatch::Submit(const FString& Text, const FColor& Color, float Height, 
     entry.Rotation = Rotation;
     entry.Color = Color;
     entry.Height = Height;
+	entry.bUUID = bUUID;
 
     Entries.push_back(entry);
-    bEntriesDirty = true;
+    
+    FontMap[Font].bIsDirty = true;
 }
 
 void UTextBatch::Clear()
 {
-    if (Entries.empty())
+    if (FontMap.empty())
         return;
 
-    Entries.clear();
+    for (auto& [font, group] : FontMap)
+    {
+        group.Entries.clear();
+    }
     bEntriesDirty = true;
 }
 
 void UTextBatch::CreateRenderObjects()
 {
-    URenderer* Renderer = GetWorld().GetRenderer();
-    if (!Renderer)
-        return;
-
     ResourceManager* RM = ResourceManager::GetInstance();
-    TextRenderObject* textRenderObj = new TextRenderObject();
-	textRenderObj->Geometry = &RM->GetGeometry("TextBatch");
-	textRenderObj->Material = &RM->GetMaterial(L"Shader/ShaderFont.hlsl");
-	if (bUseStaticAtlas)
-		textRenderObj->FontAtlas = &RM->GetStaticFontAtlas(L"ChosunCentennial_ttf.png");
-	else
-		textRenderObj->FontAtlas = &RM->GetDynamicFontAtlas(L"ChosunCentennial_ttf.ttf");
-    textRenderObj->ShowFlag = EShowFlag::StaticMesh;
-	textRenderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
-    textRenderObj->bDepthEnabled = false;
-    textRenderObj->Color = FColor::White();
 
-    RenderObjs.push_back(textRenderObj);
+    TextRenderObject* dynamicTextRenderObj = new TextRenderObject();
+	dynamicTextRenderObj->Geometry = &RM->GetGeometry("TextBatch");
+	dynamicTextRenderObj->Material = &RM->GetMaterial(L"Shader/ShaderFontFixed.hlsl");
+	dynamicTextRenderObj->FontAtlas = &RM->GetDynamicFontAtlas(L"Pretendard-Medium.ttf");
+    dynamicTextRenderObj->ShowFlag = EShowFlag::StaticMesh;
+	dynamicTextRenderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+    dynamicTextRenderObj->bDepthEnabled = true;
+    dynamicTextRenderObj->Color = FColor::White();
 
-    bEntriesDirty = true;
-    bHasCachedCameraBasis = false;
+	TextRenderObject* staticTextRenderObj = new TextRenderObject();
+	staticTextRenderObj->Geometry = &RM->GetGeometry("TextBatch");
+	staticTextRenderObj->Material = &RM->GetMaterial(L"Shader/ShaderFont.hlsl");
+	staticTextRenderObj->FontAtlas = &RM->GetStaticFontAtlas(L"ChosunCentennial_ttf.png");
+	staticTextRenderObj->ShowFlag = EShowFlag::StaticMesh;
+	staticTextRenderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+	staticTextRenderObj->bDepthEnabled = false;
+	staticTextRenderObj->Color = FColor::White();
 
-    UpdateRenderObjects();
+    RenderObjs.push_back(dynamicTextRenderObj);
+	RenderObjs.push_back(staticTextRenderObj);
+
+	FFontGroup& dynamicFontGroup = FontMap[L"ChosunCentennial_ttf.ttf"];
+	FFontGroup& staticFontGroup = FontMap[L"ChosunCentennial_ttf.png"];
+	dynamicFontGroup.RenderObject = dynamicTextRenderObj;
+	staticFontGroup.RenderObject = staticTextRenderObj;
 }
 
 void UTextBatch::UpdateRenderObjects()
 {
-    if (RenderObjs.empty() || !RenderObjs[0])
-        return;
+    if (FontMap.empty()) return;
 
-    auto* TextObj = dynamic_cast<TextRenderObject*>(RenderObjs[0]);
-    if (!TextObj)
-        return;
-
-    UCameraComponent* Camera = UCameraComponent::GetMainCamera();
-    if (!Camera)
-        return;
-
-    URenderer* Renderer = GetWorld().GetRenderer();
-    if (!Renderer)
-        return;
-
-    if (bEntriesDirty)
+    for (auto& [font, group] : FontMap)
     {
-        for (const FTextEntry& Entry : Entries)
+        if (group.RenderObject == nullptr)
+            continue;
+
+        for (FTextEntry& Entry : group.Entries)
         {
-            TextObj->FontAtlas->EnsureTextUTF8(Entry.Text);
-        }
-    }
+            group.RenderObject->FontAtlas->EnsureTextUTF8(Entry.Text);
+		}
 
-    if (bEntriesDirty)
-    {
-        TextObj->BuildFromEntries(Entries);
-
-        bHasCachedCameraBasis = true;
-        bEntriesDirty = false;
+        group.RenderObject->BuildFromEntries(group.Entries);
     }
 }

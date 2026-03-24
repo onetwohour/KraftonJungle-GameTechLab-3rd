@@ -37,6 +37,7 @@ void UPrimitiveComponent::SetRelativeRotation(const FRotator& newRotation)
 {
 	USceneComponent::SetRelativeRotation(newRotation);
 	MarkRenderStateDirty();
+	GetWorld().bTextLabelDirty = true;
 }
 
 void UPrimitiveComponent::SetRelativeScale3D(const FVector& newScale)
@@ -50,11 +51,6 @@ void UPrimitiveComponent::SetRelativeQuaternion(FQuat newQuat)
 {
 	USceneComponent::SetRelativeQuaternion(newQuat);
 	MarkRenderStateDirty();
-}
-
-void UPrimitiveComponent::SetText(const FString& InText)
-{
-	Text = InText;
 	GetWorld().bTextLabelDirty = true;
 }
 
@@ -160,6 +156,8 @@ void UPrimitiveComponent::ResolveRenderStateDirty()
 			renderObj->bIsDirty = false;
 	}
 }
+
+static char TextBuffer[256];
 
 json::JSON UPrimitiveComponent::Serialize()
 {

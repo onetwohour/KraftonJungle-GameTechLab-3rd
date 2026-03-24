@@ -67,7 +67,7 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		frameMilliseconds);
 	ImGui::Separator();
 
-	ImGui::Combo("Primitive", (int*)&primitiveType, "Sphere\0Cube\0Triangle\0Plane\0ParticleSubUV\0");
+	ImGui::Combo("Primitive", (int*)&primitiveType, "Sphere\0Cube\0Triangle\0Plane\0Text\0ParticleSubUV\0");
 
 	if (ImGui::Button("Spawn"))
 	{

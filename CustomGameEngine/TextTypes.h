@@ -10,6 +10,8 @@ struct FTextEntry
 	FRotator Rotation;
     FColor Color = FColor(1, 1, 1, 1);
     float Height = 0.35f;
+    bool bUUID = false;
+    bool bVisible = true;
 };
 
 struct FAtlasRegion

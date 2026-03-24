@@ -92,12 +92,6 @@ void EditorPropertyPanel::Draw(USceneComponent* selectedComponent, const TArray<
 
         if (selectedComponent)
         {
-            if (selectedComponent->IsA(UPrimitiveComponent::GetClass()))
-            {
-                UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(selectedComponent);
-                strncpy_s(TextBuffer, primitive->GetText().c_str(), sizeof(TextBuffer));
-            }
-
             if (selectedComponent->IsA(UParticleSubUVComp::GetClass()))
             {
                 UParticleSubUVComp* particle = Cast<UParticleSubUVComp>(selectedComponent);
@@ -123,16 +117,6 @@ void EditorPropertyPanel::Draw(USceneComponent* selectedComponent, const TArray<
         else
         {
             selectedComponent->DrawProperties();
-        }
-
-        if (selectedComponent->IsA(UPrimitiveComponent::GetClass()))
-        {
-            UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(selectedComponent);
-
-            if (ImGui::InputText("Text##Primitive", TextBuffer, sizeof(TextBuffer)))
-            {
-                primitive->SetText(TextBuffer);
-            }
         }
 
         if (selectedComponent->IsA(UParticleSubUVComp::GetClass()))
