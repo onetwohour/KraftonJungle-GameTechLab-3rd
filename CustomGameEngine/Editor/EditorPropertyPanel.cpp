@@ -5,6 +5,26 @@
 #include "Component/SceneComponent.h"
 #include "Component/ParticleSubUVComponent.h"
 #include "World.h"
+#include <windows.h>
+#include <commdlg.h>
+
+bool OpenImageFileDialog(wchar_t* outPath, DWORD outPathCount)
+{
+    OPENFILENAMEW ofn = {};
+    outPath[0] = L'\0';
+
+    ofn.lStructSize = sizeof(ofn);
+    ofn.hwndOwner = nullptr;
+    ofn.lpstrFile = outPath;
+    ofn.nMaxFile = outPathCount;
+    ofn.lpstrFilter =
+        L"Image Files\0*.png;*.jpg;*.jpeg;\0"
+        L"All Files\0*.*\0";
+    ofn.nFilterIndex = 1;
+    ofn.Flags = OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST;
+
+    return GetOpenFileNameW(&ofn) == TRUE;
+}
 
 EditorPropertyPanel::EditorPropertyPanel(Editor* parent) : editor(parent)
 {
@@ -120,18 +140,16 @@ void EditorPropertyPanel::Draw(USceneComponent* selectedComponent, const TArray<
         {
             UParticleSubUVComp* particle = Cast<UParticleSubUVComp>(selectedComponent);
 
-            if (ImGui::InputText("Image Path##Particle", ImagePathBuffer, sizeof(ImagePathBuffer),
-                ImGuiInputTextFlags_EnterReturnsTrue))
+            if (ImGui::Button("Select Image##Particle", { 100, 30 }))
             {
-                wchar_t WBuffer[1000] = {};
-                size_t convertedChars = 0;
-                mbstowcs_s(&convertedChars, WBuffer, _countof(WBuffer), ImagePathBuffer, _TRUNCATE);
+                wchar_t selectedPath[1000] = {};
 
-                if (GetFileAttributesW(WBuffer) != INVALID_FILE_ATTRIBUTES)
+                if (OpenImageFileDialog(selectedPath, _countof(selectedPath)))
                 {
-                    particle->SetTexture(WBuffer);
+                    particle->SetTexture(selectedPath);
                 }
             }
+            ImGui::SameLine();
         }
 
         if (ImGui::Button("Delete##Component", { 100, 30 }))
