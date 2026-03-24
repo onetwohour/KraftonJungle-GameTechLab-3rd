@@ -260,8 +260,9 @@ void EngineApp::CreateDefaultResources()
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/Grid.hlsl", L"Shader/Grid.hlsl", Renderer->Device.Get(), nullptr, 0);
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderLine.hlsl", L"Shader/ShaderLine.hlsl", Renderer->Device.Get(), LineLayout, ARRAYSIZE(LineLayout));
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderFont.hlsl", L"Shader/ShaderFont.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
+	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderFontFixed.hlsl", L"Shader/ShaderFontFixed.hlsl", Renderer->Device.Get(), FontLayout, ARRAYSIZE(FontLayout));
 	ResourceManager::GetInstance()->CreateMaterial(L"Shader/ShaderSubUV.hlsl", L"Shader/ShaderSubUV.hlsl", Renderer->Device.Get(), SubUVLayout, ARRAYSIZE(SubUVLayout));
-	ResourceManager::GetInstance()->CreateDynamicFontAtlas(L"ChosunCentennial_ttf.ttf", Renderer->Device.Get(), Renderer->DeviceContext.Get());
+	ResourceManager::GetInstance()->CreateDynamicFontAtlas(L"Pretendard-Medium.ttf", Renderer->Device.Get(), Renderer->DeviceContext.Get());
 	ResourceManager::GetInstance()->CreateStaticFontAtlas(L"ChosunCentennial_ttf.png", Renderer->Device.Get(), Renderer->DeviceContext.Get());
 	ResourceManager::GetInstance()->AddCubeMesh(Renderer->Device.Get());
 	ResourceManager::GetInstance()->AddSphereMesh(Renderer->Device.Get());

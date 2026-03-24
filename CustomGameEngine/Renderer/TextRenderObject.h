@@ -27,6 +27,7 @@ struct TextRenderObject : public RenderObject
     virtual bool Render(ID3D11DeviceContext* Context) override;
     void AppendText(const FTextEntry& Entry);
     void AppendGlyphQuad(
-        const FVector& Anchor, float Width, float Height, float rOffset, float uOffset,
+        const FVector& Anchor, const FVector& Right, const FVector& Up,
+        float Width, float Height, float rOffset, float uOffset,
         float U0, float V0, float U1, float V1);
 };

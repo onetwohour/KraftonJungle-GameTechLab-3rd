@@ -70,7 +70,7 @@ void UTextBatch::Update(float deltaTime)
             {
 				FVector position = primitive->GetRelativeLocation();
 				position.z = primitive->ComputeWorldBoundingBox().MaxZ;
-                Submit(displayText, FColor::White(), 0.8f, position + FVector(0, 0, 1.5f), FRotator(), FVector::One());
+                Submit(displayText, FColor::White(), 0.8f, position + FVector(0, 0, 1.5f), s->GetRelativeRotation(), FVector::One());
 			}
         }
 	}
@@ -113,11 +113,11 @@ void UTextBatch::CreateRenderObjects()
     ResourceManager* RM = ResourceManager::GetInstance();
     TextRenderObject* textRenderObj = new TextRenderObject();
 	textRenderObj->Geometry = &RM->GetGeometry("TextBatch");
-	textRenderObj->Material = &RM->GetMaterial(L"Shader/ShaderFont.hlsl");
+	textRenderObj->Material = &RM->GetMaterial(L"Shader/ShaderFontFixed.hlsl");
 	if (bUseStaticAtlas)
 		textRenderObj->FontAtlas = &RM->GetStaticFontAtlas(L"ChosunCentennial_ttf.png");
 	else
-		textRenderObj->FontAtlas = &RM->GetDynamicFontAtlas(L"ChosunCentennial_ttf.ttf");
+		textRenderObj->FontAtlas = &RM->GetDynamicFontAtlas(L"Pretendard-Medium.ttf");
     textRenderObj->ShowFlag = EShowFlag::StaticMesh;
 	textRenderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
     textRenderObj->bDepthEnabled = false;
