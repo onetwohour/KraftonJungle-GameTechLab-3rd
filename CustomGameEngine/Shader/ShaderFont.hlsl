@@ -41,11 +41,11 @@ PSInput mainVS(VSInput input)
     output.Position = mul(float4(worldPos, 1.0f), mul(View, Projection));
     output.TexCoord = input.TexCoord;
     return output;
-}
+};
 
 float4 mainPS(PSInput input) : SV_TARGET
 {
     float alpha = FontAtlas.Sample(FontSampler, input.TexCoord).r;
     clip(alpha - 0.05f);
     return float4(Color.rgb, alpha * Color.a);
-}
+};
