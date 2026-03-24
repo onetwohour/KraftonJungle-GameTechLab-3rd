@@ -197,8 +197,6 @@ bool EngineApp::Initialize(HINSTANCE hInstance)
 	GetWorld().AddPermanentSceneComponent<UTextBatch>();
 
 	EditorInst->LoadConfig();
-
-	EditorInst->GetConfig()->bShowText = true;
 	EditorInst->GetConfig()->bShowUUID = false;
 
 	FViewport::OnResizeDelegate.Broadcast(Viewport->Width, Viewport->Height);
