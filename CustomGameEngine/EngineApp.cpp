@@ -209,10 +209,6 @@ void EngineApp::Run()
 	Timer* globalTimer = TimerManager::GetInstance().GetGlobalTimer();
 	globalTimer->Reset();
 
-	// Renderer.cpp의 Create 함수로 옮김
-	//ResourceManager* RM = ResourceManager::GetInstance();
-	//FMaterial& gridMaterial = RM->GetMaterial(L"Shader/ShaderInfiniteGrid.hlsl");
-
 	bool bIsExit = false;
 	while (bIsExit == false)
 	{

@@ -69,7 +69,8 @@ void UPrimitiveComponent::OnComponentAdded()
 void UPrimitiveComponent::Update(float DeltaTime)
 {
 	if (!this->bIsVisible) return;
-	
+	if (!IsSelected()) return;
+
 	UpdateRenderObjects();
 
 	TArray<uint32> Indices = {
