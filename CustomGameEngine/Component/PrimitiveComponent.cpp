@@ -79,6 +79,7 @@ void UPrimitiveComponent::Update(float DeltaTime)
 		0,4, 1,5, 2,6, 3,7  // 기둥
 	};
 
+	// TODO: Sphere는 예외적으로 처리
 	if (type == EPrimitiveType::Sphere)
 	{
 		WorldBoundingBox = LocalBoundingBox.EllipsoidTransform(GetRelativeMatrix());

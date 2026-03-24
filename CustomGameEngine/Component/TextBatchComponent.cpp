@@ -16,6 +16,71 @@ UTextBatch::UTextBatch()
 
 UTextBatch::~UTextBatch() {}
 
+void UTextBatch::Update(float deltaTime)
+{
+    // TODO: Configuration 전역 접근 가능하게 변경 후 수정
+    const bool bShowUUID = URenderer::GetRenderState().bShowUUID;
+    const bool bShowText = URenderer::GetRenderState().bShowText;
+
+    if (!bShowUUID && !bShowText)
+    {
+        if (bWasShowingUUID)
+        {
+            Clear();
+            bWasShowingUUID = false;
+			GetWorld().bTextLabelDirty = true;
+        }
+        MarkRenderStateDirty();
+        return;
+	}
+
+	const bool bShowFlagsChanged = (bPrevShowUUID != bShowUUID) || (bPrevShowText != bShowText);
+
+    if (!GetWorld().bTextLabelDirty && !bShowFlagsChanged && bWasShowingUUID)
+    {
+        MarkRenderStateDirty();
+		bPrevShowUUID = bShowUUID;
+		bPrevShowText = bShowText;
+        return;
+    }
+
+    GetWorld().bTextLabelDirty = false;
+    Clear();
+
+	// TODO: 직접 scene을 순회하지 말고, 텍스트 레이블이 필요한 컴포넌트에서 직접 TextBatch에 등록하는 방식으로 변경
+    if (UScene* activeScene = GetWorld().GetActiveScene())
+    {
+        for (USceneComponent* s : activeScene->SceneComponents)
+        {
+            if (!s) continue;
+			UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(s);
+			if (!primitive || !primitive->bIsVisible) continue;
+
+            // UUID 디버그 텍스트와, 일반 텍스트 분리 필요
+            FString displayText;
+            if (bShowText && !primitive->GetText().empty())
+                displayText = primitive->GetText();
+            if (bShowUUID)
+            {
+                if (!displayText.empty())
+                    displayText += "\n";
+				displayText += "UUID: " + std::to_string(primitive->UUID);
+            }
+            if (!displayText.empty())
+            {
+				FVector position = primitive->GetRelativeLocation();
+				position.z = primitive->GetBoundingBox().MaxZ;
+                Submit(displayText, FColor::White(), 0.8f, position + FVector(0, 0, 1.5f), FRotator(), FVector::One());
+			}
+        }
+	}
+
+    bWasShowingUUID = true;
+    bPrevShowUUID = bShowUUID;
+    bPrevShowText = bShowText;
+    MarkRenderStateDirty();
+}
+
 void UTextBatch::Submit(const FString& Text, const FColor& Color, float Height, FVector Position, FRotator Rotation, FVector Scale)
 {
     FTextEntry entry;
@@ -64,15 +129,6 @@ void UTextBatch::CreateRenderObjects()
 }
 
 void UTextBatch::UpdateRenderObjects()
-{
-    if (RenderObjs.empty() || !RenderObjs[0])
-        return;
-
-    RenderObjs[0]->World = GetRelativeMatrix();
-    RenderObjs[0]->bIsSelected = bIsSelected;
-}
-
-void UTextBatch::PrepareForRender()
 {
     if (RenderObjs.empty() || !RenderObjs[0])
         return;

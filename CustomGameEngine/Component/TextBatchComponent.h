@@ -11,18 +11,22 @@ public:
     UTextBatch();
     ~UTextBatch();
 
+    void Update(float deltaTime) override;
     void Submit(const FString& Text, const FColor& Color, float Height,
         FVector Position = FVector::Zero(),
         FRotator Rotation = FRotator(),
         FVector Scale = FVector::One());
     void Clear();
-    void PrepareForRender();
 
     virtual void CreateRenderObjects() override;
+    virtual void UpdateRenderObjects() override;
 
 private:
-    virtual void UpdateRenderObjects() override;
     TArray<FTextEntry> Entries;
     bool bEntriesDirty = true;
     bool bHasCachedCameraBasis = false;
+
+    bool bPrevShowUUID = false;
+    bool bPrevShowText = false;
+    bool bWasShowingUUID = false;
 };

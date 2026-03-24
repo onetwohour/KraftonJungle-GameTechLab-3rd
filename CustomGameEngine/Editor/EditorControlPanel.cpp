@@ -151,21 +151,21 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 
 	if (ImGui::CollapsingHeader("Rendering Filters", ImGuiTreeNodeFlags_DefaultOpen))
 	{
-		uint32* Flags = editor->GetRenderer()->GetShowFlagsPtr();
+		FRenderState& renderState = URenderer::GetRenderState();
 
-		ImGui::CheckboxFlags("Static Meshes", Flags, (uint32)EShowFlag::StaticMesh);
-		ImGui::CheckboxFlags("Gizmos", Flags, (uint32)EShowFlag::Gizmo);
-		ImGui::CheckboxFlags("Grid", Flags, (uint32)EShowFlag::Grid);
-		ImGui::CheckboxFlags("World Axis", Flags, (uint32)EShowFlag::Axis);
-		ImGui::CheckboxFlags("Camera Icons", Flags, (uint32)EShowFlag::Camera);  
-		ImGui::CheckboxFlags("Debug Lines", Flags, (uint32)EShowFlag::Debug);
-		ImGui::Checkbox("Text", &editor->GetConfig()->bShowText);
-		ImGui::Checkbox("UUID", &editor->GetConfig()->bShowUUID);
+		ImGui::CheckboxFlags("Static Meshes", &renderState.ShowFlags, (uint32)EShowFlag::StaticMesh);
+		ImGui::CheckboxFlags("Gizmos", &renderState.ShowFlags, (uint32)EShowFlag::Gizmo);
+		ImGui::CheckboxFlags("Grid", &renderState.ShowFlags, (uint32)EShowFlag::Grid);
+		ImGui::CheckboxFlags("World Axis", &renderState.ShowFlags, (uint32)EShowFlag::Axis);
+		ImGui::CheckboxFlags("Camera Icons", &renderState.ShowFlags, (uint32)EShowFlag::Camera);
+		ImGui::CheckboxFlags("Debug Lines", &renderState.ShowFlags, (uint32)EShowFlag::Debug);
+		ImGui::Checkbox("Text", &renderState.bShowText);
+		ImGui::Checkbox("UUID", &renderState.bShowUUID);
 
 		if (ImGui::Button("Reset All Filters"))
 		{
-			*Flags = (uint32)EShowFlag::All & ~(uint32)EShowFlag::Debug;
-			editor->GetConfig()->bShowUUID = false;
+			renderState.ShowFlags = (uint32)EShowFlag::All & ~(uint32)EShowFlag::Debug;
+			renderState.bShowUUID = false;
 		}
 	}
 
