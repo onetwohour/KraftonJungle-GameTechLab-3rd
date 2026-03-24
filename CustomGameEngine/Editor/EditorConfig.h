@@ -6,8 +6,6 @@
 
 struct EditorConfig
 {
-    bool bShowUUID = true;
-	bool bShowText = true;
 	float CameraMoveSpeed = 10.0f;
 	float CameraRotationSpeed = 0.5f;
 	float GridSize = 10.0f;

@@ -183,6 +183,7 @@
     <ClInclude Include="Renderer\Renderer.h" />
     <ClInclude Include="Renderer\RenderObject.h" />
     <ClInclude Include="Math\Rotator.h" />
+    <ClInclude Include="Renderer\RenderState.h" />
     <ClInclude Include="Renderer\SubUV.h" />
     <ClInclude Include="Renderer\TextRenderObject.h" />
     <ClInclude Include="Serializable.h" />

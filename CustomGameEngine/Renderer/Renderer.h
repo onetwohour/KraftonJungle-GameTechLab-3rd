@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Renderer/RenderState.h"
 #include "ConstantBuffer.h"
 #include "Level.h"
 #include "Math/Matrix.h"
@@ -8,15 +9,6 @@
 #include "EngineTypes.h"
 #include "Math/Color.h"
 #include "DynamicFontAtlas.h"
-
-enum class EViewMode : uint32
-{
-	Lit = 0,
-	Unlit = 1,
-	Wireframe = 2,
-	Normals = 3,
-	Depth = 4
-};
 
 struct EditorConfig;
 
@@ -116,26 +108,28 @@ public:
 	void SetRenderCamera(class UCameraComponent* camera);
 	void Render();
 	void RenderGrid();
-	//void RenderLineBatch(class ULineBatchComponent* Batcher);
-	int GetViewMode() const { return ViewModeIndex;  }
+
+	int GetViewMode() const { return static_cast<int>(RenderState.ViewMode);  }
 	void SetViewMode(int InIndex) 
 	{ 
-		ViewModeIndex = InIndex; 
-		ViewMode = (EViewMode)InIndex;
+		RenderState.ViewMode = static_cast<EViewMode>(InIndex); 
 	}
 	FLevel drawLevel;
 
 public:
 	FDynamicFontAtlas FontAtlas;
 
+	// TODO: RenderState 전역화. 따로 Renderer에서 분리해서 관리할지 고민
+	static FRenderState& GetRenderState() { return RenderState; }
+
 	void SetShowFlag(EShowFlag flag, bool bShow)
 	{
-		if (bShow) CurrentShowFlags |= (uint32)flag;
-		else CurrentShowFlags &= ~(uint32)flag;
+		if (bShow) RenderState.ShowFlags |= (uint32)flag;
+		else RenderState.ShowFlags &= ~(uint32)flag;
 	}
 
-	uint32* GetShowFlagsPtr() { return &CurrentShowFlags; }
-	uint32 GetShowFlags() const { return CurrentShowFlags; }
+	uint32* GetShowFlagsPtr() { return &RenderState.ShowFlags; }
+	uint32 GetShowFlags() const { return RenderState.ShowFlags; }
 
 	void ApplyConfig(const EditorConfig& config);
 	void GatherConfig(EditorConfig& config);
@@ -145,11 +139,9 @@ public:
 
 
 private:
-	int ViewModeIndex;
-	EViewMode ViewMode = EViewMode::Lit;
+	static FRenderState RenderState;
 	
 	UCameraComponent* renderCamera = nullptr;
-	uint32 CurrentShowFlags = (uint32)EShowFlag::All & ~(uint32)EShowFlag::Debug;
 
 	FMaterial* GridMaterial = nullptr;
 };

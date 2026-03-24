@@ -3,6 +3,7 @@
 #include "EngineTypes.h"
 #include "Math/Matrix.h"
 #include "Math/Color.h"
+#include "RenderState.h"
 #include <d3d11.h>
 
 struct FMaterial;

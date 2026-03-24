@@ -7,6 +7,8 @@
 #include "Viewport.h"
 #include "Editor/Editor.h"
 
+FRenderState URenderer::RenderState;
+
 void URenderer::Create(HWND hWindow, int32 InitWidth, int32 InitHeight) {
 	CreateDeviceAndSwapChain(hWindow, InitWidth, InitHeight);
 
@@ -304,6 +306,10 @@ void URenderer::Render()
 		}
 	}
 
+	EViewMode ViewMode = RenderState.ViewMode;
+	uint32 ViewModeIndex = static_cast<uint32>(ViewMode);
+	uint32 ShowFlags = RenderState.ShowFlags;
+
 	if (ViewMode == EViewMode::Wireframe) DeviceContext->RSSetState(RasterizerStateWireframeNoCull.Get());
 	else DeviceContext->RSSetState(RasterizerState.Get());
 
@@ -315,10 +321,10 @@ void URenderer::Render()
 
 	for (RenderObject* RenderObj : OpaqueObjects)
 	{
-		if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
+		if (!(ShowFlags & (uint32)RenderObj->ShowFlag)) continue;
 		ObjectConst.World = RenderObj->World;
 		ObjectConst.Color = RenderObj->Color;
-		ObjectConst.ViewMode = (uint32)ViewModeIndex;
+		ObjectConst.ViewMode = ViewModeIndex;
 		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
 		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
 	}
@@ -329,7 +335,7 @@ void URenderer::Render()
 
 	for (RenderObject* RenderObj : TransparentObjects)
 	{
-		if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
+		if (!(ShowFlags & (uint32)RenderObj->ShowFlag)) continue;
 		ObjectConst.World = RenderObj->World;
 		ObjectConst.Color = RenderObj->Color;
 		ObjectConst.ViewMode = (uint32)ViewModeIndex;
@@ -346,7 +352,7 @@ void URenderer::Render()
 
 	for (RenderObject* RenderObj : NoDepthRenderObjects)
 	{
-		if (!(CurrentShowFlags & (uint32)RenderObj->ShowFlag)) continue;
+		if (!(ShowFlags & (uint32)RenderObj->ShowFlag)) continue;
 		ObjectConst.World = RenderObj->World;
 		ObjectConst.Color = RenderObj->Color;
 		ObjectConst.ViewMode = (uint32)EViewMode::Unlit;
@@ -357,7 +363,7 @@ void URenderer::Render()
 
 void URenderer::RenderGrid()
 {
-	if (!(CurrentShowFlags & (uint32)EShowFlag::Grid)) return;
+	if (!(RenderState.ShowFlags & (uint32)EShowFlag::Grid)) return;
 
 	if (GridMaterial == nullptr)
 	{
