@@ -2,7 +2,7 @@ cbuffer cbSubUV : register(b3)
 {
     float2 UVOffset;
     float2 UVScale;
-}
+};
 
 Texture2D SpriteTexture : register(t0);
 SamplerState LinearSampler : register(s0);
@@ -41,10 +41,10 @@ PS_INPUT mainVS(VS_INPUT input)
     output.Pos = pos;
     output.TexCoord = input.TexCoord;
     return output;
-}
+};
 
 float4 mainPS(PS_INPUT input) : SV_TARGET
 {
     float2 uv = UVOffset + input.TexCoord * UVScale;
     return SpriteTexture.Sample(LinearSampler, uv) * Color;
-}
+};
