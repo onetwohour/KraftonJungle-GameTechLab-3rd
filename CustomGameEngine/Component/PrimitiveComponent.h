@@ -49,6 +49,7 @@ public:
 	FGeometry* GetGeometry() { return VResource; }
 
 	FBoundingBox GetBoundingBox() { return WorldBoundingBox; }
+	FBoundingBox ComputeWorldBoundingBox();
 
 	FString GetText() const { return Text; }
 	void SetText(const FString& InText);

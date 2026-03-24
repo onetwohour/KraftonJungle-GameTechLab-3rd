@@ -58,6 +58,13 @@ void UPrimitiveComponent::SetText(const FString& InText)
 	GetWorld().bTextLabelDirty = true;
 }
 
+FBoundingBox UPrimitiveComponent::ComputeWorldBoundingBox()
+{
+	if (type == EPrimitiveType::Sphere)
+		return LocalBoundingBox.EllipsoidTransform(GetRelativeMatrix());
+	return LocalBoundingBox.Transform(GetRelativeMatrix());
+}
+
 void UPrimitiveComponent::OnComponentAdded()
 {
 	CreateRenderObjects();

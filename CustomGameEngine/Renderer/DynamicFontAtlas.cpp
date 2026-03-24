@@ -2,8 +2,10 @@
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "Imgui/imstb_truetype.h"
 #include <fstream>
+#include <cstring>
 #include "EngineTypes.h"
 #include "TextTypes.h"
+#include "DirectXTex.h"
 
 static bool LoadBinaryFile(const wchar_t* path, TArray<unsigned char>& outData)
 {

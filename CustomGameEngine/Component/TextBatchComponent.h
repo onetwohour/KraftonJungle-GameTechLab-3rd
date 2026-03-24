@@ -29,4 +29,7 @@ private:
     bool bPrevShowUUID = false;
     bool bPrevShowText = false;
     bool bWasShowingUUID = false;
+
+public:
+    bool bUseStaticAtlas = false;
 };

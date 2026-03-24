@@ -3,6 +3,7 @@
 #include "EngineTypes.h"
 #include "Renderer/Geometry.h"
 #include "Renderer/Material.h"
+#include "Renderer/StaticFontAtlas.h"
 #include "Renderer/DynamicFontAtlas.h"
 #include "Renderer/Renderer.h"
 #include "Math/MathHelper.h"
@@ -114,9 +115,9 @@ public:
 		vertexshaderCSO->Release();
 	}
 
-	void CreateFontAtlas(const FWString& FontPath, ID3D11Device* Device, ID3D11DeviceContext* DeviceContext)
+	void CreateDynamicFontAtlas(const FWString& FontPath, ID3D11Device* Device, ID3D11DeviceContext* DeviceContext)
 	{
-		FDynamicFontAtlas& fontAtlas = FontAtlasMap[FontPath];
+		FDynamicFontAtlas& fontAtlas = DynamicFontAtlasMap[FontPath];
 
 		bool ok = fontAtlas.Initialize(
 			Device,
@@ -130,7 +131,28 @@ public:
 		{
 			__debugbreak();
 		}
-		
+		fontAtlas.Sampler = Renderer->SamplerState.Get();
+	}
+
+	void CreateStaticFontAtlas(const FWString& FontPath, ID3D11Device* Device, ID3D11DeviceContext* DeviceContext)
+	{
+		FStaticFontAtlas& fontAtlas = StaticFontAtlasMap[FontPath];
+
+		bool ok = fontAtlas.Initialize(
+			Device,
+			DeviceContext,
+			FontPath.c_str(),
+			32.0f,
+			1024,
+			1024,
+			32,
+			32);
+
+		if (!ok)
+		{
+			__debugbreak();
+		}
+
 		fontAtlas.Sampler = Renderer->SamplerState.Get();
 	}
 
@@ -168,9 +190,13 @@ public:
 	{
 		return GeometryMap[ResourceName];
 	}
-	FDynamicFontAtlas& GetFontAtlas(const FWString& ResourceName)
+	FStaticFontAtlas& GetStaticFontAtlas(const FWString& ResourceName)
 	{
-		return FontAtlasMap[ResourceName];
+		return StaticFontAtlasMap[ResourceName];
+	}
+	FDynamicFontAtlas& GetDynamicFontAtlas(const FWString& ResourceName)
+	{
+		return DynamicFontAtlasMap[ResourceName];
 	}
 
 	TComPtr<ID3D11ShaderResourceView> LoadTextureSRV(const wchar_t* path);
@@ -186,7 +212,8 @@ private:
 	ID3D11ShaderResourceView* CreateFallbackSRV();
 	TMap<FString, FGeometry> GeometryMap;
 	TMap<FWString, FMaterial> MaterialMap;
-	TMap<FWString, FDynamicFontAtlas> FontAtlasMap;
+	TMap<FWString, FStaticFontAtlas> StaticFontAtlasMap;
+	TMap<FWString, FDynamicFontAtlas> DynamicFontAtlasMap;
 
 	URenderer* Renderer = nullptr;
 	ID3D11Device* Device = nullptr;
