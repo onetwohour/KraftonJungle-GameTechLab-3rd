@@ -268,6 +268,7 @@ void TextRenderObject::AppendGlyphQuad(
     const float hw = Width * 0.5f;
     const float hh = Height * 0.5f;
     UINT base = static_cast<UINT>(Vertices.size());
+	UINT baseOut = static_cast<UINT>(outVertices.size());
 
     auto Corner = [&](float r, float u) -> FVector {
         return Anchor + Right * r + Up * u;
@@ -291,6 +292,6 @@ void TextRenderObject::AppendGlyphQuad(
 	outVertices.push_back(C2);
 	outVertices.push_back(C3);
 
-	outIndices.push_back(base + 0); outIndices.push_back(base + 1); outIndices.push_back(base + 2);
-	outIndices.push_back(base + 0); outIndices.push_back(base + 2); outIndices.push_back(base + 3);
+	outIndices.push_back(baseOut + 0); outIndices.push_back(baseOut + 1); outIndices.push_back(baseOut + 2);
+	outIndices.push_back(baseOut + 0); outIndices.push_back(baseOut + 2); outIndices.push_back(baseOut + 3);
 }

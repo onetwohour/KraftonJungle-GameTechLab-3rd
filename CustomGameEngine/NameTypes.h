@@ -5,7 +5,7 @@ struct FNamePool
 {
 	TArray<FString> NameTable;
 	TArray<FString> DisplayNameTable;
-	TMap<FString, int32> ComaprisonMap;
+	TMap<FString, int32> ComparisonMap;
 	TMap<FString, int32> DisplayMap;
 
 	static FNamePool& Get()
