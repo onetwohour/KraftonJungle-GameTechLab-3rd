@@ -37,15 +37,15 @@ struct EditorConfig
 	{
 		json::JSON obj;
 		obj = json::JSON::Load(jsonStr);
-
+		
 		EditorConfig* config = new EditorConfig();
-		config->CameraMoveSpeed = obj["CameraMoveSpeed"].ToFloat();
-		config->CameraRotationSpeed = obj["CameraRotationSpeed"].ToFloat();
-		config->CameraFov = obj["CameraFov"].ToFloat();
-		config->CameraOrthographic = obj["CameraOrthographic"].ToBool();
-		config->GridSize = obj["GridSize"].ToFloat();
-		config->ViewMode = obj["ViewMode"].ToInt();
-		config->ShowFlags = obj["ShowFlags"].ToInt();
+		if (!obj["CameraMoveSpeed"].IsNull()) config->CameraMoveSpeed = obj["CameraMoveSpeed"].ToFloat();
+		if (!obj["CameraRotationSpeed"].IsNull()) config->CameraRotationSpeed = obj["CameraRotationSpeed"].ToFloat();
+		if (!obj["CameraFov"].IsNull()) config->CameraFov = obj["CameraFov"].ToFloat();
+		if (!obj["CameraOrthographic"].IsNull()) config->CameraOrthographic = obj["CameraOrthographic"].ToBool();
+		if (!obj["GridSize"].IsNull()) config->GridSize = obj["GridSize"].ToFloat();
+		if (!obj["ViewMode"].IsNull()) config->ViewMode = obj["ViewMode"].ToInt();
+		if (!obj["ShowFlags"].IsNull()) config->ShowFlags = obj["ShowFlags"].ToInt();
 
 		return config;
 	}
