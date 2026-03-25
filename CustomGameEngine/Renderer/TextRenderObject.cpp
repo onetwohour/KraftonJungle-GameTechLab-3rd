@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include "EngineStatics.h"
 
 void TextRenderObject::UploadVertices(ID3D11DeviceContext* Context)
 {
@@ -122,6 +123,7 @@ bool TextRenderObject::Render(ID3D11DeviceContext* Context)
         drewAny = true;
 
         chunkStart += chunkV;
+        UEngineStatics::TotalDrawCalls++;
     }
 
     return drewAny;

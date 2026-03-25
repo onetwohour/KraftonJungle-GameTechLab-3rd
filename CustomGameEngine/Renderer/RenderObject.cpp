@@ -2,6 +2,7 @@
 #include "Geometry.h"
 #include "Material.h"
 #include "SubUV.h"
+#include "EngineStatics.h"
 
 bool RenderObject::Render(ID3D11DeviceContext* Context)
 {
@@ -26,5 +27,6 @@ bool RenderObject::Render(ID3D11DeviceContext* Context)
 		Context->Draw(Geometry->VertexCount, 0);
 	}
 
+	UEngineStatics::TotalDrawCalls++;
 	return true;
 }

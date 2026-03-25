@@ -264,6 +264,9 @@
     <ClInclude Include="Renderer\TextureAtlas.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="Component\TextComponent.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ImGui\imgui.cpp">
@@ -446,6 +449,9 @@
     <ClCompile Include="Renderer\StaticFontAtlas.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="Component\TextComponent.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\ShaderW0.hlsl" />
@@ -453,6 +459,7 @@
     <FxCompile Include="Shader\Grid.hlsl" />
     <FxCompile Include="Shader\ShaderFont.hlsl" />
     <FxCompile Include="Shader\ShaderSubUV.hlsl" />
+    <FxCompile Include="Shader\ShaderFontFixed.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

@@ -331,7 +331,7 @@ void URenderer::Render()
 		ObjectConst.Color = RenderObj->Color;
 		ObjectConst.ViewMode = ViewModeIndex;
 		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
-		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
+		RenderObj->Render(DeviceContext.Get());
 	}
 
 	DeviceContext->RSSetState(RasterizerStateNoCull.Get());
@@ -343,7 +343,7 @@ void URenderer::Render()
 		ObjectConst.Color = RenderObj->Color;
 		ObjectConst.ViewMode = ViewModeIndex;
 		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
-		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
+		RenderObj->Render(DeviceContext.Get());
 	}
 
 	// Transparent Objects Rendering: Depth Write OFF, Blending ON
@@ -359,7 +359,7 @@ void URenderer::Render()
 		ObjectConst.Color = RenderObj->Color;
 		ObjectConst.ViewMode = (uint32)ViewModeIndex;
 		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
-		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
+		RenderObj->Render(DeviceContext.Get());
 	}
 
 	// Just clear depth for no-depth objects, keep blending state same as transparent objects for line rendering
@@ -376,7 +376,7 @@ void URenderer::Render()
 		ObjectConst.Color = RenderObj->Color;
 		ObjectConst.ViewMode = (uint32)EViewMode::Unlit;
 		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
-		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
+		RenderObj->Render(DeviceContext.Get());
 	}
 }
 

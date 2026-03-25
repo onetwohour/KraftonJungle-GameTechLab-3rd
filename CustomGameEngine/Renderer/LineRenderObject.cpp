@@ -1,6 +1,7 @@
 ﻿#include "LineRenderObject.h"
 #include "Geometry.h"
 #include "Material.h"
+#include "EngineStatics.h"
 
 bool LineRenderObject::Render(ID3D11DeviceContext* Context)
 {
@@ -41,6 +42,8 @@ bool LineRenderObject::Render(ID3D11DeviceContext* Context)
 		}
 
 		currentOffset += drawCount;
+
+		UEngineStatics::TotalDrawCalls++;
 	}
 
 	LineVertices.clear();
