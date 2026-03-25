@@ -46,5 +46,10 @@ PS_INPUT mainVS(VS_INPUT input)
 float4 mainPS(PS_INPUT input) : SV_TARGET
 {
     float2 uv = UVOffset + input.TexCoord * UVScale;
-    return SpriteTexture.Sample(LinearSampler, uv) * Color;
+    float4 finalColor = SpriteTexture.Sample(LinearSampler, uv) * Color;
+    
+    if (all(finalColor.rgb) <= 0.01)
+        discard;
+    
+    return finalColor;
 };

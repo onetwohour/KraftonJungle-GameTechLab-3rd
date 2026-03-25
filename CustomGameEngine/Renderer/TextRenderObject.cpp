@@ -3,7 +3,9 @@
 #include "Renderer/Material.h"
 #include "Math/MathHelper.h"
 #include "Component/CameraComponent.h"
+#include "Component/TextComponent.h"
 #include "FontAtlas.h"
+#include "Logger.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -202,6 +204,9 @@ void TextRenderObject::AppendText(const FTextEntry& Entry)
     float CursorY = 0.0f;
     uint32 LineNum = 0;
 
+    TArray<FVector> entryVertices;
+    TArray<uint32> entryIndices;
+
     for (uint32 cp : codepoints)
     {
         if (cp == '\n')
@@ -238,17 +243,25 @@ void TextRenderObject::AppendText(const FTextEntry& Entry)
             float rOffset = CursorX + BearingX + GlyphWidth * 0.5f - TotalWidth[LineNum] * 0.5f;
             float uOffset = CursorY - BearingY - GlyphHeight * 0.5f;
 
-            AppendGlyphQuad(BaseOrigin, Right, Up, GlyphWidth, GlyphHeight, rOffset, uOffset, U0, V0, U1, V1);
+            AppendGlyphQuad(BaseOrigin, Right, Up, GlyphWidth, GlyphHeight, rOffset, uOffset, U0, V0, U1, V1, entryVertices, entryIndices);
         }
 
         CursorX += Advance;
+    }
+
+
+
+    if (Entry.TextComponent)
+    {
+        Entry.TextComponent->SetVertices(entryVertices, entryIndices);
     }
 }
 
 void TextRenderObject::AppendGlyphQuad(
     const FVector& Anchor, const FVector& Right, const FVector& Up,
     float Width, float Height, float rOffset, float uOffset,
-    float U0, float V0, float U1, float V1)
+    float U0, float V0, float U1, float V1,
+    TArray<FVector>& outVertices, TArray<uint32>& outIndices)
 {
     const float hw = Width * 0.5f;
     const float hh = Height * 0.5f;
@@ -270,4 +283,12 @@ void TextRenderObject::AppendGlyphQuad(
 
     Indices.push_back(base + 0); Indices.push_back(base + 1); Indices.push_back(base + 2);
     Indices.push_back(base + 0); Indices.push_back(base + 2); Indices.push_back(base + 3);
+
+	outVertices.push_back(C0);
+	outVertices.push_back(C1);
+	outVertices.push_back(C2);
+	outVertices.push_back(C3);
+
+	outIndices.push_back(base + 0); outIndices.push_back(base + 1); outIndices.push_back(base + 2);
+	outIndices.push_back(base + 0); outIndices.push_back(base + 2); outIndices.push_back(base + 3);
 }

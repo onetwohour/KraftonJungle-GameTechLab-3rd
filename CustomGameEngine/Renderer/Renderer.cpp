@@ -348,7 +348,8 @@ void URenderer::Render()
 
 	// Transparent Objects Rendering: Depth Write OFF, Blending ON
 	DeviceContext->OMSetDepthStencilState(DepthStencilStateNoWrite.Get(), 0);
-	DeviceContext->RSSetState(RasterizerState.Get());
+	if (ViewMode == EViewMode::Wireframe) DeviceContext->RSSetState(RasterizerStateWireframeNoCull.Get());
+	else DeviceContext->RSSetState(RasterizerState.Get());
 	DeviceContext->OMSetBlendState(BlendStateAlpha.Get(), blendFactor, 0xffffffff);
 
 	for (RenderObject* RenderObj : TransparentObjects)

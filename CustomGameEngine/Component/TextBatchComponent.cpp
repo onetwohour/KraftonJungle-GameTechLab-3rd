@@ -73,8 +73,7 @@ void UTextBatch::Update(float deltaTime)
                     text->GetRelativeLocation(),
                     text->GetRelativeRotation(),
                     text->GetRelativeScale3D(),
-                    false);
-                continue;
+                    false, text);
             }
 
 			UPrimitiveComponent* primitive = Cast<UPrimitiveComponent>(s);
@@ -96,7 +95,7 @@ void UTextBatch::Update(float deltaTime)
     MarkRenderStateDirty();
 }
 
-void UTextBatch::Submit(const FWString& Font, const FString& Text, const FColor& Color, float Height, FVector Position, FRotator Rotation, FVector Scale, bool bUUID)
+void UTextBatch::Submit(const FWString& Font, const FString& Text, const FColor& Color, float Height, FVector Position, FRotator Rotation, FVector Scale, bool bUUID, UTextComponent* comp)
 {
     const bool bShowUUID = URenderer::GetRenderState().bShowUUID;
     const bool bShowText = URenderer::GetRenderState().bShowText;
@@ -111,6 +110,11 @@ void UTextBatch::Submit(const FWString& Font, const FString& Text, const FColor&
     entry.Color = Color;
     entry.Height = Height;
 	entry.bUUID = bUUID;
+    
+    if (comp)
+    {
+        entry.TextComponent = comp;
+    }
 
     if (entry.bUUID)
         entry.bVisible = bShowUUID;

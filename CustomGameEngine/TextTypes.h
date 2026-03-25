@@ -2,6 +2,8 @@
 #include "Math/Rotator.h"
 #include "Math/Color.h"
 
+class UTextComponent;
+
 struct FTextEntry
 {
     FString Text;
@@ -12,6 +14,7 @@ struct FTextEntry
     float Height = 0.35f;
     bool bUUID = false;
     bool bVisible = true;
+    UTextComponent* TextComponent = nullptr;
 };
 
 struct FAtlasRegion

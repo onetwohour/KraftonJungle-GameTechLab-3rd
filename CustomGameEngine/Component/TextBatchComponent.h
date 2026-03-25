@@ -25,7 +25,8 @@ public:
         FVector Position = FVector::Zero(),
         FRotator Rotation = FRotator(),
         FVector Scale = FVector::One(),
-        bool bUUID = true);
+        bool bUUID = true,
+        UTextComponent* comp = nullptr);
     void Clear();
 
     virtual void CreateRenderObjects() override;

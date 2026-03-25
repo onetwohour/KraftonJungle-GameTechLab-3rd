@@ -29,5 +29,6 @@ struct TextRenderObject : public RenderObject
     void AppendGlyphQuad(
         const FVector& Anchor, const FVector& Right, const FVector& Up,
         float Width, float Height, float rOffset, float uOffset,
-        float U0, float V0, float U1, float V1);
+        float U0, float V0, float U1, float V1,
+        TArray<FVector>& outVertices, TArray<uint32>& outIndices);
 };
