@@ -24,7 +24,7 @@ UPrimitiveComponent* PrimitiveFactory::AddPrimitive(EPrimitiveType type)
 		return GetWorld().AddSceneComponent<UTextComponent>();
 	case EPrimitiveType::ParticleSubUV:
 		auto Obj = GetWorld().AddSceneComponent<UParticleSubUVComp>();
-		Obj->SetTexture(L"Explosion.PNG");
+		Obj->SetTexture(L"Asset/Texture/Explosion.PNG");
 		return Obj;
 	}
 	return nullptr;

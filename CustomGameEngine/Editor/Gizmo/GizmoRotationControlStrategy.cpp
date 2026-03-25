@@ -31,7 +31,7 @@ static FGizmoHandle* CreateHandle(FVector axisDirection, FVector planeNormal, Gi
 	handle->Color = color;
 	handle->RenderObj = new RenderObject();
 	handle->RenderObj->Geometry = &resourceManager->GetGeometry(geometryName);
-	handle->RenderObj->Material = &resourceManager->GetMaterial(L"Shader/ShaderW0.hlsl");
+	handle->RenderObj->Material = &resourceManager->GetMaterial(L"Asset/Shader/ShaderW0.hlsl");
 	handle->RenderObj->bDepthEnabled = false;
 	handle->RenderObj->bIsVisible = false;
 	handle->RenderObj->Color = color;

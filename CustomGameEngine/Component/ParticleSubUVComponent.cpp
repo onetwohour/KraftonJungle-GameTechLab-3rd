@@ -94,7 +94,7 @@ void UParticleSubUVComp::CreateRenderObjects()
 
     ResourceManager* RM = ResourceManager::GetInstance();
     RenderObject* renderObj = new RenderObject();
-    renderObj->Material = &RM->GetMaterial(L"Shader/ShaderSubUV.hlsl");
+    renderObj->Material = &RM->GetMaterial(L"Asset/Shader/ShaderSubUV.hlsl");
     renderObj->Geometry = VResource;
     renderObj->World = GetRelativeMatrix();
     renderObj->bDepthEnabled = true;

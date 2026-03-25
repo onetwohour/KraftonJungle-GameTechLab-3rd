@@ -103,7 +103,7 @@ void UPrimitiveComponent::CreateRenderObjects()
 	RenderObject* renderObj = new RenderObject();
 	ResourceManager* RM = ResourceManager::GetInstance();
 	renderObj->Geometry = this->VResource;
-	renderObj->Material = &RM->GetMaterial(L"Shader/ShaderW0.hlsl");
+	renderObj->Material = &RM->GetMaterial(L"Asset/Shader/ShaderW0.hlsl");
 
 	RenderObjs.push_back(renderObj);
 	UpdateRenderObjects();

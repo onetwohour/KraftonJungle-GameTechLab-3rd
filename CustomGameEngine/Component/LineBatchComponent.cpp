@@ -33,7 +33,7 @@ void ULineBatchComponent::CreateRenderObjects()
 
 	RenderObject* renderObj = new LineRenderObject();
 	renderObj->Geometry = VResource;
-	renderObj->Material = &RM->GetMaterial(L"Shader/ShaderLine.hlsl");
+	renderObj->Material = &RM->GetMaterial(L"Asset/Shader/ShaderLine.hlsl");
 	renderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_LINELIST;
 	renderObj->ShowFlag = EShowFlag::All;
 

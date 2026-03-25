@@ -68,7 +68,7 @@ void UTextBatch::Update(float deltaTime)
             UTextComponent* text = Cast<UTextComponent>(s);
             if (text && text->bIsVisible)
             {
-                Submit(L"Pretendard-Medium.ttf",
+                Submit(L"Asset/Font/Pretendard-Medium.ttf",
                     text->GetText(), FColor::White(), 0.8f,
                     text->GetRelativeLocation(),
                     text->GetRelativeRotation(),
@@ -81,7 +81,7 @@ void UTextBatch::Update(float deltaTime)
 
 			FVector position = primitive->GetRelativeLocation();
 			position.z = primitive->ComputeWorldBoundingBox().MaxZ;
-            Submit(L"ChosunCentennial_ttf.png",
+            Submit(L"Asset/Font/ChosunCentennial_ttf.png",
                 "UUID: " + std::to_string(primitive->UUID), FColor::White(), 0.8f,
                 position + FVector(0, 0, 1.5f),
                 FRotator(), FVector::One(),
@@ -144,8 +144,8 @@ void UTextBatch::CreateRenderObjects()
 
     TextRenderObject* dynamicTextRenderObj = new TextRenderObject();
 	dynamicTextRenderObj->Geometry = &RM->GetGeometry("TextBatch");
-	dynamicTextRenderObj->Material = &RM->GetMaterial(L"Shader/ShaderFontFixed.hlsl");
-	dynamicTextRenderObj->FontAtlas = &RM->GetDynamicFontAtlas(L"Pretendard-Medium.ttf");
+	dynamicTextRenderObj->Material = &RM->GetMaterial(L"Asset/Shader/ShaderFontFixed.hlsl");
+	dynamicTextRenderObj->FontAtlas = &RM->GetDynamicFontAtlas(L"Asset/Font/Pretendard-Medium.ttf");
     dynamicTextRenderObj->ShowFlag = EShowFlag::All;
 	dynamicTextRenderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
     dynamicTextRenderObj->bDepthEnabled = true;
@@ -154,8 +154,8 @@ void UTextBatch::CreateRenderObjects()
 
 	TextRenderObject* staticTextRenderObj = new TextRenderObject();
 	staticTextRenderObj->Geometry = &RM->GetGeometry("TextBatch");
-	staticTextRenderObj->Material = &RM->GetMaterial(L"Shader/ShaderFont.hlsl");
-	staticTextRenderObj->FontAtlas = &RM->GetStaticFontAtlas(L"ChosunCentennial_ttf.png");
+	staticTextRenderObj->Material = &RM->GetMaterial(L"Asset/Shader/ShaderFont.hlsl");
+	staticTextRenderObj->FontAtlas = &RM->GetStaticFontAtlas(L"Asset/Font/ChosunCentennial_ttf.png");
 	staticTextRenderObj->ShowFlag = EShowFlag::All;
 	staticTextRenderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 	staticTextRenderObj->bDepthEnabled = false;
@@ -164,8 +164,8 @@ void UTextBatch::CreateRenderObjects()
     RenderObjs.push_back(dynamicTextRenderObj);
 	RenderObjs.push_back(staticTextRenderObj);
 
-	FFontGroup& dynamicFontGroup = FontMap[L"Pretendard-Medium.ttf"];
-	FFontGroup& staticFontGroup = FontMap[L"ChosunCentennial_ttf.png"];
+	FFontGroup& dynamicFontGroup = FontMap[L"Asset/Font/Pretendard-Medium.ttf"];
+	FFontGroup& staticFontGroup = FontMap[L"Asset/Font/ChosunCentennial_ttf.png"];
 	dynamicFontGroup.RenderObject = dynamicTextRenderObj;
 	staticFontGroup.RenderObject = staticTextRenderObj;
 }

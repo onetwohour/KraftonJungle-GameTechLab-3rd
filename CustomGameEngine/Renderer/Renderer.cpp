@@ -435,6 +435,16 @@ void URenderer::Render()
 
 void URenderer::RenderGrid()
 {
+	if (!(RenderState.ShowFlags & (uint32)EShowFlag::Grid)) return;
+
+	if (GridMaterial == nullptr)
+	{
+		GridMaterial = &ResourceManager::GetInstance()->GetMaterial(L"Asset/Shader/Grid.hlsl");
+	}
+
+	// 매터리얼이나 컴파일된 셰이더가 없다면 그리지 않고 바로 리턴 (크래시 방지)
+	if (GridMaterial == nullptr || GridMaterial->VertexShader == nullptr) return;
+
 	auto camera = UCameraComponent::GetMainCamera();
 	if (camera == nullptr)
 		return;
