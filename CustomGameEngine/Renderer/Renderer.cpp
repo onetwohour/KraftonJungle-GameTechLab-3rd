@@ -285,6 +285,7 @@ void URenderer::Render()
 	RenderGrid();
 
 	TArray<RenderObject*> OpaqueObjects;
+	TArray<RenderObject*> OpaqueNoCullObjects;
 	TArray<RenderObject*> TransparentObjects;
 	TArray<RenderObject*> NoDepthRenderObjects;
 
@@ -299,6 +300,10 @@ void URenderer::Render()
 		else if (RenderObj->bIsSelected) // TODO: 선택 효과 변경되면 이 부분도 수정 필요
 		{
 			TransparentObjects.push_back(RenderObj);
+		}
+		else if (!RenderObj->bBackfaceCulling)
+		{
+			OpaqueNoCullObjects.push_back(RenderObj);
 		}
 		else
 		{
@@ -329,8 +334,21 @@ void URenderer::Render()
 		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
 	}
 
+	DeviceContext->RSSetState(RasterizerStateNoCull.Get());
+
+	for (RenderObject* RenderObj : OpaqueNoCullObjects)
+	{
+		if (!(ShowFlags & (uint32)RenderObj->ShowFlag)) continue;
+		ObjectConst.World = RenderObj->World;
+		ObjectConst.Color = RenderObj->Color;
+		ObjectConst.ViewMode = ViewModeIndex;
+		ObjectConstantBuffer.Update(DeviceContext.Get(), &ObjectConst, sizeof(FObjectConstant));
+		if (RenderObj->Render(DeviceContext.Get())) UEngineStatics::TotalDrawCalls++;
+	}
+
 	// Transparent Objects Rendering: Depth Write OFF, Blending ON
 	DeviceContext->OMSetDepthStencilState(DepthStencilStateNoWrite.Get(), 0);
+	DeviceContext->RSSetState(RasterizerState.Get());
 	DeviceContext->OMSetBlendState(BlendStateAlpha.Get(), blendFactor, 0xffffffff);
 
 	for (RenderObject* RenderObj : TransparentObjects)

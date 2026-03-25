@@ -98,6 +98,9 @@ void UTextBatch::Update(float deltaTime)
 
 void UTextBatch::Submit(const FWString& Font, const FString& Text, const FColor& Color, float Height, FVector Position, FRotator Rotation, FVector Scale, bool bUUID)
 {
+    const bool bShowUUID = URenderer::GetRenderState().bShowUUID;
+    const bool bShowText = URenderer::GetRenderState().bShowText;
+
 	TArray<FTextEntry>& Entries = FontMap[Font].Entries;
 
     FTextEntry entry;
@@ -109,6 +112,11 @@ void UTextBatch::Submit(const FWString& Font, const FString& Text, const FColor&
     entry.Height = Height;
 	entry.bUUID = bUUID;
 
+    if (entry.bUUID)
+        entry.bVisible = bShowUUID;
+    else
+		entry.bVisible = bShowText;
+    
     Entries.push_back(entry);
     
     FontMap[Font].bIsDirty = true;
@@ -137,6 +145,7 @@ void UTextBatch::CreateRenderObjects()
     dynamicTextRenderObj->ShowFlag = EShowFlag::StaticMesh;
 	dynamicTextRenderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
     dynamicTextRenderObj->bDepthEnabled = true;
+	dynamicTextRenderObj->bBackfaceCulling = false;
     dynamicTextRenderObj->Color = FColor::White();
 
 	TextRenderObject* staticTextRenderObj = new TextRenderObject();

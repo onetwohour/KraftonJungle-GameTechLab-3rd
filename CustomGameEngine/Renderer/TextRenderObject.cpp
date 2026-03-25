@@ -135,7 +135,6 @@ void TextRenderObject::BuildFromEntries(
     {
         if (!Entry.bVisible) continue;
 
-        FontAtlas->EnsureTextUTF8(Entry.Text);
         AppendText(Entry);
     }
 }
