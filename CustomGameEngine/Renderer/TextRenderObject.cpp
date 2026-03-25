@@ -230,10 +230,10 @@ void TextRenderObject::AppendText(const FTextEntry& Entry)
             const float BearingX = Region.bearingX * PixelToWorldX;
             const float BearingY = Region.bearingY * PixelToWorldY;
 
-            const float U0 = static_cast<float>(Region.x) / static_cast<float>(GlyphMap.AtlasWidth);
-            const float V0 = static_cast<float>(Region.y) / static_cast<float>(GlyphMap.AtlasHeight);
-            const float U1 = static_cast<float>(Region.x + Region.width) / static_cast<float>(GlyphMap.AtlasWidth);
-            const float V1 = static_cast<float>(Region.y + Region.height) / static_cast<float>(GlyphMap.AtlasHeight);
+            const float U0 = (static_cast<float>(Region.x) + 0.5f) / static_cast<float>(GlyphMap.AtlasWidth);
+            const float V0 = (static_cast<float>(Region.y) + 0.5f) / static_cast<float>(GlyphMap.AtlasHeight);
+            const float U1 = (static_cast<float>(Region.x + Region.width) - 0.5f) / static_cast<float>(GlyphMap.AtlasWidth);
+            const float V1 = (static_cast<float>(Region.y + Region.height) - 0.5f) / static_cast<float>(GlyphMap.AtlasHeight);
 
             float rOffset = CursorX + BearingX + GlyphWidth * 0.5f - TotalWidth[LineNum] * 0.5f;
             float uOffset = CursorY - BearingY - GlyphHeight * 0.5f;
