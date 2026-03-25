@@ -12,8 +12,8 @@ int32 FNamePool::GetOrAdd(const FString& str, int32& outDisplayIndex)
 	}
 
 	int32 compIndex;
-	auto itComp = ComaprisonMap.find(lowerStr);
-	if (itComp != ComaprisonMap.end())
+	auto itComp = ComparisonMap.find(lowerStr);
+	if (itComp != ComparisonMap.end())
 	{
 		compIndex = itComp->second;
 	}
@@ -21,7 +21,7 @@ int32 FNamePool::GetOrAdd(const FString& str, int32& outDisplayIndex)
 	{
 		compIndex = static_cast<int32>(NameTable.size());
 		NameTable.push_back(lowerStr);
-		ComaprisonMap[lowerStr] = compIndex;
+		ComparisonMap[lowerStr] = compIndex;
 	}
 
 	auto itDisplay = DisplayMap.find(str);
