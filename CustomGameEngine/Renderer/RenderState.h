@@ -20,14 +20,13 @@ enum class EShowFlag : uint32
 	BoundingBox = 1 << 4,
 	Camera = 1 << 5,
 	Debug = 1 << 6,
+	Text = 1 << 7,
+	UUID = 1 << 8,
 	All = 0xFFFFFFFF
 };
 
 struct FRenderState
 {
 	EViewMode ViewMode = EViewMode::Lit;
-	uint32 ShowFlags = static_cast<uint32>(EShowFlag::All) & ~static_cast<uint32>(EShowFlag::Debug);;
-
-	bool bShowUUID = false;
-	bool bShowText = true;
+	uint32 ShowFlags = static_cast<uint32>(EShowFlag::All) & ~static_cast<uint32>(EShowFlag::Debug) & ~static_cast<uint32>(EShowFlag::UUID);
 };

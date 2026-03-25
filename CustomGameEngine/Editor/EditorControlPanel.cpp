@@ -159,13 +159,12 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		ImGui::CheckboxFlags("World Axis", &renderState.ShowFlags, (uint32)EShowFlag::Axis);
 		ImGui::CheckboxFlags("Camera Icons", &renderState.ShowFlags, (uint32)EShowFlag::Camera);
 		ImGui::CheckboxFlags("Debug Lines", &renderState.ShowFlags, (uint32)EShowFlag::Debug);
-		ImGui::Checkbox("Text", &renderState.bShowText);
-		ImGui::Checkbox("UUID", &renderState.bShowUUID);
+		ImGui::CheckboxFlags("Text", &renderState.ShowFlags, (uint32)EShowFlag::Text);
+		ImGui::CheckboxFlags("UUID", &renderState.ShowFlags, (uint32)EShowFlag::UUID);
 
 		if (ImGui::Button("Reset All Filters"))
 		{
-			renderState.ShowFlags = (uint32)EShowFlag::All & ~(uint32)EShowFlag::Debug;
-			renderState.bShowUUID = false;
+			renderState.ShowFlags = (uint32)EShowFlag::All & ~(uint32)EShowFlag::Debug & ~(uint32)EShowFlag::UUID;
 		}
 	}
 

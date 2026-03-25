@@ -19,8 +19,8 @@ UTextBatch::~UTextBatch() {}
 
 void UTextBatch::Update(float deltaTime)
 {
-    const bool bShowUUID = URenderer::GetRenderState().bShowUUID;
-    const bool bShowText = URenderer::GetRenderState().bShowText;
+    const bool bShowUUID = URenderer::GetRenderState().ShowFlags & static_cast<uint32>(EShowFlag::UUID);
+    const bool bShowText = URenderer::GetRenderState().ShowFlags & static_cast<uint32>(EShowFlag::Text);
 
     if (!bShowUUID && !bShowText)
     {
@@ -97,8 +97,8 @@ void UTextBatch::Update(float deltaTime)
 
 void UTextBatch::Submit(const FWString& Font, const FString& Text, const FColor& Color, float Height, FVector Position, FRotator Rotation, FVector Scale, bool bUUID, UTextComponent* comp)
 {
-    const bool bShowUUID = URenderer::GetRenderState().bShowUUID;
-    const bool bShowText = URenderer::GetRenderState().bShowText;
+    const bool bShowUUID = URenderer::GetRenderState().ShowFlags & static_cast<uint32>(EShowFlag::UUID);
+    const bool bShowText = URenderer::GetRenderState().ShowFlags & static_cast<uint32>(EShowFlag::Text);
 
 	TArray<FTextEntry>& Entries = FontMap[Font].Entries;
 
@@ -146,7 +146,7 @@ void UTextBatch::CreateRenderObjects()
 	dynamicTextRenderObj->Geometry = &RM->GetGeometry("TextBatch");
 	dynamicTextRenderObj->Material = &RM->GetMaterial(L"Shader/ShaderFontFixed.hlsl");
 	dynamicTextRenderObj->FontAtlas = &RM->GetDynamicFontAtlas(L"Pretendard-Medium.ttf");
-    dynamicTextRenderObj->ShowFlag = EShowFlag::StaticMesh;
+    dynamicTextRenderObj->ShowFlag = EShowFlag::All;
 	dynamicTextRenderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
     dynamicTextRenderObj->bDepthEnabled = true;
 	dynamicTextRenderObj->bBackfaceCulling = false;
@@ -156,7 +156,7 @@ void UTextBatch::CreateRenderObjects()
 	staticTextRenderObj->Geometry = &RM->GetGeometry("TextBatch");
 	staticTextRenderObj->Material = &RM->GetMaterial(L"Shader/ShaderFont.hlsl");
 	staticTextRenderObj->FontAtlas = &RM->GetStaticFontAtlas(L"ChosunCentennial_ttf.png");
-	staticTextRenderObj->ShowFlag = EShowFlag::StaticMesh;
+	staticTextRenderObj->ShowFlag = EShowFlag::All;
 	staticTextRenderObj->PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 	staticTextRenderObj->bDepthEnabled = false;
 	staticTextRenderObj->Color = FColor::White();
