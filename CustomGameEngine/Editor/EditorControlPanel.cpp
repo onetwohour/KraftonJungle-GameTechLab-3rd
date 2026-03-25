@@ -15,7 +15,7 @@
 
 static EPrimitiveType primitiveType = EPrimitiveType::Triangle;
 static int spawnCount = 0;
-static char sceneName[128] = "Default";
+static wchar_t sceneName[128] = L"Default";
 static bool orthogonal = false;
 static float fov = 45.0f;
 static FVector cameraLocation = { 0.0f, 0.0f, 0.0f };
@@ -26,6 +26,15 @@ static float elapsedTime = 0.0f;
 static float displayFPS = 0.0f;
 static float frameMilliseconds = 0.0f;
 const float fpsUpdateInterval = 0.5f; // 초 단위
+
+void WCharToUTF8(const wchar_t* src, char* dst, int dstSize) {
+	WideCharToMultiByte(CP_UTF8, 0, src, -1, dst, dstSize, NULL, NULL);
+}
+
+// 2. UTF-8을 wchar_t로 변환하는 유틸리티 (MultiByteToWideChar)
+void UTF8ToWChar(const char* src, wchar_t* dst, int dstSize) {
+	MultiByteToWideChar(CP_UTF8, 0, src, -1, dst, dstSize);
+}
 
 EditorControlPanel::EditorControlPanel(Editor* parent) : editor(parent)
 {
@@ -82,7 +91,13 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 	ImGui::SameLine();
 	ImGui::Separator();
 
-	ImGui::InputText("Scene Name", sceneName, 128);
+	char utf8_sceneName[128];
+	WCharToUTF8(sceneName, utf8_sceneName, 128);
+
+	if (ImGui::InputText("Scene Name", utf8_sceneName, 128))
+	{
+		UTF8ToWChar(utf8_sceneName, sceneName, 128);
+	}
 	if (ImGui::Button("New Scene"))
 	{
 		editor->SelectComponent(nullptr);
@@ -91,13 +106,21 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 	ImGui::SameLine();
 	if (ImGui::Button("Save Scene"))
 	{
-		GetWorld().SaveScene(sceneName);
+		GetWorld().SaveScene(utf8_sceneName);
 	}
 	ImGui::SameLine();
 	if (ImGui::Button("Load Scene"))
 	{
+		FWString wSceneName;
+
 		editor->SelectComponent(nullptr);
-		GetWorld().LoadScene();
+		GetWorld().LoadScene(wSceneName);
+
+		if (wSceneName.size() > 0)
+		{
+			WCharToUTF8(wSceneName.c_str(), utf8_sceneName, 128);
+			UTF8ToWChar(utf8_sceneName, sceneName, 128);
+		}
 	}
 	ImGui::Separator();
 

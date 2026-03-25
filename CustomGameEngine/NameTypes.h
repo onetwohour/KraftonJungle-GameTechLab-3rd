@@ -28,9 +28,11 @@ struct FName
 
 	FName() : ComparisonIndex(0), DisplayIndex(0) {}
 	FName(const char* pStr);
+	FName(const char* pStr, int32 number);
 
 	int32 Compare(const FName& other) const;
 	bool operator==(const FName& other) const;
 
+	FString GetDisplayName() const;
 	FString ToString() const;
 };

@@ -148,6 +148,45 @@ UScene* UWorld::LoadScene()
 	return loadedScene;
 }
 
+UScene* UWorld::LoadScene(FWString& outSceneName)
+{
+	FWString sceneName;
+
+	OPENFILENAME ofn;
+	wchar_t szFile[260] = { 0 };
+
+	ZeroMemory(&ofn, sizeof(ofn));
+	ofn.lStructSize = sizeof(ofn);
+	ofn.hwndOwner = nullptr;
+	ofn.lpstrFile = szFile;
+	ofn.nMaxFile = sizeof(szFile);
+	ofn.lpstrFilter = L"Scene Files\0*.Scene\0All Files\0*.*\0";
+	ofn.nFilterIndex = 1;
+	ofn.lpstrFileTitle = nullptr;
+	ofn.nMaxFileTitle = 0;
+	ofn.lpstrInitialDir = nullptr;
+	ofn.Flags = OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST;
+
+	if (GetSaveFileName(&ofn) == TRUE)
+	{
+		wchar_t* fileNameOnly = ofn.lpstrFile + ofn.nFileOffset;
+		sceneName = ofn.lpstrFile;
+		outSceneName = FWString(fileNameOnly);
+	}
+
+	UScene* loadedScene = SerializeHelper::LoadFromJson<UScene>(sceneName);
+
+	if (loadedScene != nullptr)
+	{
+		if (GetActiveScene() != nullptr)
+			UnloadScene();
+		SetActiveScene(loadedScene);
+		UEngineStatics::NextUUID = loadedScene->NextUUID;
+	}
+
+	return loadedScene;
+}
+
 void UWorld::UnloadScene()
 {
 	UScene* curScene = GetWorld().GetActiveScene();

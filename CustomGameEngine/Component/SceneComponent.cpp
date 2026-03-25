@@ -27,6 +27,8 @@ FMatrix USceneComponent::GetRelativeMatrix()
 json::JSON USceneComponent::Serialize()
 {
 	json::JSON jsonObj;
+	jsonObj["Name"] = Name.GetDisplayName();
+	jsonObj["NameNumber"] = Name.Number;
 	jsonObj["Location"] = RelativeLocation.Serialize();
 	jsonObj["Rotation"] = RelativeRotation.Serialize();
 	jsonObj["Scale"] = RelativeScale3D.Serialize();
@@ -35,6 +37,7 @@ json::JSON USceneComponent::Serialize()
 
 void USceneComponent::Deserialize(json::JSON jsonObj)
 {
+	Name = FName(jsonObj["Name"].ToString().c_str(), jsonObj["NameNumber"].ToInt());
 	RelativeLocation.Deserialize(jsonObj["Location"]);
 	RelativeRotation.Deserialize(jsonObj["Rotation"]);
 	RelativeScale3D.Deserialize(jsonObj["Scale"]);

@@ -108,4 +108,26 @@ void UParticleSubUVComp::CreateRenderObjects()
 	RenderObjs.push_back(renderObj);
 }
 
+json::JSON UParticleSubUVComp::Serialize()
+{
+    json::JSON json = UPrimitiveComponent::Serialize();
+    json["Columns"] = Columns;
+    json["Rows"] = Rows;
+    json["PlayRate"] = PlayRate;
+    json["bLoop"] = bLoop;
+    json["TexturePath"] = std::string(TexturePath.begin(), TexturePath.end());
+    return json;
+}
+
+void UParticleSubUVComp::Deserialize(json::JSON json)
+{
+    UPrimitiveComponent::Deserialize(json);
+    Columns = json["Columns"].ToInt();
+    Rows = json["Rows"].ToInt();
+    PlayRate = json["PlayRate"].ToFloat();
+    bLoop = json["bLoop"].ToBool();
+    std::string texPath = json["TexturePath"].ToString();
+    SetTexture(std::wstring(texPath.begin(), texPath.end()).c_str());
+}
+
 REGISTER_CLASS(UParticleSubUVComp);

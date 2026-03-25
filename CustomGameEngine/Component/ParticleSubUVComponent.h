@@ -22,6 +22,10 @@ public:
 	virtual void Update(float DeltaTime) override;
 	void TickComponent(float DeltaTime);
 	virtual void CreateRenderObjects() override;
+
+	virtual json::JSON Serialize() override;
+	virtual void Deserialize(json::JSON) override;
+
 private:
 	std::wstring TexturePath;
 	FSubUV SubUVData;

@@ -55,4 +55,18 @@ void UTextComponent::SetVertices(TArray<FVector>& vertices, TArray<uint32>& indi
 	LocalBoundingBox = FBoundingBox::FromPoints(VResource->Vertices);
 }
 
+json::JSON UTextComponent::Serialize()
+{
+	json::JSON jsonObj = UPrimitiveComponent::Serialize();
+	jsonObj["Text"] = Text;
+
+	return jsonObj;
+}
+
+void UTextComponent::Deserialize(json::JSON jsonObj)
+{
+	UPrimitiveComponent::Deserialize(jsonObj);
+	SetText(jsonObj["Text"].ToString());
+}
+
 REGISTER_CLASS(UTextComponent);

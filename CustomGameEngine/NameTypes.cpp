@@ -87,6 +87,16 @@ FName::FName(const char* pStr)
 	this->Number = FNamePool::Get().MakeNumber(index);
 }
 
+FName::FName(const char* pStr, int32 number)
+{
+	int32 displayIndex;
+	int32 index = FNamePool::Get().GetOrAdd(pStr, displayIndex);
+
+	this->ComparisonIndex = index;
+	this->DisplayIndex = displayIndex;
+	this->Number = number;
+}
+
 int32 FName::Compare(const FName& other) const
 {
 	if (ComparisonIndex < other.ComparisonIndex)
@@ -100,6 +110,11 @@ int32 FName::Compare(const FName& other) const
 bool FName::operator==(const FName& other) const
 {
 	return ComparisonIndex == other.ComparisonIndex;
+}
+
+FString FName::GetDisplayName() const
+{
+	return FNamePool::Get().GetDisplayName(DisplayIndex);
 }
 
 FString FName::ToString() const
