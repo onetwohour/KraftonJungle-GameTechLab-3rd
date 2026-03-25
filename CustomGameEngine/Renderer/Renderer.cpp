@@ -380,56 +380,101 @@ void URenderer::Render()
 	}
 }
 
+// 셰이더를 사용한 grid
+//void URenderer::RenderGrid()
+//{
+//	if (!(RenderState.ShowFlags & (uint32)EShowFlag::Grid)) return;
+//
+//	if (GridMaterial == nullptr)
+//	{
+//		GridMaterial = &ResourceManager::GetInstance()->GetMaterial(L"Shader/Grid.hlsl");
+//	}
+//
+//	// 매터리얼이나 컴파일된 셰이더가 없다면 그리지 않고 바로 리턴 (크래시 방지)
+//	if (GridMaterial == nullptr || GridMaterial->VertexShader == nullptr) return;
+//
+//	auto camera = UCameraComponent::GetMainCamera();
+//	if (camera == nullptr)
+//		return;
+//
+//	if (gridSize <= 5.0f) gridSize = 5.0f;
+//
+//	FGridConstant GridConst = {};
+//	FVector CamPos = renderCamera->GetRelativeLocation();
+//	GridConst.CameraPos[0] = CamPos.x;
+//	GridConst.CameraPos[1] = CamPos.y;
+//	GridConst.CameraPos[2] = CamPos.z;
+//	GridConst.GridRadius = GridRadius; // 페이드 아웃 반경 (원하는 대로 조절)
+//	GridConst.GridSize = gridSize;
+//
+//	FGridConstantBuffer.Update(DeviceContext.Get(), &GridConst, sizeof(FGridConstant));
+//
+//	// 2. 렌더링 상태 설정
+//	// 그리드가 다른 오브젝트를 가리지 않도록 Depth Write는 끄고(NoWrite), 알파 블렌딩 적용
+//	float blendFactor[4] = { 0, 0, 0, 0 };
+//	DeviceContext->OMSetDepthStencilState(DepthStencilStateNoWrite.Get(), 0);
+//	DeviceContext->OMSetBlendState(BlendStateAlpha.Get(), blendFactor, 0xffffffff);
+//	DeviceContext->RSSetState(RasterizerStateNoCull.Get()); // 양면을 모두 렌더링
+//
+//	// 3. 버텍스 버퍼 바인딩 해제 및 셰이더 세팅
+//	// 정점 데이터 없이 SV_VertexID 만으로 렌더링할 것이므로 버퍼를 비워줍니다.
+//	UINT stride = 0;
+//	UINT offset = 0;
+//	ID3D11Buffer* nullBuffer = nullptr;
+//	DeviceContext->IASetVertexBuffers(0, 1, &nullBuffer, &stride, &offset);
+//	DeviceContext->IASetInputLayout(nullptr);
+//	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+//
+//	DeviceContext->VSSetShader(GridMaterial->VertexShader.Get(), nullptr, 0);
+//	DeviceContext->PSSetShader(GridMaterial->PixelShader.Get(), nullptr, 0);
+//
+//	// 4. 드로우 콜 (정점 6개 = 거대한 사각형 1개)
+//	DeviceContext->Draw(6, 0);
+//	UEngineStatics::TotalDrawCalls++;
+//}
+
 void URenderer::RenderGrid()
 {
-	if (!(RenderState.ShowFlags & (uint32)EShowFlag::Grid)) return;
-
-	if (GridMaterial == nullptr)
-	{
-		GridMaterial = &ResourceManager::GetInstance()->GetMaterial(L"Shader/Grid.hlsl");
-	}
-
-	// 매터리얼이나 컴파일된 셰이더가 없다면 그리지 않고 바로 리턴 (크래시 방지)
-	if (GridMaterial == nullptr || GridMaterial->VertexShader == nullptr) return;
-
 	auto camera = UCameraComponent::GetMainCamera();
 	if (camera == nullptr)
 		return;
 
+	FVector camPosition = camera->GetRelativeLocation();
+
+	float gridRadius = GridRadius;
 	if (gridSize <= 5.0f) gridSize = 5.0f;
 
 	FGridConstant GridConst = {};
-	FVector CamPos = renderCamera->GetRelativeLocation();
-	GridConst.CameraPos[0] = CamPos.x;
-	GridConst.CameraPos[1] = CamPos.y;
-	GridConst.CameraPos[2] = CamPos.z;
-	GridConst.GridRadius = GridRadius; // 페이드 아웃 반경 (원하는 대로 조절)
+	GridConst.CameraPos[0] = camPosition.x;
+	GridConst.CameraPos[1] = camPosition.y;
+	GridConst.CameraPos[2] = camPosition.z;
+	GridConst.GridRadius = gridRadius;
 	GridConst.GridSize = gridSize;
-
 	FGridConstantBuffer.Update(DeviceContext.Get(), &GridConst, sizeof(FGridConstant));
 
-	// 2. 렌더링 상태 설정
-	// 그리드가 다른 오브젝트를 가리지 않도록 Depth Write는 끄고(NoWrite), 알파 블렌딩 적용
-	float blendFactor[4] = { 0, 0, 0, 0 };
-	DeviceContext->OMSetDepthStencilState(DepthStencilStateNoWrite.Get(), 0);
-	DeviceContext->OMSetBlendState(BlendStateAlpha.Get(), blendFactor, 0xffffffff);
-	DeviceContext->RSSetState(RasterizerStateNoCull.Get()); // 양면을 모두 렌더링
+	int halfLineCount = static_cast<int>(gridRadius / gridSize);
+	float ActualRadius = halfLineCount * gridSize;
+	float snappedX = std::floor(camPosition.x / gridSize) * gridSize;
+	float snappedY = std::floor(camPosition.y / gridSize) * gridSize;
 
-	// 3. 버텍스 버퍼 바인딩 해제 및 셰이더 세팅
-	// 정점 데이터 없이 SV_VertexID 만으로 렌더링할 것이므로 버퍼를 비워줍니다.
-	UINT stride = 0;
-	UINT offset = 0;
-	ID3D11Buffer* nullBuffer = nullptr;
-	DeviceContext->IASetVertexBuffers(0, 1, &nullBuffer, &stride, &offset);
-	DeviceContext->IASetInputLayout(nullptr);
-	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	FColor color = FColor(0.3f, 0.3f, 0.3f, 0.3f);
 
-	DeviceContext->VSSetShader(GridMaterial->VertexShader.Get(), nullptr, 0);
-	DeviceContext->PSSetShader(GridMaterial->PixelShader.Get(), nullptr, 0);
+	for (int i = -halfLineCount; i <= halfLineCount; ++i)
+	{
+		// 1. 가로선 (X축 평행선)
+		float currentY = snappedY + (i * gridSize);
+		FVector StartX(snappedX - ActualRadius, currentY, 0.0f);
+		FVector EndX(snappedX + ActualRadius, currentY, 0.0f);
 
-	// 4. 드로우 콜 (정점 6개 = 거대한 사각형 1개)
-	DeviceContext->Draw(6, 0);
-	UEngineStatics::TotalDrawCalls++;
+		GetWorld().DrawDebugLine(StartX, EndX, color, false, EShowFlag::Grid);
+
+		// 2. 세로선 (Y축 평행선)
+		float currentX = snappedX + (i * gridSize);
+		FVector StartY(currentX, snappedY - ActualRadius, 0.0f);
+		FVector EndY(currentX, snappedY + ActualRadius, 0.0f);
+
+		GetWorld().DrawDebugLine(StartY, EndY, color, false, EShowFlag::Grid);
+	}
 }
 
 void URenderer::ApplyConfig(const EditorConfig& config)

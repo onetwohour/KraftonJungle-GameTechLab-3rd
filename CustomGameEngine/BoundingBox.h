@@ -48,9 +48,6 @@ struct FBoundingBox
 
 	FBoundingBox Transform(const FMatrix& mat) const
 	{
-		TArray<FVector> corners = GetCorners();
-
-		float radius = (MaxX - MinX) * 0.5f;
 		FVector localCenter = FVector((MaxX + MinX) * 0.5f, (MaxY + MinY) * 0.5f, (MaxZ + MinZ) * 0.5f);
 		FVector Extent = FVector((MaxX - MinX) * 0.5f, (MaxY - MinY) * 0.5f, (MaxZ - MinZ) * 0.5f);
 
@@ -76,8 +73,6 @@ struct FBoundingBox
 
 	FBoundingBox EllipsoidTransform(const FMatrix& mat) const
 	{
-		TArray<FVector> corners = GetCorners();
-
 		float radius = (MaxX - MinX) * 0.5f;
 		FVector localCenter = FVector((MaxX + MinX) * 0.5f, (MaxY + MinY) * 0.5f, (MaxZ + MinZ) * 0.5f);
 		FVector Extent = FVector((MaxX - MinX) * 0.5f, (MaxY - MinY) * 0.5f, (MaxZ - MinZ) * 0.5f);
