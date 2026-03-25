@@ -125,14 +125,18 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 	ImGui::Separator();
 
 	int projectionMode = camera->IsOrthographic ? 1 : 0;
+	bool wasOrthographic = camera->IsOrthographic;
 
 	ImGui::RadioButton("Perspective", &projectionMode, 0);
 	ImGui::SameLine();
 	ImGui::RadioButton("Orthographic", &projectionMode, 1);
 
 	camera->IsOrthographic = (projectionMode == 1);
+	if (wasOrthographic != camera->IsOrthographic)
+		editor->SaveEditorConfig();
 
-	ImGui::DragFloat("FOV", &camera->Fov, 0.1f, 10.0f, 170.0f, "%.1f", ImGuiSliderFlags_AlwaysClamp);
+	if (ImGui::DragFloat("FOV", &camera->Fov, 0.1f, 10.0f, 170.0f, "%.1f", ImGuiSliderFlags_AlwaysClamp))
+		editor->SaveEditorConfig();
 
 	FVector camPosition = camera->GetRelativeLocation();
 	FRotator camRotation = camera->GetRelativeRotation();
@@ -141,16 +145,10 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 	camera->SetRelativeLocation(camPosition);
 	camera->SetRelativeRotation(camRotation);
 
-	float moveSpeed = camera->MoveSpeed;
-	float rotateSensitivity = camera->RotateSensitivity;
-
-	ImGui::DragFloat("Camera Speed", &camera->MoveSpeed, 0.1f, 0.0f, 10000.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
-	ImGui::DragFloat("Camera Rotation", &camera->RotateSensitivity, 0.1f, 0.0f, 10000.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
-
-	if (moveSpeed != camera->MoveSpeed || rotateSensitivity != camera->RotateSensitivity)
-	{
+	if (ImGui::DragFloat("Camera Speed", &camera->MoveSpeed, 0.1f, 0.0f, 10000.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp))
 		editor->SaveEditorConfig();
-	}
+	if (ImGui::DragFloat("Camera Rotation", &camera->RotateSensitivity, 0.1f, 0.0f, 10000.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp))
+		editor->SaveEditorConfig();
 
 	ImGui::Separator();
 
@@ -167,6 +165,7 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		if (CurrentMode != editor->GetRenderer()->GetViewMode())
 		{
 			editor->GetRenderer()->SetViewMode(CurrentMode);
+			editor->SaveEditorConfig();
 		}
 	}
 	
@@ -175,6 +174,7 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 	if (ImGui::CollapsingHeader("Rendering Filters", ImGuiTreeNodeFlags_DefaultOpen))
 	{
 		FRenderState& renderState = URenderer::GetRenderState();
+		uint32 showFlags = renderState.ShowFlags;
 
 		ImGui::CheckboxFlags("Static Meshes", &renderState.ShowFlags, (uint32)EShowFlag::StaticMesh);
 		ImGui::CheckboxFlags("Gizmos", &renderState.ShowFlags, (uint32)EShowFlag::Gizmo);
@@ -188,6 +188,11 @@ void EditorControlPanel::Draw(UCameraComponent* camera)
 		if (ImGui::Button("Reset All Filters"))
 		{
 			renderState.ShowFlags = (uint32)EShowFlag::All & ~(uint32)EShowFlag::Debug & ~(uint32)EShowFlag::UUID;
+		}
+
+		if (showFlags != renderState.ShowFlags)
+		{
+			editor->SaveEditorConfig();
 		}
 	}
 

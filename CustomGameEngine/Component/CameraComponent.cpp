@@ -240,12 +240,16 @@ void UCameraComponent::ApplyConfig(const EditorConfig& config)
 {
 	MoveSpeed = config.CameraMoveSpeed;
 	RotateSensitivity = config.CameraRotationSpeed;
+	Fov = config.CameraFov;
+	IsOrthographic = config.CameraOrthographic;
 }
 
 void UCameraComponent::GatherConfig(EditorConfig& config)
 {
 	config.CameraMoveSpeed = MoveSpeed;
 	config.CameraRotationSpeed = RotateSensitivity;
+	config.CameraFov = Fov;
+	config.CameraOrthographic = IsOrthographic;
 }
 
 REGISTER_CLASS(UCameraComponent);

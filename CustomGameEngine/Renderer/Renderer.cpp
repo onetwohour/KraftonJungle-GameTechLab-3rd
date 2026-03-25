@@ -490,9 +490,13 @@ void URenderer::RenderGrid()
 void URenderer::ApplyConfig(const EditorConfig& config)
 {
 	gridSize = config.GridSize;
+	RenderState.ViewMode = static_cast<EViewMode>(config.ViewMode);
+	RenderState.ShowFlags = config.ShowFlags;
 }
 
 void URenderer::GatherConfig(EditorConfig& config)
 {
 	config.GridSize = gridSize;
+	config.ViewMode = static_cast<uint32>(RenderState.ViewMode);
+	config.ShowFlags = RenderState.ShowFlags;
 }

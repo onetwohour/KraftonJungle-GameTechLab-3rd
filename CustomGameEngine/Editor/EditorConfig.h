@@ -8,7 +8,11 @@ struct EditorConfig
 {
 	float CameraMoveSpeed = 10.0f;
 	float CameraRotationSpeed = 0.5f;
+	float CameraFov = 90.0f;
+	bool CameraOrthographic = false;
 	float GridSize = 10.0f;
+	uint32 ViewMode = static_cast<uint32>(EViewMode::Lit);
+	uint32 ShowFlags = static_cast<uint32>(EShowFlag::All) & ~static_cast<uint32>(EShowFlag::Debug) & ~static_cast<uint32>(EShowFlag::UUID);
 
 	std::string ToJson()
 	{
@@ -20,7 +24,11 @@ struct EditorConfig
 		json::JSON json;
 		json["CameraMoveSpeed"] = config->CameraMoveSpeed;
 		json["CameraRotationSpeed"] = config->CameraRotationSpeed;
+		json["CameraFov"] = config->CameraFov;
+		json["CameraOrthographic"] = config->CameraOrthographic;
 		json["GridSize"] = config->GridSize;
+		json["ViewMode"] = config->ViewMode;
+		json["ShowFlags"] = config->ShowFlags;
 
 		return json.dump();
 	}
@@ -33,7 +41,11 @@ struct EditorConfig
 		EditorConfig* config = new EditorConfig();
 		config->CameraMoveSpeed = obj["CameraMoveSpeed"].ToFloat();
 		config->CameraRotationSpeed = obj["CameraRotationSpeed"].ToFloat();
+		config->CameraFov = obj["CameraFov"].ToFloat();
+		config->CameraOrthographic = obj["CameraOrthographic"].ToBool();
 		config->GridSize = obj["GridSize"].ToFloat();
+		config->ViewMode = obj["ViewMode"].ToInt();
+		config->ShowFlags = obj["ShowFlags"].ToInt();
 
 		return config;
 	}
