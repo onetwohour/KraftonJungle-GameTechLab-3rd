@@ -68,7 +68,7 @@ void UTextBatch::Update(float deltaTime)
             UTextComponent* text = Cast<UTextComponent>(s);
             if (text && text->bIsVisible)
             {
-                Submit(L"ChosunCentennial_ttf.ttf",
+                Submit(L"Pretendard-Medium.ttf",
                     text->GetText(), FColor::White(), 0.8f,
                     text->GetRelativeLocation(),
                     text->GetRelativeRotation(),
@@ -164,7 +164,7 @@ void UTextBatch::CreateRenderObjects()
     RenderObjs.push_back(dynamicTextRenderObj);
 	RenderObjs.push_back(staticTextRenderObj);
 
-	FFontGroup& dynamicFontGroup = FontMap[L"ChosunCentennial_ttf.ttf"];
+	FFontGroup& dynamicFontGroup = FontMap[L"Pretendard-Medium.ttf"];
 	FFontGroup& staticFontGroup = FontMap[L"ChosunCentennial_ttf.png"];
 	dynamicFontGroup.RenderObject = dynamicTextRenderObj;
 	staticFontGroup.RenderObject = staticTextRenderObj;
