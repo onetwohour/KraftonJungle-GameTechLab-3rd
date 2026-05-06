@@ -1,4 +1,4 @@
-#include "Games/Crossy/Components/ParryComponent.h"
+﻿#include "Games/Crossy/Components/ParryComponent.h"
 #include "Object/ObjectFactory.h"
 #include "Games/Crossy/Components/ParryableProjectileComponent.h"
 #include "GameFramework/AActor.h"
@@ -225,7 +225,7 @@ void UParryComponent::DeflectNearbyProjectiles()
 		// 패링 성공 시 슬로모션 효과 (배율 0.2, 지속시간 0.5초)
 		if (GEngine)
 		{
-			GEngine->GetTimeManager().StartSlomo(0.2f, 0.5f);
+			GEngine->GetTimeManager().StartSlomo(0.4f, 0.5f);
 		}
 
 		// 패링 성공 시 카메라 흔들림 효과 (묵직한 흔들림)
