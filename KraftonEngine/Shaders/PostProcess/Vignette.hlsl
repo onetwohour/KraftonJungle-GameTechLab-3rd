@@ -29,5 +29,5 @@ float4 PS(PS_Input_UV input) : SV_TARGET
     float mask = smoothstep(VignetteIntensity, VignetteIntensity + VignetteSmoothness, dist);
     
     // mask 0 = 배경, mask 1 = VignetteColor
-    return float4(float3(165, 42, 42), mask);
+    return float4(0,0,0, mask);
 }
