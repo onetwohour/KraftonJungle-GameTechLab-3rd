@@ -1,4 +1,4 @@
-#include "SoundManager.h"
+﻿#include "SoundManager.h"
 
 #include "Core/Log.h"
 
@@ -104,4 +104,33 @@ void FSoundManager::PlayEffect(const FSoundId& ID)
 	}
 
 	it->second->play();
+}
+
+void FSoundManager::StopEffect(const FSoundId& ID)
+{
+	auto it = Sounds.find(ID);
+	if (it != Sounds.end() && it->second)
+	{
+		it->second->stop();
+	}
+}
+
+bool FSoundManager::IsEffectPlaying(const FSoundId& ID) const
+{
+	auto it = Sounds.find(ID);
+	if (it != Sounds.end() && it->second)
+	{
+		return it->second->getStatus() == sf::Sound::Status::Playing;
+	}
+	return false;
+}
+
+float FSoundManager::GetEffectDuration(const FSoundId& ID) const
+{
+	auto it = SoundBufferMap.find(ID);
+	if (it != SoundBufferMap.end() && it->second)
+	{
+		return it->second->getDuration().asSeconds();
+	}
+	return 0.0f;
 }

@@ -24,6 +24,10 @@ public:
 
 	void LoadEffect(const FSoundId& ID, const std::wstring& FilePath);
 	void PlayEffect(const FSoundId& ID);
+	void StopEffect(const FSoundId& ID);
+
+	bool IsEffectPlaying(const FSoundId& ID) const;
+	float GetEffectDuration(const FSoundId& ID) const;
 
 private:
 	FSoundManager() = default;

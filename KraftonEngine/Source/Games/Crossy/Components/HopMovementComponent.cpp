@@ -122,7 +122,6 @@ void UHopMovementComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 	}
 	else
 	{
-
 		const float TargetSpeed = bHasMoveInput ? GetEffectiveMoveSpeed() : 0.0f;
 		const FVector TargetVelocity = MoveInput * TargetSpeed;
 		const float AccelRate = bHasMoveInput ? Acceleration : BrakingDeceleration;
@@ -141,10 +140,22 @@ void UHopMovementComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 		float NewHopOffset = 0.0f;
 		if (bShouldApplyHop)
 		{
+			const float PrevPhase = GetHopPhase(HopElapsedTime, Clamp(HopFrequency, 0.0f, KMaxReasonableHopFrequency));
+
 			HopElapsedTime += DeltaTime;
 			const float Phase = GetHopPhase(HopElapsedTime, Clamp(HopFrequency, 0.0f, KMaxReasonableHopFrequency));
 			const float ClampedHopHeight = Clamp(HopHeight, 0.0f, KMaxReasonableHopHeight);
 			NewHopOffset = std::sin(Phase * FMath::Pi) * ClampedHopHeight;
+
+			// 새로운 홉 사이클이 시작되는 시점 감지
+			if (Phase < PrevPhase || (PrevPhase <= 0.001f && Phase > 0.001f))
+			{
+				// 중복 재생 방지 (사운드가 이미 재생 중이면 무시)
+				if (!FSoundManager::Get().IsEffectPlaying(CrossyAudioIds::Jump))
+				{
+					FSoundManager::Get().PlayEffect(CrossyAudioIds::Jump);
+				}
+			}
 		}
 		else if (bResetHopWhenIdle)
 		{
@@ -232,7 +243,7 @@ void UHopMovementComponent::Serialize(FArchive& Ar)
 		LastMovementInput = FVector::ZeroVector;
 		HopElapsedTime = 0.0f;
 		AppliedHopOffset = 0.0f;
-		DashTimeRemaining = 0.0f;          // ★ 추가
+		DashTimeRemaining = 0.0f;
 		Velocity = FlattenOnWorldUp(Velocity);
 		VisualHopComponent = nullptr;
 		bHasVisualHopBaseRelativeLocation = false;
