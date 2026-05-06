@@ -992,6 +992,9 @@ function OnOverlap(otherActor)
         end
     end
 
+
+     Sound.PlayEffect("Crash")
+
     -- 사망 연출 시작
     Player.isDeadTriggered = true
     Player.deathTimer = 2.0

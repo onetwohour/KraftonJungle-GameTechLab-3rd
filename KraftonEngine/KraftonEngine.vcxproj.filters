@@ -953,6 +953,9 @@
     <ClCompile Include="Source\Engine\Scripting\LuaShapeBindings.cpp">
       <Filter>Source\Engine\Scripting</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Scripting\LuaSoundLibrary.cpp">
+      <Filter>Source\Engine\Scripting</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Scripting\LuaSpringArmComponentBindings.cpp">
       <Filter>Source\Engine\Scripting</Filter>
     </ClCompile>
@@ -1799,6 +1802,9 @@
     <ClInclude Include="Source\Engine\Scripting\LuaScriptSubsystem.h">
       <Filter>Source\Engine\Scripting</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\Scripting\LuaSoundLibrary.h">
+      <Filter>Source\Engine\Scripting</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\Scripting\LuaWorldLibrary.h">
       <Filter>Source\Engine\Scripting</Filter>
     </ClInclude>
@@ -1808,10 +1814,10 @@
     <ClInclude Include="Source\Engine\Serialization\Archive.h">
       <Filter>Source\Engine\Serialization</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Serialization\MemoryArchive.h">
+    <ClInclude Include="Source\Engine\Serialization\CurveSaveManager.h">
       <Filter>Source\Engine\Serialization</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Serialization\CurveSaveManager.h">
+    <ClInclude Include="Source\Engine\Serialization\MemoryArchive.h">
       <Filter>Source\Engine\Serialization</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Serialization\PrefabSaveManager.h">

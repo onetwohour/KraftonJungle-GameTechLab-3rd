@@ -40,5 +40,6 @@ void RegisterLuaBindings(sol::state& Lua)
 	RegisterGameObjectBinding(Lua);
 	RegisterWorldExtendedBinding(Lua);
 	RegisterInputBinding(Lua);
+	RegisterSoundBinding(Lua);
 	RegisterDelegateBinding(Lua);
 }

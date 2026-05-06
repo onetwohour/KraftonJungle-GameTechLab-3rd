@@ -1,4 +1,4 @@
-#include "Games/Crossy/CrossyGameModule.h"
+﻿#include "Games/Crossy/CrossyGameModule.h"
 
 #include "Engine/Platform/Paths.h"
 #include "Games/Crossy/Audio/CrossyAudioIds.h"
@@ -115,4 +115,5 @@ void FCrossyGameModule::LoadCrossyAudio()
 	FSoundManager::Get().LoadEffect(CrossyAudioIds::Death, FPaths::Combine(FPaths::AssetDir(), L"Sound/Death.wav"));
 	FSoundManager::Get().LoadEffect(CrossyAudioIds::Parry, FPaths::Combine(FPaths::AssetDir(), L"Sound/Parry.wav"));
 	FSoundManager::Get().LoadEffect(CrossyAudioIds::Dash, FPaths::Combine(FPaths::AssetDir(), L"Sound/Dash.wav"));
+	FSoundManager::Get().LoadEffect(CrossyAudioIds::Crash, FPaths::Combine(FPaths::AssetDir(), L"Sound/Crash.wav"));
 }

@@ -38,5 +38,6 @@ void RegisterPawnBinding(sol::state& Lua);
 void RegisterPlayerControllerBinding(sol::state& Lua);
 void RegisterWorldExtendedBinding(sol::state& Lua);
 void RegisterInputBinding(sol::state& Lua);
+void RegisterSoundBinding(sol::state& Lua);
 
 void RegisterDelegateBinding(sol::state& Lua);

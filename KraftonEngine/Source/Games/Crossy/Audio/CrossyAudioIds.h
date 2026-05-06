@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Sound/SoundManager.h"
 
@@ -9,4 +9,5 @@ namespace CrossyAudioIds
 	inline const FSoundId Death = "Death";
 	inline const FSoundId Dash = "Dash";
 	inline const FSoundId BGM = "Crossy.BGM";
+	inline const FSoundId Crash = "Crash";
 }
